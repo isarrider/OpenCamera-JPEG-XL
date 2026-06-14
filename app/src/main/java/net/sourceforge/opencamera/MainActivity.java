@@ -645,6 +645,8 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         // handle on back behaviour
         popupOnBackPressedCallback = new PopupOnBackPressedCallback(false);
         this.getOnBackPressedDispatcher().addCallback(this, popupOnBackPressedCallback);
+        exposureOnBackPressedCallback = new ExposureOnBackPressedCallback(false);
+        this.getOnBackPressedDispatcher().addCallback(this, exposureOnBackPressedCallback);
         pausePreviewOnBackPressedCallback = new PausePreviewOnBackPressedCallback(false);
         this.getOnBackPressedDispatcher().addCallback(this, pausePreviewOnBackPressedCallback);
         screenLockOnBackPressedCallback = new ScreenLockOnBackPressedCallback(false);
@@ -2638,6 +2640,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         // close back handler callbacks (so back button is enabled again when going to settings) - in theory shouldn't be needed as all of these should
         // be disabled now, but just in case:
         this.enablePopupOnBackPressedCallback(false);
+        this.enableExposureOnBackPressedCallback(false);
         this.enablePausePreviewOnBackPressedCallback(false);
         this.enableScreenLockOnBackPressedCallback(false);
 
@@ -3226,6 +3229,38 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
             Log.d(TAG, "enablePopupOnBackPressedCallback: " + enabled);
         if( popupOnBackPressedCallback != null ) {
             popupOnBackPressedCallback.setEnabled(enabled);
+        }
+    }
+
+    private ExposureOnBackPressedCallback exposureOnBackPressedCallback;
+
+    private class ExposureOnBackPressedCallback extends OnBackPressedCallback {
+        public ExposureOnBackPressedCallback(boolean enabled) {
+            super(enabled);
+        }
+
+        @Override
+        public void handleOnBackPressed() {
+            if( MyDebug.LOG )
+                Log.d(TAG, "ExposureOnBackPressedCallback.handleOnBackPressed");
+            if( mainUI.isExposureUIOpen() ) {
+                // close exposure will disable the ExposureOnBackPressedCallback, so no need to do it here
+                mainUI.closeExposureUI();
+            }
+            else {
+                // shouldn't be here (if exposure UI isn't open, this callback shouldn't be enabled), but just in case
+                if( MyDebug.LOG )
+                    Log.e(TAG, "ExposureOnBackPressedCallback was enabled but exposure UI not open?!");
+                this.setEnabled(false);
+            }
+        }
+    }
+
+    public void enableExposureOnBackPressedCallback(boolean enabled) {
+        if( MyDebug.LOG )
+            Log.d(TAG, "enableExposureOnBackPressedCallback: " + enabled);
+        if( exposureOnBackPressedCallback != null ) {
+            exposureOnBackPressedCallback.setEnabled(enabled);
         }
     }
 

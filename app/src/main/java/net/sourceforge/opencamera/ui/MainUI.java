@@ -1788,6 +1788,9 @@ public class MainUI {
     public void setupExposureUI() {
         if( MyDebug.LOG )
             Log.d(TAG, "setupExposureUI");
+
+        main_activity.enableExposureOnBackPressedCallback(true); // so that back button will close the exposure UI instead of exiting the application
+
         test_ui_buttons.clear();
         final SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(main_activity);
         final Preview preview = main_activity.getPreview();
@@ -2081,6 +2084,8 @@ public class MainUI {
     /** Closes the exposure UI.
      */
     public void closeExposureUI() {
+        main_activity.enableExposureOnBackPressedCallback(false);
+
         ImageButton image_button = main_activity.findViewById(R.id.exposure);
         image_button.setImageResource(R.drawable.ic_exposure_white_48dp);
 
