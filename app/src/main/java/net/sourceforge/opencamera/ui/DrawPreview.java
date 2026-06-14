@@ -1243,12 +1243,12 @@ public class DrawPreview {
         int ui_rotation = preview.getUIRotation();
 
         // set up text etc for the multiple lines of "info" (time, free mem, etc)
-        p.setTextSize(16 * scale_font + 0.5f); // convert dps to pixels
+        p.setTextSize(16 * scale_font + 0.5f); // convert sp to pixels
         p.setTextAlign(Paint.Align.LEFT);
         int location_x = top_x;
         int location_y = top_y;
-        final int gap_x = (int) (8 * scale_font + 0.5f); // convert dps to pixels
-        final int gap_y = (int) (0 * scale_font + 0.5f); // convert dps to pixels
+        final int gap_x = (int) (8 * scale_font + 0.5f); // convert sp to pixels
+        final int gap_y = (int) (0 * scale_font + 0.5f); // convert sp to pixels
         final int icon_gap_y = (int) (2 * scale_dp + 0.5f); // convert dps to pixels
         if( ui_rotation == 90 || ui_rotation == 270 ) {
             // n.b., this is only for when lock_to_landscape==true, so we don't look at device_ui_rotation
@@ -1363,7 +1363,7 @@ public class DrawPreview {
 
         // Now draw additional info on the lower left corner if needed
         int y_offset = (int) (27 * scale_font + 0.5f);
-        p.setTextSize(24 * scale_font + 0.5f); // convert dps to pixels
+        p.setTextSize(24 * scale_font + 0.5f); // convert sp to pixels
         if (OSDLine1 != null && !OSDLine1.isEmpty() ) {
             applicationInterface.drawTextWithBackground(canvas, p, OSDLine1,
                     Color.WHITE, Color.BLACK,  location_x, bottom_y - y_offset,
@@ -1446,7 +1446,7 @@ public class DrawPreview {
         }
 
         // padding to align with earlier text
-        final int flash_padding = (int) (1 * scale_font + 0.5f); // convert dps to pixels
+        final int flash_padding = (int) (1 * scale_font + 0.5f); // convert sp to pixels
 
         if( camera_controller != null ) {
             // draw info icons
@@ -1861,8 +1861,8 @@ public class DrawPreview {
 			/*canvas.drawText("PREVIEW", canvas.getWidth() / 2,
 					canvas.getHeight() / 2, p);*/
 
-            int gap_y = (int) (20 * scale_font + 0.5f); // convert dps to pixels
-            int text_y = (int) (16 * scale_font + 0.5f); // convert dps to pixels
+            int gap_y = (int) (20 * scale_font + 0.5f); // convert sp to pixels
+            int text_y = (int) (16 * scale_font + 0.5f); // convert sp to pixels
             boolean avoid_ui = false;
             // fine tuning to adjust placement of text with respect to the GUI, depending on orientation
             if( ui_placement == MainUI.UIPlacement.UIPLACEMENT_TOP && ( device_ui_rotation == 0 || device_ui_rotation == 180 ) ) {
@@ -1968,16 +1968,16 @@ public class DrawPreview {
 
             if( draw_angle && !is_preview_paused ) {
                 int color = Color.WHITE;
-                p.setTextSize(14 * scale_font + 0.5f); // convert dps to pixels
+                p.setTextSize(14 * scale_font + 0.5f); // convert sp to pixels
                 int pixels_offset_x;
                 if( draw_geo_direction ) {
-                    pixels_offset_x = - (int) (35 * scale_font + 0.5f); // convert dps to pixels
+                    pixels_offset_x = - (int) (35 * scale_font + 0.5f); // convert sp to pixels
                     p.setTextAlign(Paint.Align.LEFT);
                 }
                 else {
                     //p.setTextAlign(Paint.Align.CENTER);
                     // slightly better for performance to use Align.LEFT, due to avoid measureText() call in drawTextWithBackground()
-                    pixels_offset_x = - (int) ((level_angle<0 ? 16 : 14) * scale_font + 0.5f); // convert dps to pixels
+                    pixels_offset_x = - (int) ((level_angle<0 ? 16 : 14) * scale_font + 0.5f); // convert sp to pixels
                     p.setTextAlign(Paint.Align.LEFT);
                 }
                 if( Math.abs(level_angle) <= close_level_angle ) {
@@ -2016,16 +2016,16 @@ public class DrawPreview {
 
             if( draw_geo_direction && !is_preview_paused ) {
                 int color = Color.WHITE;
-                p.setTextSize(14 * scale_font + 0.5f); // convert dps to pixels
+                p.setTextSize(14 * scale_font + 0.5f); // convert sp to pixels
                 int pixels_offset_x;
                 if( draw_angle ) {
-                    pixels_offset_x = (int) (10 * scale_font + 0.5f); // convert dps to pixels
+                    pixels_offset_x = (int) (10 * scale_font + 0.5f); // convert sp to pixels
                     p.setTextAlign(Paint.Align.LEFT);
                 }
                 else {
                     //p.setTextAlign(Paint.Align.CENTER);
                     // slightly better for performance to use Align.LEFT, due to avoid measureText() call in drawTextWithBackground()
-                    pixels_offset_x = - (int) (14 * scale_font + 0.5f); // convert dps to pixels
+                    pixels_offset_x = - (int) (14 * scale_font + 0.5f); // convert sp to pixels
                     p.setTextAlign(Paint.Align.LEFT);
                 }
                 float geo_angle = (float)Math.toDegrees(geo_direction);
@@ -2041,7 +2041,7 @@ public class DrawPreview {
                 if( MyDebug.LOG )
                     Log.d(TAG, "remaining_time: " + remaining_time);
                 if( remaining_time > 0 ) {
-                    p.setTextSize(42 * scale_font + 0.5f); // convert dps to pixels
+                    p.setTextSize(42 * scale_font + 0.5f); // convert sp to pixels
                     p.setTextAlign(Paint.Align.CENTER);
                     String time_s;
                     if( remaining_time < 60 ) {
@@ -2059,7 +2059,7 @@ public class DrawPreview {
                 String time_s = getTimeStringFromSeconds(video_time/1000);
             	/*if( MyDebug.LOG )
 					Log.d(TAG, "video_time: " + video_time + " " + time_s);*/
-                p.setTextSize(14 * scale_font + 0.5f); // convert dps to pixels
+                p.setTextSize(14 * scale_font + 0.5f); // convert sp to pixels
                 p.setTextAlign(Paint.Align.CENTER);
                 int pixels_offset_y = 2*text_y; // avoid overwriting the zoom
                 int color = Color.rgb(244, 67, 54); // Red 500
@@ -2133,7 +2133,7 @@ public class DrawPreview {
                 if( camera_controller.isCapturingBurst() ) {
                     int n_burst_taken = camera_controller.getNBurstTaken() + 1;
                     int n_burst_total = camera_controller.getBurstTotal();
-                    p.setTextSize(14 * scale_font + 0.5f); // convert dps to pixels
+                    p.setTextSize(14 * scale_font + 0.5f); // convert sp to pixels
                     p.setTextAlign(Paint.Align.CENTER);
                     int pixels_offset_y = 2*text_y; // avoid overwriting the zoom
                     if( device_ui_rotation == 0 && applicationInterface.getPhotoMode() == MyApplicationInterface.PhotoMode.FocusBracketing ) {
@@ -2151,7 +2151,7 @@ public class DrawPreview {
                     long exposure_time = camera_controller.getExposureTime();
                     if( exposure_time >= 500000000L ) {
                         if( ((int)(time_ms / 500)) % 2 == 0 ) {
-                            p.setTextSize(14 * scale_font + 0.5f); // convert dps to pixels
+                            p.setTextSize(14 * scale_font + 0.5f); // convert sp to pixels
                             p.setTextAlign(Paint.Align.CENTER);
                             int pixels_offset_y = 2*text_y; // avoid overwriting the zoom
                             int color = Color.rgb(244, 67, 54); // Red 500
@@ -2164,7 +2164,7 @@ public class DrawPreview {
                 // still display this message even when preview is paused, to make it clear why user can't take more photos
                 // yet
                 if( ((int)(time_ms / 500)) % 2 == 0 ) {
-                    p.setTextSize(14 * scale_font + 0.5f); // convert dps to pixels
+                    p.setTextSize(14 * scale_font + 0.5f); // convert sp to pixels
                     p.setTextAlign(Paint.Align.CENTER);
                     int pixels_offset_y = 2 * text_y; // avoid overwriting the zoom
                     int n_images_to_save = applicationInterface.getImageSaver().getNRealImagesToSave();
@@ -2185,7 +2185,7 @@ public class DrawPreview {
                 //if( zoom_ratio < 1.0f - 1.0e-5f || zoom_ratio > 1.0f + 1.0e-5f ) {
                 if( zoom_ratio < 1.0f - 1.0e-5f || zoom_ratio > 1.1f - 1.0e-5f ) {
                     // Convert the dps to pixels, based on density scale
-                    p.setTextSize(14 * scale_font + 0.5f); // convert dps to pixels
+                    p.setTextSize(14 * scale_font + 0.5f); // convert sp to pixels
                     p.setTextAlign(Paint.Align.CENTER);
                     applicationInterface.drawTextWithBackground(canvas, p, getContext().getResources().getString(R.string.zoom) + ": " + zoom_ratio +"x", Color.WHITE, Color.BLACK, canvas.getWidth() / 2, text_base_y - text_y, MyApplicationInterface.Alignment.ALIGNMENT_BOTTOM, ybounds_text, MyApplicationInterface.Shadow.SHADOW_OUTLINE);
                 }
@@ -2197,9 +2197,9 @@ public class DrawPreview {
 				Log.d(TAG, "width " + canvas.getWidth() + " height " + canvas.getHeight());
 			}*/
             p.setColor(Color.WHITE);
-            p.setTextSize(14 * scale_font + 0.5f); // convert dps to pixels
+            p.setTextSize(14 * scale_font + 0.5f); // convert sp to pixels
             p.setTextAlign(Paint.Align.CENTER);
-            int pixels_offset = (int) (20 * scale_font + 0.5f); // convert dps to pixels
+            int pixels_offset = (int) (20 * scale_font + 0.5f); // convert sp to pixels
             if( preview.hasPermissions() ) {
                 if( preview.openCameraFailed() ) {
                     canvas.drawText(getContext().getResources().getString(R.string.failed_to_open_camera_1), canvas.getWidth() / 2.0f, canvas.getHeight() / 2.0f, p);
