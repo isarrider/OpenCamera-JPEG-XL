@@ -467,7 +467,7 @@ public class OnScreenIcons {
             return false;
         MyApplicationInterface.PhotoMode photo_mode = main_activity.getApplicationInterface().getPhotoMode();
         if( main_activity.getPreview().isVideo() || photo_mode == MyApplicationInterface.PhotoMode.ExpoBracketing || photo_mode == MyApplicationInterface.PhotoMode.FocusBracketing || photo_mode == MyApplicationInterface.PhotoMode.Panorama ) {
-            // see MyApplicationInterface.getLockOrientationPref()
+            // see MyApplicationInterface.getPreShotsPref()
             return false;
         }
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(main_activity);
