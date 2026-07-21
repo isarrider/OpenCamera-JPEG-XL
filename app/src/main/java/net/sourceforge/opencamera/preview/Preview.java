@@ -273,7 +273,7 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
     private boolean has_level_angle;
     private double natural_level_angle; // "level" angle of device in degrees, before applying any calibration and without accounting for screen orientation
     private double level_angle; // "level" angle of device in degrees, including calibration
-    private double orig_level_angle; // "level" angle of device in degrees, including calibration, but without accounting for screen orientation
+    private double orig_level_angle; // "level" angle of device in degrees, including calibration, but without accounting for the device orientation
     private boolean has_pitch_angle;
     private double pitch_angle; // pitch angle of device in degrees
 
