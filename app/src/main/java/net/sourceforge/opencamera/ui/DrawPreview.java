@@ -136,6 +136,7 @@ public class DrawPreview {
     private final float scale_font; // SP scaling
     private final float scale_dp; // DP scaling
     private final float stroke_width; // stroke_width used for various UI elements
+    private final float take_photo_border_stroke_width; // stroke_width used for border effect when taking a photo
     private Calendar calendar;
     private DateFormat dateFormatTimeInstance;
     private final String ybounds_text;
@@ -344,6 +345,7 @@ public class DrawPreview {
         //noinspection PointlessArithmeticExpression
         this.stroke_width = (1.0f * scale_dp + 0.5f); // convert dps to pixels
         p.setStrokeWidth(this.stroke_width);
+        this.take_photo_border_stroke_width = (5.0f * scale_dp + 0.5f); // convert dps to pixels
 
         location_bitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.ic_gps_fixed_white_48dp);
         location_off_bitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.ic_gps_off_white_48dp);
@@ -2669,12 +2671,19 @@ public class DrawPreview {
                 p.setStyle(Paint.Style.STROKE);
                 p.setStrokeWidth(stroke_width);
 
+                if( showTakePhotoBorderEffect(camera_controller) ) {
+                    // for auto-level, border effect for taking photos is done here, so it's rotated
+                    p.setColor(Color.WHITE);
+                    p.setStrokeWidth(take_photo_border_stroke_width);
+                }
+
                 canvas.drawRect(left, top, right, bottom, p);
 
                 canvas.restore();
 
                 p.setStyle(Paint.Style.FILL); // reset
                 p.setAlpha(255); // reset
+                p.setStrokeWidth(stroke_width); // reset
             }
         }
     }
@@ -2850,6 +2859,10 @@ public class DrawPreview {
         this.dim_preview = DimPreview.DIM_PREVIEW_OFF;
     }
 
+    private boolean showTakePhotoBorderEffect(CameraController camera_controller) {
+        return camera_controller != null && taking_picture && !front_screen_flash && take_photo_border_pref;
+    }
+
     public void onDrawPreview(Canvas canvas) {
 		/*if( MyDebug.LOG )
 			Log.d(TAG, "onDrawPreview");*/
@@ -2981,12 +2994,11 @@ public class DrawPreview {
             device_ui_rotation = MainActivity.getRotationFromSystemOrientation(system_orientation);
         }
 
-        if( camera_controller != null && taking_picture && !front_screen_flash && take_photo_border_pref ) {
+        if( !has_auto_stabilise_crop && showTakePhotoBorderEffect(camera_controller) ) {
+            // if has_auto_stabilise_crop==true, then the take photo border effect is drawn as part of drawing the auto-level indicator
             p.setColor(Color.WHITE);
             p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(stroke_width);
-            float this_stroke_width = (5.0f * scale_dp + 0.5f); // convert dps to pixels
-            p.setStrokeWidth(this_stroke_width);
+            p.setStrokeWidth(take_photo_border_stroke_width);
             canvas.drawRect(0.0f, 0.0f, canvas.getWidth(), canvas.getHeight(), p);
             p.setStyle(Paint.Style.FILL); // reset
             p.setStrokeWidth(stroke_width); // reset
