@@ -1798,6 +1798,10 @@ public class StorageUtils {
                     catch(ActivityNotFoundException e) {
                         MyDebug.logStackTrace(TAG, "failed to start REVIEW_ACTION intent", e);
                     }
+                    catch(SecurityException e) {
+                        // have received this crash from Google Play - don't display a toast, simply do nothing
+                        MyDebug.logStackTrace(TAG, "SecurityException from REVIEW_ACTION startActivity", e);
+                    }
                 }
 
                 if( !done && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && ( preference_gallery.equals("preference_gallery_include_legacy") || preference_gallery.equals("preference_gallery_exclude_legacy") ) ) {
@@ -1809,7 +1813,12 @@ public class StorageUtils {
                         done = true;
                     }
                     catch(ActivityNotFoundException e) {
-                        MyDebug.logStackTrace(TAG, "failed to start REVIEW_ACTION intent", e);
+                        MyDebug.logStackTrace(TAG, "failed to start ACTION_REVIEW intent", e);
+                    }
+                    catch(SecurityException e) {
+                        // no known crashes, but catch to be consistent with other calls to context.startActivity
+                        // (see above and below)
+                        MyDebug.logStackTrace(TAG, "SecurityException from ACTION_REVIEW startActivity", e);
                     }
                 }
             }
