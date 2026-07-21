@@ -43,6 +43,7 @@ import android.graphics.PorterDuffColorFilter;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.net.Uri;
 import android.os.BatteryManager;
@@ -54,6 +55,8 @@ import android.util.Pair;
 import android.view.Surface;
 import android.view.View;
 import android.widget.RelativeLayout;
+
+import androidx.appcompat.content.res.AppCompatResources;
 
 public class DrawPreview {
     private static final String TAG = "DrawPreview";
@@ -113,6 +116,7 @@ public class DrawPreview {
     private boolean is_high_speed;
     private float capture_rate_factor;
     private boolean auto_stabilise_pref;
+    private boolean preshots_pref;
     private String preference_grid_pref;
     private String ghost_image_pref;
     private String ghost_selected_image_pref = "";
@@ -266,6 +270,7 @@ public class DrawPreview {
     private Bitmap high_speed_fps_bitmap;
     private Bitmap slow_motion_bitmap;
     private Bitmap time_lapse_bitmap;
+    private Drawable preshots_drawable;
     private Bitmap rotate_left_bitmap;
     private Bitmap rotate_right_bitmap;
 
@@ -369,6 +374,7 @@ public class DrawPreview {
         high_speed_fps_bitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.ic_fast_forward_white_48dp);
         slow_motion_bitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.ic_slow_motion_video_white_48dp);
         time_lapse_bitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.ic_timelapse_white_48dp);
+        preshots_drawable = AppCompatResources.getDrawable(getContext(), R.drawable.motion_photos_on_48px);
         rotate_left_bitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.baseline_rotate_left_white_48);
         rotate_right_bitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.baseline_rotate_right_white_48);
 
@@ -705,6 +711,8 @@ public class DrawPreview {
         capture_rate_factor = applicationInterface.getVideoCaptureRateFactor();
 
         auto_stabilise_pref = applicationInterface.getAutoStabilisePref();
+
+        preshots_pref = applicationInterface.getPreShotsPref(photoMode);
 
         preference_grid_pref = sharedPreferences.getString(PreferenceKeys.ShowGridPreferenceKey, "preference_grid_none");
 
@@ -1654,6 +1662,24 @@ public class DrawPreview {
                 canvas.drawRect(icon_dest, p);
                 p.setAlpha(255);
                 canvas.drawBitmap(high_speed_fps_bitmap, null, icon_dest, p);
+
+                if( device_ui_rotation == 180 ) {
+                    location_x2 -= icon_size + flash_padding;
+                }
+                else {
+                    location_x2 += icon_size + flash_padding;
+                }
+            }
+
+            if( preshots_pref ) {
+                icon_dest.set(location_x2, location_y, location_x2 + icon_size, location_y + icon_size);
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(Color.BLACK);
+                p.setAlpha(64);
+                canvas.drawRect(icon_dest, p);
+                p.setAlpha(255);
+                preshots_drawable.setBounds(icon_dest);
+                preshots_drawable.draw(canvas);
 
                 if( device_ui_rotation == 180 ) {
                     location_x2 -= icon_size + flash_padding;
