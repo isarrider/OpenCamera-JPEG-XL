@@ -2337,6 +2337,14 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         if( MyDebug.LOG )
             Log.d(TAG, "clickedSwitchMultiCamera");
 
+        if( preview.isOpeningCamera() ) {
+            // otherwise we can get ANR with Camera2 due to trying to call Camera2 methods on UI thread, whilst
+            // Camera2 API holds a lock from being opened in the background
+            if( MyDebug.LOG )
+                Log.d(TAG, "already opening camera in background thread");
+            return;
+        }
+
         long debug_time = 0;
         if( MyDebug.LOG ) {
             debug_time = System.currentTimeMillis();
