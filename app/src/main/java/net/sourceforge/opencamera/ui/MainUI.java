@@ -1458,6 +1458,7 @@ public class MainUI {
             Log.d(TAG, "resetExposureUIHighlights");
         ViewGroup iso_buttons_container = main_activity.findViewById(R.id.iso_buttons); // Shown when Camera API2 enabled
         View exposure_seek_bar = main_activity.findViewById(R.id.exposure_container);
+        /*View shutter_seekbar = main_activity.findViewById(R.id.exposure_time_seekbar);
         View iso_seekbar = main_activity.findViewById(R.id.iso_seekbar);
         View wb_seekbar = main_activity.findViewById(R.id.white_balance_seekbar);*/
         HorizontalWheelView shutter_wheel = main_activity.findViewById(R.id.exposure_time_wheel);
@@ -2158,6 +2159,25 @@ public class MainUI {
     }
 
     public void changeWheel(int wheelId, int change) {
+        if( MyDebug.LOG )
+            Log.d(TAG, "changeSeekbar: " + change);
+        HorizontalWheelView wheel = main_activity.findViewById(wheelId);
+        int value = wheel.getProgress();
+        int new_value = value + change;
+        if( new_value < 0 )
+            new_value = 0;
+        else if( new_value > wheel.getMax() )
+            new_value = wheel.getMax();
+        if( MyDebug.LOG ) {
+            Log.d(TAG, "value: " + value);
+            Log.d(TAG, "new_value: " + new_value);
+            Log.d(TAG, "max: " + wheel.getMax());
+        }
+        if( new_value != value ) {
+            wheel.setProgress(new_value);
+        }
+    }
+
     /** Closes the exposure UI.
      */
     public void closeExposureUI() {
