@@ -522,9 +522,14 @@ public class Camera2Settings {
             if( MyDebug.LOG ) {
                 Log.d(TAG, "auto mode");
                 Log.d(TAG, "flash_value: " + flash_value);
+                Log.d(TAG, "default CONTROL_AE_TARGET_FPS_RANGE: " + builder.get(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE));
+                Log.d(TAG, "default SENSOR_FRAME_DURATION: " + builder.get(CaptureRequest.SENSOR_FRAME_DURATION));
             }
+            //ae_target_fps_range = new Range<Integer>(30, 30);
+            //ae_target_fps_range = new Range<Integer>(15, 30);
             if( ae_target_fps_range != null ) {
-                Log.d(TAG, "set ae_target_fps_range: " + ae_target_fps_range);
+                if( MyDebug.LOG )
+                    Log.d(TAG, "set ae_target_fps_range: " + ae_target_fps_range);
                 builder.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, ae_target_fps_range);
             }
 
