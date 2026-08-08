@@ -8,6 +8,7 @@ import net.sourceforge.opencamera.preview.VideoProfile;
 import net.sourceforge.opencamera.remotecontrol.BluetoothRemoteControl;
 import net.sourceforge.opencamera.ui.DrawPreview;
 import net.sourceforge.opencamera.ui.FolderChooserDialog;
+import net.sourceforge.opencamera.ui.HorizontalWheelView;
 import net.sourceforge.opencamera.ui.MainUI;
 import net.sourceforge.opencamera.ui.ManualSeekbars;
 
@@ -1233,7 +1234,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 
     public void changeExposure(int change) {
         if( preview.supportsExposures() ) {
-            if( exposure_seekbar_values != null ) {
+            /*if( exposure_seekbar_values != null ) {
                 SeekBar seekBar = this.findViewById(R.id.exposure_seekbar);
                 int progress = seekBar.getProgress();
                 int new_progress = progress + change;
@@ -1258,8 +1259,9 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                             Log.d(TAG, "skip over constant region: " + new_progress);
                     }
                 }
-            }
-            mainUI.changeSeekbar(R.id.exposure_seekbar, change);
+            }*/
+            //mainUI.changeSeekbar(R.id.exposure_seekbar, change);
+            mainUI.changeWheel(R.id.exposure_wheel, change);
         }
     }
 
@@ -1276,7 +1278,8 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 
     public void changeISO(int change) {
         if( preview.supportsISORange() ) {
-            mainUI.changeSeekbar(R.id.iso_seekbar, change);
+            //mainUI.changeSeekbar(R.id.iso_seekbar, change);
+            mainUI.changeWheel(R.id.iso_wheel, change);
         }
     }
 
@@ -5180,29 +5183,26 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
             if( preview.supportsISORange()) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "set up iso");
-                final SeekBar iso_seek_bar = findViewById(R.id.iso_seekbar);
-                iso_seek_bar.setOnSeekBarChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+
+                //final SeekBar iso_seek_bar = findViewById(R.id.iso_seekbar);
+                //iso_seek_bar.setOnSeekBarChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+
+                final HorizontalWheelView iso_wheel = findViewById(R.id.iso_wheel);
+                iso_wheel.setOnChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+
                 //setProgressSeekbarExponential(iso_seek_bar, preview.getMinimumISO(), preview.getMaximumISO(), preview.getCameraController().getISO());
-                manualSeekbars.setProgressSeekbarISO(iso_seek_bar, preview.getMinimumISO(), preview.getMaximumISO(), preview.getCameraController().getISO());
-                iso_seek_bar.setOnSeekBarChangeListener(new OnSeekBarChangeListener() {
+                manualSeekbars.setProgressSeekbarISO(null, iso_wheel, preview.getMinimumISO(), preview.getMaximumISO(), preview.getCameraController().getISO());
+
+                /*iso_seek_bar.setOnSeekBarChangeListener(new OnSeekBarChangeListener() {
                     private long last_haptic_time;
 
                     @Override
                     public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                         if( MyDebug.LOG )
                             Log.d(TAG, "iso seekbar onProgressChanged: " + progress);
-						/*double frac = progress/(double)iso_seek_bar.getMax();
-						if( MyDebug.LOG )
-							Log.d(TAG, "exposure_time frac: " + frac);
-						double scaling = MainActivity.seekbarScaling(frac);
-						if( MyDebug.LOG )
-							Log.d(TAG, "exposure_time scaling: " + scaling);
-						int min_iso = preview.getMinimumISO();
-						int max_iso = preview.getMaximumISO();
-						int iso = min_iso + (int)(scaling * (max_iso - min_iso));*/
-						/*int min_iso = preview.getMinimumISO();
-						int max_iso = preview.getMaximumISO();
-						int iso = (int)exponentialScaling(frac, min_iso, max_iso);*/
+						//int min_iso = preview.getMinimumISO();
+						//int max_iso = preview.getMaximumISO();
+						//int iso = (int)exponentialScaling(frac, min_iso, max_iso);
                         // n.b., important to update even if fromUser==false (e.g., so this works when user changes ISO via clicking
                         // the ISO buttons rather than moving the slider directly, see MainUI.setupExposureUI())
                         preview.setISO( manualSeekbars.getISO(progress) );
@@ -5219,27 +5219,45 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                     @Override
                     public void onStopTrackingTouch(SeekBar seekBar) {
                     }
+                });*/
+
+                iso_wheel.setOnChangeListener(new HorizontalWheelView.OnChangeListener() {
+                    private long last_haptic_time;
+
+                    @Override
+                    public void onProgressChanged(HorizontalWheelView wheel, int progress, boolean fromUser) {
+                        if( MyDebug.LOG )
+                            Log.d(TAG, "iso wheel onProgressChanged: " + progress);
+                        // n.b., important to update even if fromUser==false (e.g., so this works when user changes ISO via clicking
+                        // the ISO buttons rather than moving the slider directly, see MainUI.setupExposureUI())
+                        preview.setISO( manualSeekbars.getISO(progress) );
+                        mainUI.updateSelectedISOButton();
+                        if( fromUser ) {
+                            last_haptic_time = performHapticFeedbackIfSafe(wheel, last_haptic_time);
+                        }
+                    }
                 });
+
                 if( preview.supportsExposureTime() ) {
                     if( MyDebug.LOG )
                         Log.d(TAG, "set up exposure time");
-                    final SeekBar exposure_time_seek_bar = findViewById(R.id.exposure_time_seekbar);
-                    exposure_time_seek_bar.setOnSeekBarChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+
+                    //final SeekBar exposure_time_seek_bar = findViewById(R.id.exposure_time_seekbar);
+                    //exposure_time_seek_bar.setOnSeekBarChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+
+                    final HorizontalWheelView exposure_time_wheel = findViewById(R.id.exposure_time_wheel);
+                    exposure_time_wheel.setOnChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+
                     //setProgressSeekbarExponential(exposure_time_seek_bar, preview.getMinimumExposureTime(), preview.getMaximumExposureTime(), preview.getCameraController().getExposureTime());
-                    manualSeekbars.setProgressSeekbarShutterSpeed(exposure_time_seek_bar, preview.getMinimumExposureTime(), preview.getMaximumExposureTime(), preview.getCameraController().getExposureTime());
-                    exposure_time_seek_bar.setOnSeekBarChangeListener(new OnSeekBarChangeListener() {
+                    manualSeekbars.setProgressSeekbarShutterSpeed(preview, null, exposure_time_wheel, preview.getMinimumExposureTime(), preview.getMaximumExposureTime(), preview.getCameraController().getExposureTime());
+
+                    /*exposure_time_seek_bar.setOnSeekBarChangeListener(new OnSeekBarChangeListener() {
                         private long last_haptic_time;
 
                         @Override
                         public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                             if( MyDebug.LOG )
                                 Log.d(TAG, "exposure_time seekbar onProgressChanged: " + progress);
-							/*double frac = progress/(double)exposure_time_seek_bar.getMax();
-							if( MyDebug.LOG )
-								Log.d(TAG, "exposure_time frac: " + frac);
-							long min_exposure_time = preview.getMinimumExposureTime();
-							long max_exposure_time = preview.getMaximumExposureTime();
-							long exposure_time = exponentialScaling(frac, min_exposure_time, max_exposure_time);*/
                             preview.setExposureTime( manualSeekbars.getExposureTime(progress) );
                             if( fromUser ) {
                                 last_haptic_time = performHapticFeedbackIfSafe(seekBar, last_haptic_time);
@@ -5252,6 +5270,26 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 
                         @Override
                         public void onStopTrackingTouch(SeekBar seekBar) {
+                        }
+                    });*/
+
+                    exposure_time_wheel.setOnChangeListener(new HorizontalWheelView.OnChangeListener() {
+                        private long last_haptic_time;
+
+                        @Override
+                        public void onProgressChanged(HorizontalWheelView wheel, int progress, boolean fromUser) {
+                            if( MyDebug.LOG )
+                                Log.d(TAG, "exposure_time seekbar onProgressChanged: " + progress);
+							/*double frac = progress/(double)exposure_time_seek_bar.getMax();
+							if( MyDebug.LOG )
+								Log.d(TAG, "exposure_time frac: " + frac);
+							long min_exposure_time = preview.getMinimumExposureTime();
+							long max_exposure_time = preview.getMaximumExposureTime();
+							long exposure_time = exponentialScaling(frac, min_exposure_time, max_exposure_time);*/
+                            preview.setExposureTime( manualSeekbars.getExposureTime(progress) );
+                            if( fromUser ) {
+                                last_haptic_time = performHapticFeedbackIfSafe(wheel, last_haptic_time);
+                            }
                         }
                     });
                 }
@@ -5266,10 +5304,13 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                 if( MyDebug.LOG )
                     Log.d(TAG, "set up exposure compensation");
                 final int min_exposure = preview.getMinimumExposure();
-                SeekBar exposure_seek_bar = findViewById(R.id.exposure_seekbar);
-                exposure_seek_bar.setOnSeekBarChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+                final int max_exposure = preview.getMaximumExposure();
+                //SeekBar exposure_seek_bar = findViewById(R.id.exposure_seekbar);
+                //exposure_seek_bar.setOnSeekBarChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+                HorizontalWheelView exposure_wheel = findViewById(R.id.exposure_wheel);
+                exposure_wheel.setOnChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
 
-                final int exposure_seekbar_n_repeated_zero = 3; // how many times to repeat 0 for R.id.exposure_seekbar, so that it "sticks" to zero when changing seekbar
+                //final int exposure_seekbar_n_repeated_zero = 3; // how many times to repeat 0 for R.id.exposure_seekbar, so that it "sticks" to zero when changing seekbar
 
                 //exposure_seek_bar.setMax( preview.getMaximumExposure() - min_exposure + exposure_seekbar_n_repeated_zero-1 );
                 //exposure_seek_bar.setProgress( preview.getCurrentExposure() - min_exposure );
@@ -5277,25 +5318,46 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                 exposure_seekbar_values = new ArrayList<>();
                 int current_exposure = preview.getCurrentExposure();
                 int current_progress = 0;
-                for(int i=min_exposure;i<=preview.getMaximumExposure();i++) {
+                List<Integer> big_values = new ArrayList<>();
+                List<Integer> snap_values = new ArrayList<>();
+                List<String> text_values = new ArrayList<>();
+                float exposure_step = preview.getExposureStep();
+                for(int i=min_exposure;i<=max_exposure;i++) {
                     exposure_seekbar_values.add(i);
+                    text_values.add( preview.getExposureCompensationShortString(i) );
                     if( i == 0 ) {
                         exposure_seekbar_values_zero = exposure_seekbar_values.size()-1;
-                        exposure_seekbar_values_zero += (exposure_seekbar_n_repeated_zero-1)/2; // centre within the region of zeroes
+                        /*exposure_seekbar_values_zero += (exposure_seekbar_n_repeated_zero-1)/2; // centre within the region of zeroes
                         for(int j=0;j<exposure_seekbar_n_repeated_zero-1;j++) {
                             exposure_seekbar_values.add(i);
-                        }
+                        }*/
                     }
                     if( i == current_exposure ) {
-                        if( i == 0 ) {
+                        /*if( i == 0 ) {
                             current_progress += exposure_seekbar_values_zero;
                         }
-                        else {
+                        else*/ {
                             current_progress = exposure_seekbar_values.size()-1;
                         }
                     }
+                    // snap at integer values
+                    if( i == 0 ) {
+                        // 0 - easy
+                        big_values.add(exposure_seekbar_values.size()-1);
+                        snap_values.add(exposure_seekbar_values.size()-1);
+                    }
+                    else if( i == min_exposure || i == max_exposure ) {
+                        big_values.add(exposure_seekbar_values.size()-1);
+                    }
+                    else {
+                        float this_exposure = i*exposure_step;
+                        if( Math.abs(this_exposure - Math.rint(this_exposure)) < 1.0e-6f ){
+                            big_values.add(exposure_seekbar_values.size()-1);
+                            snap_values.add(exposure_seekbar_values.size()-1);
+                        }
+                    }
                 }
-                exposure_seek_bar.setMax( exposure_seekbar_values.size()-1 );
+                /*exposure_seek_bar.setMax( exposure_seekbar_values.size()-1 );
                 exposure_seek_bar.setProgress( current_progress );
                 exposure_seek_bar.setOnSeekBarChangeListener(new OnSeekBarChangeListener() {
                     private long last_haptic_time;
@@ -5324,6 +5386,37 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 
                     @Override
                     public void onStopTrackingTouch(SeekBar seekBar) {
+                    }
+                });*/
+
+                exposure_wheel.setBigTickValues(big_values);
+                exposure_wheel.setSnapValues(snap_values); // must do before setProgress
+                exposure_wheel.setTextValues(text_values);
+                // The distance between big ticks will be tick_spacing/exposure_step, and we want that to be at least a minimum distance.
+                // Otherwise we'll have clashing text e.g. Nexus 5X API 23 emulator where exposure_step==0.5.
+                float tick_spacing = Math.max(7.0f, 40*exposure_step);
+                exposure_wheel.setTickSpacing(tick_spacing);
+                exposure_wheel.setMax( exposure_seekbar_values.size()-1 );
+                exposure_wheel.setProgress( current_progress );
+                exposure_wheel.setOnChangeListener(new HorizontalWheelView.OnChangeListener() {
+                    private long last_haptic_time;
+
+                    @Override
+                    public void onProgressChanged(HorizontalWheelView wheel, int progress, boolean fromUser) {
+                        if( MyDebug.LOG )
+                            Log.d(TAG, "exposure seekbar onProgressChanged: " + progress);
+                        if( exposure_seekbar_values == null ) {
+                            Log.e(TAG, "exposure_seekbar_values is null");
+                            return;
+                        }
+                        int new_exposure = getExposureSeekbarValue(progress);
+                        if( fromUser ) {
+                            // check if not scrolling past the repeated zeroes
+                            if( preview.getCurrentExposure() != new_exposure ) {
+                                last_haptic_time = performHapticFeedbackIfSafe(wheel, last_haptic_time);
+                            }
+                        }
+                        preview.setExposure(new_exposure);
                     }
                 });
             }
@@ -5390,9 +5483,9 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
     /** Performs haptic feedback if safe to do so (i.e. not video recording), and allowed by
      *  settings.
      */
-    private long performHapticFeedbackIfSafe(SeekBar seekBar, long last_haptic_time) {
+    private long performHapticFeedbackIfSafe(View view, long last_haptic_time) {
         if( !preview.isVideoRecording() ) {
-            return MainUI.performHapticFeedback(seekBar, last_haptic_time);
+            return MainUI.performHapticFeedback(view, last_haptic_time);
         }
         return last_haptic_time;
     }
@@ -5535,8 +5628,13 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         if( preview.getSupportedWhiteBalances() != null && preview.supportsWhiteBalanceTemperature() ) {
             if( MyDebug.LOG )
                 Log.d(TAG, "set up manual white balance");
-            SeekBar white_balance_seek_bar = findViewById(R.id.white_balance_seekbar);
-            white_balance_seek_bar.setOnSeekBarChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+
+            //SeekBar white_balance_seek_bar = findViewById(R.id.white_balance_seekbar);
+            //white_balance_seek_bar.setOnSeekBarChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+
+            HorizontalWheelView white_balance_wheel = findViewById(R.id.white_balance_wheel);
+            white_balance_wheel.setOnChangeListener(null); // clear an existing listener - don't want to call the listener when setting up the progress bar to match the existing state
+
             final int minimum_temperature = preview.getMinimumWhiteBalanceTemperature();
             final int maximum_temperature = preview.getMaximumWhiteBalanceTemperature();
 			/*
@@ -5544,8 +5642,9 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 			white_balance_seek_bar.setMax(maximum_temperature - minimum_temperature);
 			white_balance_seek_bar.setProgress(preview.getCameraController().getWhiteBalanceTemperature() - minimum_temperature);
 			*/
-            manualSeekbars.setProgressSeekbarWhiteBalance(white_balance_seek_bar, minimum_temperature, maximum_temperature, preview.getCameraController().getWhiteBalanceTemperature());
-            white_balance_seek_bar.setOnSeekBarChangeListener(new OnSeekBarChangeListener() {
+            manualSeekbars.setProgressSeekbarWhiteBalance(null, white_balance_wheel, minimum_temperature, maximum_temperature, preview.getCameraController().getWhiteBalanceTemperature());
+
+            /*white_balance_seek_bar.setOnSeekBarChangeListener(new OnSeekBarChangeListener() {
                 private long last_haptic_time;
 
                 @Override
@@ -5566,6 +5665,22 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 
                 @Override
                 public void onStopTrackingTouch(SeekBar seekBar) {
+                }
+            });*/
+
+            white_balance_wheel.setOnChangeListener(new HorizontalWheelView.OnChangeListener() {
+                private long last_haptic_time;
+
+                @Override
+                public void onProgressChanged(HorizontalWheelView wheel, int progress, boolean fromUser) {
+                    if( MyDebug.LOG )
+                        Log.d(TAG, "white balance seekbar onProgressChanged: " + progress);
+                    //int temperature = minimum_temperature + progress;
+                    //preview.setWhiteBalanceTemperature(temperature);
+                    preview.setWhiteBalanceTemperature( manualSeekbars.getWhiteBalanceTemperature(progress) );
+                    if( fromUser ) {
+                        last_haptic_time = performHapticFeedbackIfSafe(wheel, last_haptic_time);
+                    }
                 }
             });
         }
@@ -5986,7 +6101,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                 toast_string += "\nISO: " + iso_value;
                 if( preview.supportsExposureTime() ) {
                     long exposure_time_value = applicationInterface.getExposureTimePref();
-                    toast_string += " " + preview.getExposureTimeString(exposure_time_value);
+                    toast_string += " " + preview.getExposureTimeString(exposure_time_value, true);
                 }
                 simple = false;
             }

@@ -4709,33 +4709,43 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
             if( camera_controller.setExposureTime(new_exposure_time) ) {
                 // now save
                 applicationInterface.setExposureTimePref(new_exposure_time);
-                showToast(null, getExposureTimeString(new_exposure_time), 0, true);
+                showToast(null, getExposureTimeString(new_exposure_time, true), 0, true);
             }
         }
+    }
+
+    public String getExposureCompensationShortString(int exposure) {
+        float exposure_ev = exposure * exposure_step;
+        // show a "+" even for exactly 0, so that we have a consistent text length (useful for the toast when adjusting the exposure compensation slider)
+        return (exposure >= 0 ? "+" : "") + decimal_format_2dp_force0.format(exposure_ev);
     }
 
     public String getExposureCompensationString(int exposure) {
         float exposure_ev = exposure * exposure_step;
         // show a "+" even for exactly 0, so that we have a consistent text length (useful for the toast when adjusting the exposure compensation slider)
-        return getResources().getString(R.string.exposure_compensation) + " " + (exposure >= 0 ? "+" : "") + decimal_format_2dp_force0.format(exposure_ev) + " EV";
+        return getResources().getString(R.string.exposure_compensation) + " " + getExposureCompensationShortString(exposure) + " EV";
+    }
+
+    public float getExposureStep() {
+        return this.exposure_step;
     }
 
     public String getISOString(int iso) {
         return getResources().getString(R.string.iso) + " " + iso;
     }
 
-    public String getExposureTimeString(long exposure_time) {
+    public String getExposureTimeString(long exposure_time, boolean want_seconds) {
         /*if( MyDebug.LOG )
             Log.d(TAG, "getExposureTimeString(): " + exposure_time);*/
         double exposure_time_s = exposure_time/1000000000.0;
         String string;
         if( exposure_time > 100000000 ) {
             // show exposure times of more than 0.1s directly
-            string = decimal_format_1dp.format(exposure_time_s) + getResources().getString(R.string.seconds_abbreviation);
+            string = decimal_format_1dp.format(exposure_time_s) + (want_seconds ? getResources().getString(R.string.seconds_abbreviation) : "");
         }
         else {
             double exposure_time_r = 1.0/exposure_time_s;
-            string = " 1/" + (int)(exposure_time_r + 0.5) + getResources().getString(R.string.seconds_abbreviation);
+            string = " 1/" + (int)(exposure_time_r + 0.5) + (want_seconds ? getResources().getString(R.string.seconds_abbreviation) : "");
         }
         /*if( MyDebug.LOG )
             Log.d(TAG, "getExposureTimeString() return: " + string);*/

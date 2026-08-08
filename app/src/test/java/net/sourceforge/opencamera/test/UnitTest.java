@@ -14,6 +14,7 @@ import net.sourceforge.opencamera.preview.Preview;
 import net.sourceforge.opencamera.preview.VideoQualityHandler;
 import net.sourceforge.opencamera.TextFormatter;
 import net.sourceforge.opencamera.ui.DrawPreview;
+import net.sourceforge.opencamera.ui.HorizontalWheelView;
 import net.sourceforge.opencamera.ui.MainUI;
 import net.sourceforge.opencamera.ui.PopupView;
 
@@ -1261,5 +1262,43 @@ public class UnitTest {
 
         assertFalse(CameraController2.sizeSubset(new int[]{1920, 1280}, new int[]{1080, 720}, new int[]{1920}, new int[]{1080}));
         assertFalse(CameraController2.sizeSubset(new int[]{1920, 1280}, new int[]{1080, 720}, new int[]{2380}, new int[]{720}));
+    }
+
+    public void roundTripHorizontalWheelView(int value, int min_scroll, int min_value, int tickSpacing, int snapSpacing, List<Integer> snap_values) {
+        int x = HorizontalWheelView.getXFromValue(value, min_scroll, min_value, tickSpacing, snapSpacing, snap_values);
+        assertEquals(value, HorizontalWheelView.getValueFromX(x, min_value, tickSpacing, snapSpacing, snap_values));
+    }
+
+    /** Testing for HorizontalWheelView, specifically the snapping behaviour.
+     */
+    @Test
+    public void testHorizontalWheelView() {
+        final int min_scroll = 0;
+        final int min_value = 0;
+        final int tickSpacing = 40;
+        final int snapSpacing = 24;
+        List<Integer> snap_values = new ArrayList<>();
+        {
+            snap_values.add(5);
+            snap_values.add(10);
+            snap_values.add(15);
+            snap_values.add(20);
+            snap_values.add(25);
+        }
+
+        assertEquals(0, HorizontalWheelView.getXFromValue(0, min_scroll, min_value, tickSpacing, snapSpacing, snap_values));
+        assertEquals(4*tickSpacing, HorizontalWheelView.getXFromValue(4, min_scroll, min_value, tickSpacing, snapSpacing, snap_values));
+        assertEquals(5*tickSpacing+snapSpacing/2, HorizontalWheelView.getXFromValue(5, min_scroll, min_value, tickSpacing, snapSpacing, snap_values));
+        assertEquals(6*tickSpacing+snapSpacing, HorizontalWheelView.getXFromValue(6, min_scroll, min_value, tickSpacing, snapSpacing, snap_values));
+        assertEquals(10*tickSpacing+snapSpacing+snapSpacing/2, HorizontalWheelView.getXFromValue(10, min_scroll, min_value, tickSpacing, snapSpacing, snap_values));
+        assertEquals(14*tickSpacing+2*snapSpacing, HorizontalWheelView.getXFromValue(14, min_scroll, min_value, tickSpacing, snapSpacing, snap_values));
+        assertEquals(15*tickSpacing+2*snapSpacing+snapSpacing/2, HorizontalWheelView.getXFromValue(15, min_scroll, min_value, tickSpacing, snapSpacing, snap_values));
+        assertEquals(16*tickSpacing+3*snapSpacing, HorizontalWheelView.getXFromValue(16, min_scroll, min_value, tickSpacing, snapSpacing, snap_values));
+        assertEquals(25*tickSpacing+4*snapSpacing+snapSpacing/2, HorizontalWheelView.getXFromValue(25, min_scroll, min_value, tickSpacing, snapSpacing, snap_values));
+        assertEquals(26*tickSpacing+5*snapSpacing, HorizontalWheelView.getXFromValue(26, min_scroll, min_value, tickSpacing, snapSpacing, snap_values));
+
+        for(int i=0;i<30;i++) {
+            roundTripHorizontalWheelView(i, min_scroll, min_value, tickSpacing, snapSpacing, snap_values);
+        }
     }
 }

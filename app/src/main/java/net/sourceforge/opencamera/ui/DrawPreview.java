@@ -1399,7 +1399,7 @@ public class DrawPreview {
                     long exposure_time = camera_controller.captureResultExposureTime();
                     if( !iso_exposure_string.isEmpty() )
                         iso_exposure_string += " ";
-                    iso_exposure_string += preview.getExposureTimeString(exposure_time);
+                    iso_exposure_string += preview.getExposureTimeString(exposure_time, true);
                 }
                 if( preview.isVideoRecording() && camera_controller.captureResultHasFrameDuration() ) {
                     long frame_duration = camera_controller.captureResultFrameDuration();

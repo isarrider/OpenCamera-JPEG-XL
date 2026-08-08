@@ -137,7 +137,7 @@ public class MainUI {
             seekBar.setProgressTintList(progress_color);
             seekBar.setThumbTintList(thumb_color);
 
-            seekBar = main_activity.findViewById(R.id.exposure_seekbar);
+            /*seekBar = main_activity.findViewById(R.id.exposure_seekbar);
             seekBar.setProgressTintList(progress_color);
             seekBar.setThumbTintList(thumb_color);
 
@@ -151,7 +151,7 @@ public class MainUI {
 
             seekBar = main_activity.findViewById(R.id.white_balance_seekbar);
             seekBar.setProgressTintList(progress_color);
-            seekBar.setThumbTintList(thumb_color);
+            seekBar.setThumbTintList(thumb_color);*/
         }
     }
 
@@ -835,7 +835,7 @@ public class MainUI {
             }
             view.setLayoutParams(lp);*/
 
-            view = main_activity.findViewById(R.id.exposure_seekbar);
+            /*view = main_activity.findViewById(R.id.exposure_seekbar);
             RelativeLayout.LayoutParams lp = (RelativeLayout.LayoutParams)view.getLayoutParams();
             lp.width = width_pixels;
             lp.height = height_pixels;
@@ -854,6 +854,30 @@ public class MainUI {
             view.setLayoutParams(lp);
 
             view = main_activity.findViewById(R.id.white_balance_seekbar);
+            lp = (RelativeLayout.LayoutParams)view.getLayoutParams();
+            lp.width = width_pixels;
+            lp.height = height_pixels;
+            view.setLayoutParams(lp);*/
+
+            view = main_activity.findViewById(R.id.exposure_wheel);
+            RelativeLayout.LayoutParams lp = (RelativeLayout.LayoutParams)view.getLayoutParams();
+            lp.width = width_pixels;
+            lp.height = height_pixels;
+            view.setLayoutParams(lp);
+
+            view = main_activity.findViewById(R.id.iso_wheel);
+            lp = (RelativeLayout.LayoutParams)view.getLayoutParams();
+            lp.width = width_pixels;
+            lp.height = height_pixels;
+            view.setLayoutParams(lp);
+
+            view = main_activity.findViewById(R.id.exposure_time_wheel);
+            lp = (RelativeLayout.LayoutParams)view.getLayoutParams();
+            lp.width = width_pixels;
+            lp.height = height_pixels;
+            view.setLayoutParams(lp);
+
+            view = main_activity.findViewById(R.id.white_balance_wheel);
             lp = (RelativeLayout.LayoutParams)view.getLayoutParams();
             lp.width = width_pixels;
             lp.height = height_pixels;
@@ -1434,15 +1458,20 @@ public class MainUI {
             Log.d(TAG, "resetExposureUIHighlights");
         ViewGroup iso_buttons_container = main_activity.findViewById(R.id.iso_buttons); // Shown when Camera API2 enabled
         View exposure_seek_bar = main_activity.findViewById(R.id.exposure_container);
-        View shutter_seekbar = main_activity.findViewById(R.id.exposure_time_seekbar);
         View iso_seekbar = main_activity.findViewById(R.id.iso_seekbar);
-        View wb_seekbar = main_activity.findViewById(R.id.white_balance_seekbar);
+        View wb_seekbar = main_activity.findViewById(R.id.white_balance_seekbar);*/
+        HorizontalWheelView shutter_wheel = main_activity.findViewById(R.id.exposure_time_wheel);
+        HorizontalWheelView iso_wheel = main_activity.findViewById(R.id.iso_wheel);
+        HorizontalWheelView wb_wheel = main_activity.findViewById(R.id.white_balance_wheel);
         // Set all lines to black
         iso_buttons_container.setBackgroundColor(Color.TRANSPARENT);
         exposure_seek_bar.setBackgroundColor(Color.TRANSPARENT);
-        shutter_seekbar.setBackgroundColor(Color.TRANSPARENT);
+        shutter_wheel.setBackgroundColor(Color.TRANSPARENT);
+        iso_wheel.setBackgroundColor(Color.TRANSPARENT);
+        wb_wheel.setBackgroundColor(Color.TRANSPARENT);
+        /*shutter_seekbar.setBackgroundColor(Color.TRANSPARENT);
         iso_seekbar.setBackgroundColor(Color.TRANSPARENT);
-        wb_seekbar.setBackgroundColor(Color.TRANSPARENT);
+        wb_seekbar.setBackgroundColor(Color.TRANSPARENT);*/
     }
 
     /**
@@ -1458,9 +1487,12 @@ public class MainUI {
         }
         ViewGroup iso_buttons_container = main_activity.findViewById(R.id.iso_buttons); // Shown when Camera API2 enabled
         View exposure_seek_bar = main_activity.findViewById(R.id.exposure_container);
-        View shutter_seekbar = main_activity.findViewById(R.id.exposure_time_seekbar);
+        /*View shutter_seekbar = main_activity.findViewById(R.id.exposure_time_seekbar);
         View iso_seekbar = main_activity.findViewById(R.id.iso_seekbar);
-        View wb_seekbar = main_activity.findViewById(R.id.white_balance_seekbar);
+        View wb_seekbar = main_activity.findViewById(R.id.white_balance_seekbar);*/
+        HorizontalWheelView shutter_wheel = main_activity.findViewById(R.id.exposure_time_wheel);
+        HorizontalWheelView iso_wheel = main_activity.findViewById(R.id.iso_wheel);
+        HorizontalWheelView wb_wheel = main_activity.findViewById(R.id.white_balance_wheel);
         // Our order for lines is:
         // - ISO buttons
         // - ISO slider
@@ -1474,23 +1506,35 @@ public class MainUI {
         if (selectNext) {
             if (mExposureLine == 0 && !iso_buttons_container.isShown())
                 mExposureLine++;
-            if (mExposureLine == 1 && !iso_seekbar.isShown())
+            /*if (mExposureLine == 1 && !iso_seekbar.isShown())
                 mExposureLine++;
             if (mExposureLine == 2 && !shutter_seekbar.isShown())
+                mExposureLine++;*/
+            if (mExposureLine == 1 && !iso_wheel.isShown())
+                mExposureLine++;
+            if (mExposureLine == 2 && !shutter_wheel.isShown())
                 mExposureLine++;
             if ((mExposureLine == 3) && !exposure_seek_bar.isShown())
                 mExposureLine++;
-            if ((mExposureLine == 4) && !wb_seekbar.isShown())
+            /*if ((mExposureLine == 4) && !wb_seekbar.isShown())
+                mExposureLine++;*/
+            if ((mExposureLine == 4) && !wb_wheel.isShown())
                 mExposureLine++;
         } else {
             // Select previous
-            if (mExposureLine == 4 && !wb_seekbar.isShown())
+            /*if (mExposureLine == 4 && !wb_seekbar.isShown())
+                mExposureLine--;*/
+            if (mExposureLine == 4 && !wb_wheel.isShown())
                 mExposureLine--;
             if (mExposureLine == 3 && !exposure_seek_bar.isShown())
                 mExposureLine--;
-            if (mExposureLine == 2 && !shutter_seekbar.isShown())
+            /*if (mExposureLine == 2 && !shutter_seekbar.isShown())
                 mExposureLine--;
             if (mExposureLine == 1 && !iso_seekbar.isShown())
+                mExposureLine--;*/
+            if (mExposureLine == 2 && !shutter_wheel.isShown())
+                mExposureLine--;
+            if (mExposureLine == 1 && !iso_wheel.isShown())
                 mExposureLine--;
             if (mExposureLine == 0 && !iso_buttons_container.isShown())
                 mExposureLine--;
@@ -1505,18 +1549,34 @@ public class MainUI {
         if (mExposureLine == 0) {
             iso_buttons_container.setBackgroundColor(highlightColor);
             //iso_buttons_container.setAlpha(0.5f);
-        } else if (mExposureLine == 1) {
+        }
+        /*else if (mExposureLine == 1) {
             iso_seekbar.setBackgroundColor(highlightColor);
             //iso_seekbar.setAlpha(0.5f);
-        } else if (mExposureLine == 2) {
+        }
+        else if (mExposureLine == 2) {
             shutter_seekbar.setBackgroundColor(highlightColor);
             //shutter_seekbar.setAlpha(0.5f);
-        } else if (mExposureLine == 3) { //
+        }
+        else if (mExposureLine == 3) { //
             exposure_seek_bar.setBackgroundColor(highlightColor);
             //exposure_seek_bar.setAlpha(0.5f);
-        } else if (mExposureLine == 4) {
+        }
+        else if (mExposureLine == 4) {
             wb_seekbar.setBackgroundColor(highlightColor);
             //wb_seekbar.setAlpha(0.5f);
+        }*/
+        else if (mExposureLine == 1) {
+            iso_wheel.setBackgroundColor(highlightColor);
+        }
+        else if (mExposureLine == 2) {
+            shutter_wheel.setBackgroundColor(highlightColor);
+        }
+        else if (mExposureLine == 3) { //
+            exposure_seek_bar.setBackgroundColor(highlightColor);
+        }
+        else if (mExposureLine == 4) {
+            wb_wheel.setBackgroundColor(highlightColor);
         }
     }
 
@@ -1545,10 +1605,12 @@ public class MainUI {
                 nextIsoItem(false);
                 break;
             case 1:
-                changeSeekbar(R.id.iso_seekbar, 10);
+                //changeSeekbar(R.id.iso_seekbar, 10);
+                changeWheel(R.id.iso_wheel, 10);
                 break;
             case 2:
-                changeSeekbar(R.id.exposure_time_seekbar, 5);
+                //changeSeekbar(R.id.exposure_time_seekbar, 5);
+                changeWheel(R.id.exposure_time_wheel, 5);
                 break;
             case 3:
                 //changeSeekbar(R.id.exposure_seekbar, 1);
@@ -1556,7 +1618,8 @@ public class MainUI {
                 main_activity.changeExposure(1);
                 break;
             case 4:
-                changeSeekbar(R.id.white_balance_seekbar, 3);
+                //changeSeekbar(R.id.white_balance_seekbar, 3);
+                changeSeekbar(R.id.white_balance_wheel, 3);
                 break;
         }
     }
@@ -1569,10 +1632,12 @@ public class MainUI {
                 nextIsoItem(true);
                 break;
             case 1:
-                changeSeekbar(R.id.iso_seekbar, -10);
+                //changeSeekbar(R.id.iso_seekbar, -10);
+                changeWheel(R.id.iso_wheel, -10);
                 break;
             case 2:
-                changeSeekbar(R.id.exposure_time_seekbar, -5);
+                //changeSeekbar(R.id.exposure_time_seekbar, -5);
+                changeWheel(R.id.exposure_time_wheel, -5);
                 break;
             case 3:
                 //changeSeekbar(R.id.exposure_seekbar, -1);
@@ -1580,7 +1645,8 @@ public class MainUI {
                 main_activity.changeExposure(-1);
                 break;
             case 4:
-                changeSeekbar(R.id.white_balance_seekbar, -3);
+                //changeSeekbar(R.id.white_balance_seekbar, -3);
+                changeSeekbar(R.id.white_balance_wheel, -3);
                 break;
         }
     }
@@ -1668,16 +1734,20 @@ public class MainUI {
         }
         else if( mExposureLine == 1 ) {
             // ISO seek bar - change color
-            View seek_bar = main_activity.findViewById(R.id.iso_seekbar);
+            /*View seek_bar = main_activity.findViewById(R.id.iso_seekbar);
             //seek_bar.setAlpha(0.1f);
-            seek_bar.setBackgroundColor(highlightColorExposureUIElement);
+            seek_bar.setBackgroundColor(highlightColorExposureUIElement);*/
+            View wheel = main_activity.findViewById(R.id.iso_wheel);
+            wheel.setBackgroundColor(highlightColorExposureUIElement);
             mSelectingExposureUIElement = true;
         }
         else if( mExposureLine == 2 ) {
             // ISO seek bar - change color
-            View seek_bar = main_activity.findViewById(R.id.exposure_time_seekbar);
+            /*View seek_bar = main_activity.findViewById(R.id.exposure_time_seekbar);
             //seek_bar.setAlpha(0.1f);
-            seek_bar.setBackgroundColor(highlightColorExposureUIElement);
+            seek_bar.setBackgroundColor(highlightColorExposureUIElement);*/
+            View wheel = main_activity.findViewById(R.id.exposure_time_wheel);
+            wheel.setBackgroundColor(highlightColorExposureUIElement);
             mSelectingExposureUIElement = true;
         }
         else if ( mExposureLine == 3 ) {
@@ -1689,9 +1759,11 @@ public class MainUI {
         }
         else if( mExposureLine == 4 ) {
             // Manual white balance
-            View container = main_activity.findViewById(R.id.white_balance_seekbar);
+            /*View container = main_activity.findViewById(R.id.white_balance_seekbar);
             //container.setAlpha(0.1f);
-            container.setBackgroundColor(highlightColorExposureUIElement);
+            container.setBackgroundColor(highlightColorExposureUIElement);*/
+            View wheel = main_activity.findViewById(R.id.white_balance_wheel);
+            wheel.setBackgroundColor(highlightColorExposureUIElement);
             mSelectingExposureUIElement = true;
         }
     }
@@ -1920,8 +1992,9 @@ public class MainUI {
                             //preview.setISO(iso);
                             //updateSelectedISOButton();
                             // rather than set ISO directly, we move the seekbar, and the ISO will be changed via the seekbar listener
-                            SeekBar iso_seek_bar = main_activity.findViewById(R.id.iso_seekbar);
-                            main_activity.getManualSeekbars().setISOProgressBarToClosest(iso_seek_bar, iso);
+                            //SeekBar iso_seek_bar = main_activity.findViewById(R.id.iso_seekbar);
+                            HorizontalWheelView iso_wheel = main_activity.findViewById(R.id.iso_wheel);
+                            main_activity.getManualSeekbars().setISOProgressBarToClosest(null, iso_wheel, iso);
                         }
                     }
                 }
@@ -1949,12 +2022,15 @@ public class MainUI {
             // with Camera2 API, when using manual ISO we instead show sliders for ISO range and exposure time
             if( main_activity.getPreview().supportsISORange() ) {
                 manual_exposure_seek_bar.setVisibility(View.VISIBLE);
-                SeekBar exposure_time_seek_bar = main_activity.findViewById(R.id.exposure_time_seekbar);
+                //SeekBar exposure_time_seek_bar = main_activity.findViewById(R.id.exposure_time_seekbar);
+                HorizontalWheelView exposure_time_wheel = main_activity.findViewById(R.id.exposure_time_wheel);
                 if( main_activity.getPreview().supportsExposureTime() ) {
-                    exposure_time_seek_bar.setVisibility(View.VISIBLE);
+                    //exposure_time_seek_bar.setVisibility(View.VISIBLE);
+                    exposure_time_wheel.setVisibility(View.VISIBLE);
                 }
                 else {
-                    exposure_time_seek_bar.setVisibility(View.GONE);
+                    //exposure_time_seek_bar.setVisibility(View.GONE);
+                    exposure_time_wheel.setVisibility(View.GONE);
                 }
             }
             else {
@@ -2081,6 +2157,7 @@ public class MainUI {
         }
     }
 
+    public void changeWheel(int wheelId, int change) {
     /** Closes the exposure UI.
      */
     public void closeExposureUI() {
@@ -3069,8 +3146,8 @@ public class MainUI {
 
     /** Performs haptic feedback, if allowed by settings.
      */
-    public static long performHapticFeedback(SeekBar seekBar, long last_haptic_time) {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(seekBar.getContext());
+    public static long performHapticFeedback(View view, long last_haptic_time) {
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(view.getContext());
         if( sharedPreferences.getBoolean(PreferenceKeys.AllowHapticFeedbackPreferenceKey, true) ) {
             long time_ms = System.currentTimeMillis();
             if( time_ms > last_haptic_time + 16 ) {
@@ -3080,7 +3157,7 @@ public class MainUI {
                     seekBar.performHapticFeedback(HapticFeedbackConstants.SEGMENT_FREQUENT_TICK);
                 }
                 else*/ {
-                    seekBar.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
                 }
             }
         }

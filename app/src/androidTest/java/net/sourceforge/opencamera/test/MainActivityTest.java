@@ -32,6 +32,7 @@ import net.sourceforge.opencamera.cameracontroller.CameraController;
 import net.sourceforge.opencamera.preview.Preview;
 import net.sourceforge.opencamera.ui.DrawPreview;
 import net.sourceforge.opencamera.ui.FolderChooserDialog;
+import net.sourceforge.opencamera.ui.HorizontalWheelView;
 import net.sourceforge.opencamera.ui.MainUI;
 import net.sourceforge.opencamera.ui.PopupView;
 
@@ -2819,7 +2820,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         View exposureButton = mActivity.findViewById(net.sourceforge.opencamera.R.id.exposure);
         View exposureContainer = mActivity.findViewById(net.sourceforge.opencamera.R.id.exposure_container);
-        SeekBar seekBar = mActivity.findViewById(net.sourceforge.opencamera.R.id.exposure_seekbar);
+        //SeekBar seekBar = mActivity.findViewById(net.sourceforge.opencamera.R.id.exposure_seekbar);
+        HorizontalWheelView wheel = mActivity.findViewById(net.sourceforge.opencamera.R.id.exposure_wheel);
         assertEquals(exposureButton.getVisibility(), (mPreview.supportsExposures() ? View.VISIBLE : View.GONE));
         assertEquals(exposureContainer.getVisibility(), View.GONE);
 
@@ -2836,24 +2838,25 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //assertEquals(mPreview.getMaximumExposure() - mPreview.getMinimumExposure(), seekBar.getMax());
         //assertEquals(mPreview.getCurrentExposure() - mPreview.getMinimumExposure(), seekBar.getProgress());
         // need to allow for repeated zero values in seekbar:
-        assertTrue(seekBar.getMax() > mPreview.getMaximumExposure() - mPreview.getMinimumExposure());
-        assertEquals(mActivity.getExposureSeekbarProgressZero(), seekBar.getProgress());
-        assertEquals(mPreview.getCurrentExposure(), mActivity.getExposureSeekbarValue(seekBar.getProgress()));
+        //assertTrue(wheel.getMax() > mPreview.getMaximumExposure() - mPreview.getMinimumExposure());
+        assertTrue(wheel.getMax() == mPreview.getMaximumExposure() - mPreview.getMinimumExposure());
+        assertEquals(mActivity.getExposureSeekbarProgressZero(), wheel.getProgress());
+        assertEquals(mPreview.getCurrentExposure(), mActivity.getExposureSeekbarValue(wheel.getProgress()));
         Log.d(TAG, "change exposure to 1");
         mActivity.changeExposure(1);
         this.getInstrumentation().waitForIdleSync();
         assertEquals(1, mPreview.getCurrentExposure());
         //assertEquals(mPreview.getCurrentExposure() - mPreview.getMinimumExposure(), seekBar.getProgress());
-        assertEquals(mPreview.getCurrentExposure(), mActivity.getExposureSeekbarValue(seekBar.getProgress()));
+        assertEquals(mPreview.getCurrentExposure(), mActivity.getExposureSeekbarValue(wheel.getProgress()));
         Log.d(TAG, "set exposure to min");
-        seekBar.setProgress(0);
+        wheel.setProgress(0);
         this.getInstrumentation().waitForIdleSync();
         Log.d(TAG, "actual exposure is now " + mPreview.getCurrentExposure());
         Log.d(TAG, "expected exposure to be " + mPreview.getMinimumExposure());
         assertEquals(mPreview.getCurrentExposure(), mPreview.getMinimumExposure());
         //assertEquals(mPreview.getCurrentExposure() - mPreview.getMinimumExposure(), seekBar.getProgress());
-        assertEquals(0, seekBar.getProgress());
-        assertEquals(mPreview.getCurrentExposure(), mActivity.getExposureSeekbarValue(seekBar.getProgress()));
+        assertEquals(0, wheel.getProgress());
+        assertEquals(mPreview.getCurrentExposure(), mActivity.getExposureSeekbarValue(wheel.getProgress()));
 
         // test volume keys
         SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(mActivity);
@@ -2890,8 +2893,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(exposureContainer.getVisibility(), View.VISIBLE);
         assertEquals(mPreview.getCurrentExposure(), mPreview.getMinimumExposure());
         //assertEquals(mPreview.getCurrentExposure() - mPreview.getMinimumExposure(), seekBar.getProgress());
-        assertEquals(0, seekBar.getProgress());
-        assertEquals(mPreview.getCurrentExposure(), mActivity.getExposureSeekbarValue(seekBar.getProgress()));
+        assertEquals(0, wheel.getProgress());
+        assertEquals(mPreview.getCurrentExposure(), mActivity.getExposureSeekbarValue(wheel.getProgress()));
 
         // test touch to focus clears the exposure controls
         int [] gui_location = new int[2];
@@ -2907,15 +2910,15 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(exposureContainer.getVisibility(), View.VISIBLE);
         assertEquals(mPreview.getCurrentExposure(), mPreview.getMinimumExposure());
         //assertEquals(mPreview.getCurrentExposure() - mPreview.getMinimumExposure(), seekBar.getProgress());
-        assertEquals(0, seekBar.getProgress());
-        assertEquals(mPreview.getCurrentExposure(), mActivity.getExposureSeekbarValue(seekBar.getProgress()));
+        assertEquals(0, wheel.getProgress());
+        assertEquals(mPreview.getCurrentExposure(), mActivity.getExposureSeekbarValue(wheel.getProgress()));
 
         Log.d(TAG, "set exposure to -1");
-        seekBar.setProgress(-1 - mPreview.getMinimumExposure());
+        wheel.setProgress(-1 - mPreview.getMinimumExposure());
         this.getInstrumentation().waitForIdleSync();
         assertEquals(mPreview.getCurrentExposure(), -1);
-        assertEquals(mPreview.getCurrentExposure() - mPreview.getMinimumExposure(), seekBar.getProgress()); // fine as -1 is below the repeated zeroes
-        assertEquals(mPreview.getCurrentExposure(), mActivity.getExposureSeekbarValue(seekBar.getProgress()));
+        assertEquals(mPreview.getCurrentExposure() - mPreview.getMinimumExposure(), wheel.getProgress()); // fine as -1 is below the repeated zeroes
+        assertEquals(mPreview.getCurrentExposure(), mActivity.getExposureSeekbarValue(wheel.getProgress()));
 
         // clear again so as to not interfere with take photo routine
         TouchUtils.drag(MainActivityTest.this, gui_location[0]+large_step_dist_c, gui_location[0], gui_location[1]+large_step_dist_c, gui_location[1], step_count_c);
@@ -2981,15 +2984,15 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
             if( mPreview.supportsExposures() ) {
                 assertEquals(mPreview.getCurrentExposure(), -1);
-                assertEquals(mPreview.getCurrentExposure() - mPreview.getMinimumExposure(), seekBar.getProgress()); // fine as -1 is below the repeated zeroes
-                assertEquals(mPreview.getCurrentExposure(), mActivity.getExposureSeekbarValue(seekBar.getProgress()));
+                assertEquals(mPreview.getCurrentExposure() - mPreview.getMinimumExposure(), wheel.getProgress()); // fine as -1 is below the repeated zeroes
+                assertEquals(mPreview.getCurrentExposure(), mActivity.getExposureSeekbarValue(wheel.getProgress()));
 
                 clickView(exposureButton);
                 assertEquals(exposureButton.getVisibility(), View.VISIBLE);
                 assertEquals(exposureContainer.getVisibility(), View.VISIBLE);
                 assertEquals(mPreview.getCurrentExposure(), -1);
-                assertEquals(mPreview.getCurrentExposure() - mPreview.getMinimumExposure(), seekBar.getProgress()); // fine as -1 is below the repeated zeroes
-                assertEquals(mPreview.getCurrentExposure(), mActivity.getExposureSeekbarValue(seekBar.getProgress()));
+                assertEquals(mPreview.getCurrentExposure() - mPreview.getMinimumExposure(), wheel.getProgress()); // fine as -1 is below the repeated zeroes
+                assertEquals(mPreview.getCurrentExposure(), mActivity.getExposureSeekbarValue(wheel.getProgress()));
             }
         }
     }
@@ -3011,16 +3014,18 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         View exposureButton = mActivity.findViewById(net.sourceforge.opencamera.R.id.exposure);
         View exposureContainer = mActivity.findViewById(net.sourceforge.opencamera.R.id.manual_exposure_container);
-        SeekBar isoSeekBar = mActivity.findViewById(net.sourceforge.opencamera.R.id.iso_seekbar);
-        SeekBar exposureTimeSeekBar = mActivity.findViewById(net.sourceforge.opencamera.R.id.exposure_time_seekbar);
+        //SeekBar isoSeekBar = mActivity.findViewById(net.sourceforge.opencamera.R.id.iso_seekbar);
+        //SeekBar exposureTimeSeekBar = mActivity.findViewById(net.sourceforge.opencamera.R.id.exposure_time_seekbar);
+        HorizontalWheelView isoWheel = mActivity.findViewById(net.sourceforge.opencamera.R.id.iso_wheel);
+        HorizontalWheelView exposureTimeWheel = mActivity.findViewById(net.sourceforge.opencamera.R.id.exposure_time_wheel);
         assertEquals(exposureButton.getVisibility(), View.VISIBLE);
         assertEquals(exposureContainer.getVisibility(), View.GONE);
 
         clickView(exposureButton);
         assertEquals(exposureButton.getVisibility(), View.VISIBLE);
         assertEquals(exposureContainer.getVisibility(), View.VISIBLE);
-        assertEquals(isoSeekBar.getVisibility(), View.VISIBLE);
-        assertEquals(exposureTimeSeekBar.getVisibility(), (mPreview.supportsExposureTime() ? View.VISIBLE : View.GONE));
+        assertEquals(isoWheel.getVisibility(), View.VISIBLE);
+        assertEquals(exposureTimeWheel.getVisibility(), (mPreview.supportsExposureTime() ? View.VISIBLE : View.GONE));
         subTestISOButtonAvailability();
 
         /*final int manual_n = 1000; // should match MainActivity.manual_n
@@ -3029,13 +3034,13 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             assertTrue( exposureTimeSeekBar.getMax() == manual_n );*/
 
         Log.d(TAG, "change ISO to min");
-        isoSeekBar.setProgress(0);
+        isoWheel.setProgress(0);
         this.getInstrumentation().waitForIdleSync();
         assertEquals(mPreview.getCameraController().getISO(), mPreview.getMinimumISO());
 
         if( mPreview.supportsExposureTime() ) {
             Log.d(TAG, "change exposure time to min");
-            exposureTimeSeekBar.setProgress(0);
+            exposureTimeWheel.setProgress(0);
             this.getInstrumentation().waitForIdleSync();
             assertEquals(mPreview.getCameraController().getISO(), mPreview.getMinimumISO());
             assertEquals(mPreview.getCameraController().getExposureTime(), mPreview.getMinimumExposureTime());
@@ -3043,7 +3048,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         Log.d(TAG, "camera_controller ISO: " + mPreview.getCameraController().getISO());
         Log.d(TAG, "change ISO to max");
-        isoSeekBar.setProgress(isoSeekBar.getMax());
+        isoWheel.setProgress(isoWheel.getMax());
         this.getInstrumentation().waitForIdleSync();
         Log.d(TAG, "camera_controller ISO: " + mPreview.getCameraController().getISO());
         Log.d(TAG, "reported max ISO: " + mPreview.getMaximumISO());
@@ -3052,7 +3057,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         // n.b., currently don't test this on devices with long shutter times (e.g., OnePlus 3T)
         if( mPreview.supportsExposureTime() && mPreview.getMaximumExposureTime() < 1000000000 ) {
             Log.d(TAG, "change exposure time to max");
-            exposureTimeSeekBar.setProgress(exposureTimeSeekBar.getMax());
+            exposureTimeWheel.setProgress(exposureTimeWheel.getMax());
             this.getInstrumentation().waitForIdleSync();
             assertEquals(mPreview.getCameraController().getISO(), mPreview.getMaximumISO());
             assertEquals(mPreview.getCameraController().getExposureTime(), mPreview.getMaximumExposureTime());
@@ -3060,7 +3065,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         else {
             Log.d(TAG, "change exposure time to middle");
             //mActivity.setProgressSeekbarExponential(exposureTimeSeekBar, mPreview.getMinimumExposureTime(), mPreview.getMaximumExposureTime(), 1000000000);
-            exposureTimeSeekBar.setProgress(exposureTimeSeekBar.getMax()/2);
+            exposureTimeWheel.setProgress(exposureTimeWheel.getMax()/2);
             this.getInstrumentation().waitForIdleSync();
             assertEquals(mPreview.getCameraController().getISO(), mPreview.getMaximumISO());
             assertTrue( mPreview.getCameraController().getExposureTime() != mPreview.getMaximumExposureTime() );
@@ -3074,8 +3079,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         clickView(exposureButton);
         assertEquals(exposureButton.getVisibility(), View.VISIBLE);
         assertEquals(exposureContainer.getVisibility(), View.VISIBLE);
-        assertEquals(isoSeekBar.getVisibility(), View.VISIBLE);
-        assertEquals(exposureTimeSeekBar.getVisibility(), (mPreview.supportsExposureTime() ? View.VISIBLE : View.GONE));
+        assertEquals(isoWheel.getVisibility(), View.VISIBLE);
+        assertEquals(exposureTimeWheel.getVisibility(), (mPreview.supportsExposureTime() ? View.VISIBLE : View.GONE));
         assertEquals(mPreview.getCameraController().getISO(), mPreview.getMaximumISO());
         if( mPreview.supportsExposureTime() )
             assertEquals(mPreview.getCameraController().getExposureTime(), saved_exposure_time);
@@ -3093,8 +3098,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         clickView(exposureButton);
         assertEquals(exposureButton.getVisibility(), View.VISIBLE);
         assertEquals(exposureContainer.getVisibility(), View.VISIBLE);
-        assertEquals(isoSeekBar.getVisibility(), View.VISIBLE);
-        assertEquals(exposureTimeSeekBar.getVisibility(), (mPreview.supportsExposureTime() ? View.VISIBLE : View.GONE));
+        assertEquals(isoWheel.getVisibility(), View.VISIBLE);
+        assertEquals(exposureTimeWheel.getVisibility(), (mPreview.supportsExposureTime() ? View.VISIBLE : View.GONE));
         assertEquals(mPreview.getCameraController().getISO(), mPreview.getMaximumISO());
         if( mPreview.supportsExposureTime() )
             assertEquals(mPreview.getCameraController().getExposureTime(), saved_exposure_time);
@@ -3131,8 +3136,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             clickView(exposureButton);
             assertEquals(exposureButton.getVisibility(), View.VISIBLE);
             assertEquals(exposureContainer.getVisibility(), View.VISIBLE);
-            assertEquals(isoSeekBar.getVisibility(), View.VISIBLE);
-            assertEquals(exposureTimeSeekBar.getVisibility(), (mPreview.supportsExposureTime() ? View.VISIBLE : View.GONE));
+            assertEquals(isoWheel.getVisibility(), View.VISIBLE);
+            assertEquals(exposureTimeWheel.getVisibility(), (mPreview.supportsExposureTime() ? View.VISIBLE : View.GONE));
             assertEquals(Math.min(old_max, mPreview.getMaximumISO()), mPreview.getCameraController().getISO());
             if( mPreview.supportsExposureTime() )
                 assertEquals(mPreview.getCameraController().getExposureTime(), saved_exposure_time);
@@ -3164,8 +3169,9 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int initial_temperature = mPreview.getCameraController().getWhiteBalanceTemperature();
         int initial_temperature_setting = settings.getInt(PreferenceKeys.WhiteBalanceTemperaturePreferenceKey, 5000);
         assertEquals(initial_temperature, initial_temperature_setting);
-        SeekBar white_balance_seek_bar = mActivity.findViewById(net.sourceforge.opencamera.R.id.white_balance_seekbar);
-        int initial_white_balance_seek_bar_pos = white_balance_seek_bar.getProgress();
+        //SeekBar white_balance_seek_bar = mActivity.findViewById(net.sourceforge.opencamera.R.id.white_balance_seekbar);
+        HorizontalWheelView white_balance_wheel = mActivity.findViewById(net.sourceforge.opencamera.R.id.white_balance_wheel);
+        int initial_white_balance_seek_bar_pos = white_balance_wheel.getProgress();
 
         /*SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(mActivity);
         SharedPreferences.Editor editor = settings.edit();
@@ -3226,7 +3232,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         Log.d(TAG, "new_temperature: " + new_temperature);
         assertTrue(new_temperature != initial_temperature);
         // check we moved the wb slider too
-        int new_white_balance_seek_bar_pos = white_balance_seek_bar.getProgress();
+        int new_white_balance_seek_bar_pos = white_balance_wheel.getProgress();
         Log.d(TAG, "initial_white_balance_seek_bar_pos: " + initial_white_balance_seek_bar_pos);
         Log.d(TAG, "new_white_balance_seek_bar_pos: " + new_white_balance_seek_bar_pos);
         assertTrue(new_white_balance_seek_bar_pos != initial_white_balance_seek_bar_pos);
@@ -3239,8 +3245,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         subTestTakePhoto(false, false, true, true, false, false, false, false);
 
-        SeekBar seekBar = mActivity.findViewById(net.sourceforge.opencamera.R.id.exposure_seekbar);
-        SeekBar seekBarWB = mActivity.findViewById(net.sourceforge.opencamera.R.id.white_balance_seekbar);
+        //SeekBar seekBar = mActivity.findViewById(net.sourceforge.opencamera.R.id.exposure_seekbar);
+        HorizontalWheelView exposure_wheel = mActivity.findViewById(net.sourceforge.opencamera.R.id.exposure_wheel);
 
         assertEquals(exposureButton.getVisibility(), (mPreview.supportsExposures() ? View.VISIBLE : View.GONE));
         assertEquals(exposureContainer.getVisibility(), View.GONE);
@@ -3256,9 +3262,9 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         assertEquals(exposureButton.getVisibility(), View.VISIBLE);
         assertEquals(exposureContainer.getVisibility(), View.VISIBLE);
-        assertEquals(seekBar.getVisibility(), View.VISIBLE);
+        assertEquals(exposure_wheel.getVisibility(), View.VISIBLE);
         assertEquals(manualWBContainer.getVisibility(), View.VISIBLE);
-        assertEquals(seekBarWB.getVisibility(), View.VISIBLE);
+        assertEquals(white_balance_wheel.getVisibility(), View.VISIBLE);
     }
 
     /** Tests that the audio control icon is visible or not as expect (guards against bug fixed in 1.30)
@@ -9049,7 +9055,9 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(3, mActivity.getMainUI().testGetExposureLine());
 
         // arrow down
+        Log.d(TAG, "test arrow down for exposure compensation");
         for(int i=0;i<6;i++) {
+            Log.d(TAG, "i = " + i);
             assertEquals(-i, mPreview.getCurrentExposure());
             getInstrumentation().sendKeyDownUpSync((i%2==0) ? KeyEvent.KEYCODE_NUMPAD_2 : KeyEvent.KEYCODE_DPAD_DOWN);
             getInstrumentation().waitForIdleSync();
@@ -9057,7 +9065,9 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
 
         // arrow up
+        Log.d(TAG, "test arrow up for exposure compensation");
         for(int i=0;i<6;i++) {
+            Log.d(TAG, "i = " + i);
             assertEquals(-6+i, mPreview.getCurrentExposure());
             getInstrumentation().sendKeyDownUpSync((i%2==0) ? KeyEvent.KEYCODE_NUMPAD_8 : KeyEvent.KEYCODE_DPAD_UP);
             getInstrumentation().waitForIdleSync();

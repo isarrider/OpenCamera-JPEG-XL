@@ -35,6 +35,7 @@ import net.sourceforge.opencamera.cameracontroller.CameraController;
 import net.sourceforge.opencamera.cameracontroller.CameraController2;
 import net.sourceforge.opencamera.preview.Preview;
 import net.sourceforge.opencamera.ui.DrawPreview;
+import net.sourceforge.opencamera.ui.HorizontalWheelView;
 import net.sourceforge.opencamera.ui.PopupView;
 
 import org.junit.After;
@@ -8914,23 +8915,25 @@ public class InstrumentedTest {
         mActivityRule.getScenario().onActivity(activity -> {
             View exposureButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure);
             View exposureContainer = activity.findViewById(net.sourceforge.opencamera.R.id.manual_exposure_container);
-            SeekBar isoSeekBar = activity.findViewById(net.sourceforge.opencamera.R.id.iso_seekbar);
-            SeekBar exposureTimeSeekBar = activity.findViewById(net.sourceforge.opencamera.R.id.exposure_time_seekbar);
+            //SeekBar isoSeekBar = activity.findViewById(net.sourceforge.opencamera.R.id.iso_seekbar);
+            //SeekBar exposureTimeSeekBar = activity.findViewById(net.sourceforge.opencamera.R.id.exposure_time_seekbar);
+            HorizontalWheelView isoWheel = activity.findViewById(R.id.iso_wheel);
+            HorizontalWheelView exposureTimeWheel = activity.findViewById(R.id.exposure_time_wheel);
             assertEquals(exposureButton.getVisibility(), View.VISIBLE);
             assertEquals(exposureContainer.getVisibility(), View.VISIBLE);
-            assertEquals(isoSeekBar.getVisibility(), View.VISIBLE);
-            assertEquals(exposureTimeSeekBar.getVisibility(), (activity.getPreview().supportsExposureTime() ? View.VISIBLE : View.GONE));
+            assertEquals(isoWheel.getVisibility(), View.VISIBLE);
+            assertEquals(exposureTimeWheel.getVisibility(), (activity.getPreview().supportsExposureTime() ? View.VISIBLE : View.GONE));
             //subTestISOButtonAvailability();
 
             // change exposure time to min of (max, 0.5s)
-            int progress = exposureTimeSeekBar.getMax();
-            while( progress > exposureTimeSeekBar.getMin() && activity.getManualSeekbars().getExposureTime(progress) > 1000000000L/2 ) {
+            int progress = exposureTimeWheel.getMax();
+            while( progress > exposureTimeWheel.getMin() && activity.getManualSeekbars().getExposureTime(progress) > 1000000000L/2 ) {
                 progress--;
             }
             chosen_exposureRef.set(activity.getManualSeekbars().getExposureTime(progress));
 
             Log.d(TAG, "change exposure time to progress " + progress + " time " + chosen_exposureRef.get());
-            exposureTimeSeekBar.setProgress(progress);
+            exposureTimeWheel.setProgress(progress);
         });
         long chosen_exposure = chosen_exposureRef.get();
         mActivityRule.getScenario().onActivity(activity -> {
