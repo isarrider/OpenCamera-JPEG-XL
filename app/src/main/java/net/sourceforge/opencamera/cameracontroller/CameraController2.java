@@ -195,6 +195,14 @@ public class CameraController2 extends CameraController {
     }
     private SessionType sessionType = SessionType.SESSIONTYPE_NORMAL;
     //private SessionType sessionType = SessionType.SESSIONTYPE_EXTENSION; // test
+    private volatile boolean has_session;
+        // Whether a captureSession or extensionSession is non-null; used for https://en.wikipedia.org/wiki/Double-checked_locking
+        // Code should typically use hasCaptureSession(), but this is a flag that can be used outside of a
+        // synchronized block - and then call hasCaptureSession() within the synchronized block
+        // to make sure we still have the capture session (the idea is that we don't have a capture session, we can
+        // check that without synchronized to avoid risk of deadlock if preview is starting on background thread; but
+        // we still need to check again within the synchronized to guard against a case where we have the capture
+        // session but then it's lost on another thread.
     private CameraCaptureSession captureSession; // used if sessionType == SESSIONTYPE_NORMAL
     private CameraExtensionSession extensionSession; // used if sessionType == SESSIONTYPE_EXTENSION
     private int camera_extension = 0; // used if sessionType == SESSIONTYPE_EXTENSION
@@ -1427,6 +1435,7 @@ public class CameraController2 extends CameraController {
      */
     private void closeCaptureSession() {
         synchronized( background_camera_lock ) {
+            has_session = false;
             if( captureSession != null ) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "close capture session");
@@ -5449,6 +5458,7 @@ public class CameraController2 extends CameraController {
                         }
                         captureSession = session;
                         extensionSession = eSession;
+                        has_session = true;
                         previewBuilder.addTarget(surface_texture);
                         if( video_recorder != null ) {
                             if( MyDebug.LOG ) {
@@ -5465,6 +5475,7 @@ public class CameraController2 extends CameraController {
                             // we indicate that we failed to start the preview by setting captureSession back to null
                             // this will cause a CameraControllerException to be thrown below (if wait_until_started==true),
                             // or via the on_failed callback (if wait_until_started==false)
+                            has_session = false;
                             captureSession = null;
                             extensionSession = null;
                         }
@@ -5763,6 +5774,15 @@ public class CameraController2 extends CameraController {
                                             Log.d(TAG, "don't start session as app is pausing");
                                         return;
                                     }
+                                    /*{
+                                        // test
+                                        try {
+                                            Thread.sleep(test_force_slow_preview_start_ms); // test slow to start preview
+                                        }
+                                        catch(InterruptedException e) {
+                                            throw new RuntimeException(e);
+                                        }
+                                    }*/
                                     camera.createCaptureSession(surfaces,
                                             myStateCallback,
                                             handler);
@@ -6170,6 +6190,13 @@ public class CameraController2 extends CameraController {
     public void cancelAutoFocus() {
         if( MyDebug.LOG )
             Log.d(TAG, "cancelAutoFocus");
+        if( !has_session ) {
+            // quick check on whether we have the session using volatile has_session, to avoid locking -
+            // otherwise we can get an ANR due to lock being held on background thread while preview is starting
+            if( MyDebug.LOG )
+                Log.d(TAG, "no camera or capture session");
+            return;
+        }
         synchronized( background_camera_lock ) {
             if( !hasCaptureSession() ) {
                 if( MyDebug.LOG )
