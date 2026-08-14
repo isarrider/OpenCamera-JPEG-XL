@@ -381,9 +381,9 @@ public class MainUI {
                 Log.d(TAG, "navigation_gap: " + navigation_gap);
             }
         }*/
-        int navigation_gap = main_activity.getNavigationGap();
-        int navigation_gap_landscape = main_activity.getNavigationGapLandscape();
-        int navigation_gap_reverse_landscape = main_activity.getNavigationGapReverseLandscape();
+        final int navigation_gap = main_activity.getNavigationGap();
+        final int navigation_gap_landscape = main_activity.getNavigationGapLandscape();
+        final int navigation_gap_reverse_landscape = main_activity.getNavigationGapReverseLandscape();
         // navigation gaps for UI elements that are aligned to align_parent_bottom (the landscape edge, or reversed landscape edge if left-handed):
         this.navigation_gap_landscape_align_parent_bottom = navigation_gap_landscape;
         this.navigation_gap_reverse_landscape_align_parent_bottom = navigation_gap_reverse_landscape;
@@ -465,15 +465,7 @@ public class MainUI {
             else {
                 buttons_permanent.add(main_activity.findViewById(R.id.gallery));
             }
-            buttons_permanent.add(main_activity.findViewById(R.id.settings));
-            buttons_permanent.add(main_activity.findViewById(R.id.popup));
-            buttons_permanent.add(main_activity.findViewById(R.id.exposure));
-            //buttons_permanent.add(main_activity.findViewById(R.id.switch_video));
-            //buttons_permanent.add(main_activity.findViewById(R.id.switch_camera));
-
-            onScreenIcons.addOnScreenIcons(buttons_permanent);
-
-            buttons_permanent.add(main_activity.findViewById(R.id.kraken_icon));
+            addIconsPanel(buttons_permanent);
 
             List<View> buttons_all = new ArrayList<>(buttons_permanent);
             // icons which only sometimes show on the icon panel:
@@ -495,88 +487,12 @@ public class MainUI {
                 previous_view = this_view;
             }
 
-            int button_size = main_activity.getResources().getDimensionPixelSize(R.dimen.onscreen_button_size);
             if( ui_placement == UIPlacement.UIPLACEMENT_TOP ) {
                 // need to dynamically lay out the permanent icons
-
-                int count = 0;
-                View first_visible_view = null;
-                View last_visible_view = null;
-                for(View this_view : buttons_permanent) {
-                    if( this_view.getVisibility() == View.VISIBLE ) {
-                        if( first_visible_view == null )
-                            first_visible_view = this_view;
-                        last_visible_view = this_view;
-                        count++;
-                    }
-                }
-                //count = 10; // test
-                if( MyDebug.LOG ) {
-                    Log.d(TAG, "count: " + count);
-                    Log.d(TAG, "display_height: " + display_height);
-                }
-                if( count > 0 ) {
-					/*int button_size = display_height / count;
-					if( MyDebug.LOG )
-						Log.d(TAG, "button_size: " + button_size);
-					for(View this_view : buttons) {
-						if( this_view.getVisibility() == View.VISIBLE ) {
-							layoutParams = (RelativeLayout.LayoutParams)this_view.getLayoutParams();
-							layoutParams.width = button_size;
-							layoutParams.height = button_size;
-							this_view.setLayoutParams(layoutParams);
-						}
-					}*/
-                    int total_button_size = count*button_size;
-                    int margin = 0;
-                    if( total_button_size > display_height ) {
-                        if( MyDebug.LOG )
-                            Log.d(TAG, "need to reduce button size");
-                        button_size = display_height / count;
-                    }
-                    else {
-                        if( MyDebug.LOG )
-                            Log.d(TAG, "need to increase margin");
-                        if( count > 1 )
-                            margin = (display_height - total_button_size) / (count-1);
-                    }
-                    if( MyDebug.LOG ) {
-                        Log.d(TAG, "button_size: " + button_size);
-                        Log.d(TAG, "total_button_size: " + total_button_size);
-                        Log.d(TAG, "margin: " + margin);
-                    }
-                    for(View this_view : buttons_permanent) {
-                        if( this_view.getVisibility() == View.VISIBLE ) {
-                            if( MyDebug.LOG ) {
-                                Log.d(TAG, "set view layout for: " + this_view.getContentDescription());
-                                if( this_view==first_visible_view ) {
-                                    Log.d(TAG,"    first visible view");
-                                }
-                            }
-                            //this_view.setPadding(0, margin/2, 0, margin/2);
-                            layoutParams = (RelativeLayout.LayoutParams)this_view.getLayoutParams();
-                            // be careful if we change how the margins are laid out: it looks nicer when only the settings icon
-                            // is displayed (when taking a photo) if it is still shown left-most, rather than centred; also
-                            // needed for "pause preview" trash/icons to be shown properly (test by rotating the phone to update
-                            // the layout)
-                            int margin_first = this_view==first_visible_view ? navigation_gap_reverse_landscape : margin/2;
-                            int margin_last = this_view==last_visible_view ? navigation_gap_landscape : margin/2;
-                            // avoid risk of privacy dot appearing on top of icon - in practice this is only a risk when in
-                            // reverse landscape mode, but we apply in all orientations to avoid icons jumping about;
-                            // similarly, as noted above we use a hardcoded dp rather than
-                            // WindowInsets.getPrivacyIndicatorBounds(), as we want the icons to stay in the same location even as
-                            // the device is rotated
-                            final int privacy_gap_left = (int) (12 * scale + 0.5f); // convert dps to pixels
-                            setMarginsForSystemUI(layoutParams, privacy_gap_left, margin_first, 0, margin_last);
-                            layoutParams.width = button_size;
-                            layoutParams.height = button_size;
-                            this_view.setLayoutParams(layoutParams);
-                        }
-                    }
-                    top_icon = first_visible_view;
-                }
+                layoutTopIconsPanelSize(buttons_permanent);
             }
             else {
+                int button_size = main_activity.getResources().getDimensionPixelSize(R.dimen.onscreen_button_size);
                 // need to reset size/margins to their default
                 // except for gallery, which still needs its margins set for navigation gap! (and we
                 // shouldn't change it's size, which isn't necessarily button_size)
@@ -951,6 +867,102 @@ public class MainUI {
 
         if( MyDebug.LOG ) {
             Log.d(TAG, "layoutUI: total time: " + (System.currentTimeMillis() - debug_time));
+        }
+    }
+
+    void addIconsPanel(List<View> buttons_permanent) {
+        buttons_permanent.add(main_activity.findViewById(R.id.settings));
+        buttons_permanent.add(main_activity.findViewById(R.id.popup));
+        buttons_permanent.add(main_activity.findViewById(R.id.exposure));
+        onScreenIcons.addOnScreenIcons(buttons_permanent);
+        buttons_permanent.add(main_activity.findViewById(R.id.kraken_icon));
+    }
+
+    void layoutTopIconsPanelSize(List<View> buttons_permanent) {
+        if( ui_placement == UIPlacement.UIPLACEMENT_TOP ) {
+            final int display_height = Math.min(layoutUI_display_w, layoutUI_display_h);
+            final int navigation_gap_landscape = main_activity.getNavigationGapLandscape();
+            final int navigation_gap_reverse_landscape = main_activity.getNavigationGapReverseLandscape();
+
+            int button_size = main_activity.getResources().getDimensionPixelSize(R.dimen.onscreen_button_size);
+
+            int count = 0;
+            View first_visible_view = null;
+            View last_visible_view = null;
+            for(View this_view : buttons_permanent) {
+                if( this_view.getVisibility() == View.VISIBLE ) {
+                    if( first_visible_view == null )
+                        first_visible_view = this_view;
+                    last_visible_view = this_view;
+                    count++;
+                }
+            }
+            //count = 10; // test
+            if( MyDebug.LOG ) {
+                Log.d(TAG, "count: " + count);
+                Log.d(TAG, "display_height: " + display_height);
+            }
+            if( count > 0 ) {
+					/*int button_size = display_height / count;
+					if( MyDebug.LOG )
+						Log.d(TAG, "button_size: " + button_size);
+					for(View this_view : buttons) {
+						if( this_view.getVisibility() == View.VISIBLE ) {
+							layoutParams = (RelativeLayout.LayoutParams)this_view.getLayoutParams();
+							layoutParams.width = button_size;
+							layoutParams.height = button_size;
+							this_view.setLayoutParams(layoutParams);
+						}
+					}*/
+                int total_button_size = count*button_size;
+                int margin = 0;
+                if( total_button_size > display_height ) {
+                    if( MyDebug.LOG )
+                        Log.d(TAG, "need to reduce button size");
+                    button_size = display_height / count;
+                }
+                else {
+                    if( MyDebug.LOG )
+                        Log.d(TAG, "need to increase margin");
+                    if( count > 1 )
+                        margin = (display_height - total_button_size) / (count-1);
+                }
+                if( MyDebug.LOG ) {
+                    Log.d(TAG, "button_size: " + button_size);
+                    Log.d(TAG, "total_button_size: " + total_button_size);
+                    Log.d(TAG, "margin: " + margin);
+                }
+                for(View this_view : buttons_permanent) {
+                    if( this_view.getVisibility() == View.VISIBLE ) {
+                        if( MyDebug.LOG ) {
+                            Log.d(TAG, "set view layout for: " + this_view.getContentDescription());
+                            if( this_view==first_visible_view ) {
+                                Log.d(TAG,"    first visible view");
+                            }
+                        }
+                        //this_view.setPadding(0, margin/2, 0, margin/2);
+                        RelativeLayout.LayoutParams layoutParams = (RelativeLayout.LayoutParams)this_view.getLayoutParams();
+                        // be careful if we change how the margins are laid out: it looks nicer when only the settings icon
+                        // is displayed (when taking a photo) if it is still shown left-most, rather than centred; also
+                        // needed for "pause preview" trash/icons to be shown properly (test by rotating the phone to update
+                        // the layout)
+                        int margin_first = this_view==first_visible_view ? navigation_gap_reverse_landscape : margin/2;
+                        int margin_last = this_view==last_visible_view ? navigation_gap_landscape : margin/2;
+                        // avoid risk of privacy dot appearing on top of icon - in practice this is only a risk when in
+                        // reverse landscape mode, but we apply in all orientations to avoid icons jumping about;
+                        // similarly, as noted above we use a hardcoded dp rather than
+                        // WindowInsets.getPrivacyIndicatorBounds(), as we want the icons to stay in the same location even as
+                        // the device is rotated
+                        final float scale = main_activity.getResources().getDisplayMetrics().density;
+                        final int privacy_gap_left = (int) (12 * scale + 0.5f); // convert dps to pixels
+                        setMarginsForSystemUI(layoutParams, privacy_gap_left, margin_first, 0, margin_last);
+                        layoutParams.width = button_size;
+                        layoutParams.height = button_size;
+                        this_view.setLayoutParams(layoutParams);
+                    }
+                }
+                top_icon = first_visible_view;
+            }
         }
     }
 
@@ -1385,8 +1397,15 @@ public class MainUI {
                 }
                 popupButton.setVisibility(main_activity.getPreview().supportsFlash() ? visibility_video : visibility); // still allow popup in order to change flash mode when recording video
 
-                if( show_gui_photo && show_gui_video ) {
-                    layoutUI(); // needed for "top" UIPlacement, to auto-arrange the buttons
+                //if( show_gui_photo && show_gui_video ) {
+                if( show_gui_photo ) {
+                    // needed for "top" UIPlacement, to auto-arrange the buttons
+                    // when video recording starts, we'll have show_gui_photo==true, show_gui_video==false, but we still want to call layoutUI() for icons that no longer show when video recording starts
+                    // when taking a photo, we'll have show_gui_photo==false, and there is no need to call layoutUI as these icons are all hidden
+                    //layoutUI();
+                    List<View> buttons_permanent = new ArrayList<>();
+                    addIconsPanel(buttons_permanent);
+                    layoutTopIconsPanelSize(buttons_permanent);
                 }
             }
         });

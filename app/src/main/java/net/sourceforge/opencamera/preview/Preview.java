@@ -5635,8 +5635,10 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
             }
         }
 
-        // make sure that preview running (also needed to hide trash/share icons)
-        this.startCameraPreview(true, null);
+        if( preview_started_state == PREVIEW_NOT_STARTED ) {
+            // make sure that preview running (also needed to hide trash/share icons)
+            this.startCameraPreview(true, null);
+        }
 
         if( photo_snapshot || continuous_fast_burst ) {
             // go straight to taking a photo, ignore timer or repeat options
