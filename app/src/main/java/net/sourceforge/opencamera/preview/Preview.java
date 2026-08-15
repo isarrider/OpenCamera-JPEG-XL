@@ -4248,6 +4248,10 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
         }
     }
 
+    public int getCurrentOrientation() {
+        return this.current_orientation;
+    }
+
     private int getDeviceDefaultOrientation() {
         WindowManager windowManager = (WindowManager)this.getContext().getSystemService(Context.WINDOW_SERVICE);
         Configuration config = getResources().getConfiguration();

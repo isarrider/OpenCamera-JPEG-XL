@@ -945,6 +945,7 @@ public class DrawPreview {
             w2 = auto_stabilise_crop[0];
             h2 = auto_stabilise_crop[1];
             //double level_angle = preview.getLevelAngle();
+            // here we intentionally use getOrigLevelAngle() rather than getLevelAngle(), to get the grid orientation correct
             double level_angle = preview.getOrigLevelAngle();
             // needed to get rotation right for golden spiral grids
             // see http://android-developers.blogspot.co.uk/2010/09/one-screen-turn-deserves-another.html
@@ -966,6 +967,12 @@ public class DrawPreview {
                 case Surface.ROTATION_0:
                 default:
                     break;
+            }
+            int current_orientation = preview.getCurrentOrientation();
+            if( current_orientation == 90 || current_orientation == 270 ) {
+                int temp = w2;
+                w2 = h2;
+                h2 = temp;
             }
             canvas.save();
             canvas.rotate((float)-level_angle, canvas.getWidth()/2.0f, canvas.getHeight()/2.0f);
@@ -2669,7 +2676,8 @@ public class DrawPreview {
                 float right = (canvas.getWidth() + w2)/2.0f;
                 float bottom = (canvas.getHeight() + h2)/2.0f;
 
-                double level_angle = preview.getOrigLevelAngle();
+                double level_angle = preview.getLevelAngle();
+                //double level_angle = preview.getOrigLevelAngle();
 
                 canvas.save();
                 canvas.rotate((float)-level_angle, cx, cy);
@@ -3034,7 +3042,8 @@ public class DrawPreview {
         if( camera_controller != null && !preview.isPreviewPaused() && auto_stabilise_pref && preview.hasLevelAngleStable() && !preview.isVideo() ) {
             // although auto-level is supported for photos taken in video mode, there's the risk that it's misleading to display
             // the guide when in video mode!
-            double auto_stabilise_level_angle = preview.getOrigLevelAngle();
+            double auto_stabilise_level_angle = preview.getLevelAngle();
+            //double auto_stabilise_level_angle = preview.getOrigLevelAngle();
 			/*if( MyDebug.LOG )
 				Log.d(TAG, "auto_stabilise_level_angle: " + auto_stabilise_level_angle);*/
             //double auto_stabilise_level_angle = angle;
