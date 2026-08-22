@@ -1970,7 +1970,17 @@ public class ImageSaver extends Thread {
                     }
                     if( bitmap != null )
                         main_activity.setResult(Activity.RESULT_OK, new Intent("inline-data").putExtra("data", bitmap));
-                    main_activity.finish();
+                    success = true;
+                    // finish on UI thread to be safe
+                    main_activity.runOnUiThread(new Runnable() {
+                        public void run() {
+                            if( MyDebug.LOG )
+                                Log.d(TAG, "finish due to returning bitmap via intent");
+                            main_activity.finish();
+                        }
+                    });
+                    // return to avoid any risk of running code below - e.g., don't want to recycle bitmap, or update thumbnail
+                    return success;
                 }
             }
             else if( storageUtils.isUsingSAF() ) {
@@ -2270,6 +2280,8 @@ public class ImageSaver extends Thread {
         }
 
         if( bitmap != null ) {
+            if( MyDebug.LOG )
+                Log.d(TAG, "recycle bitmap");
             bitmap.recycle();
         }
 

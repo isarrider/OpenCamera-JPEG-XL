@@ -3330,8 +3330,8 @@ public class MyApplicationInterface extends BasicApplicationInterface {
         boolean do_in_background = true;
 		/*if( !sharedPreferences.getBoolean(PreferenceKeys.BackgroundPhotoSavingPreferenceKey, true) )
 			do_in_background = false;
-		else*/ if( image_capture_intent )
-            do_in_background = false;
+		else*/ /*if( image_capture_intent )
+            do_in_background = false;*/
         return do_in_background;
     }
 
