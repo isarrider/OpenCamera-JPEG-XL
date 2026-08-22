@@ -2523,74 +2523,80 @@ public class MyApplicationInterface extends BasicApplicationInterface {
         else if( done && !main_activity.isAppPaused() ) {
             // create thumbnail
             // no need to do this if we are stopping video due to pausing (and avoids risks of ANR from retriever.getFrameAtTime)
-            long debug_time = System.currentTimeMillis();
-            Bitmap thumbnail = null;
-            ParcelFileDescriptor pfd_saf = null; // keep a reference to this as long as retriever, to avoid risk of pfd_saf being garbage collected
-            MediaMetadataRetriever retriever = new MediaMetadataRetriever();
-            try {
-                if( video_method == VideoMethod.FILE ) {
-                    File file = new File(filename);
-                    retriever.setDataSource(file.getPath());
-                }
-                else {
-                    pfd_saf = getContext().getContentResolver().openFileDescriptor(uri, "r");
-                    retriever.setDataSource(pfd_saf.getFileDescriptor());
-                }
-                if( MyDebug.LOG )
-                    Log.d(TAG, "    time to before retriever.getFrameAtTime: " + (System.currentTimeMillis() - debug_time));
-                thumbnail = retriever.getFrameAtTime(-1);
-                if( MyDebug.LOG )
-                    Log.d(TAG, "    time to after retriever.getFrameAtTime: " + (System.currentTimeMillis() - debug_time));
+            createVideoThumbnail(video_method, uri, filename);
+        }
+    }
+
+    private void createVideoThumbnail(final VideoMethod video_method, final Uri uri, final String filename) {
+        if( MyDebug.LOG )
+            Log.d(TAG, "createVideoThumbnail");
+        long debug_time = System.currentTimeMillis();
+        Bitmap thumbnail = null;
+        ParcelFileDescriptor pfd_saf = null; // keep a reference to this as long as retriever, to avoid risk of pfd_saf being garbage collected
+        MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+        try {
+            if( video_method == VideoMethod.FILE ) {
+                File file = new File(filename);
+                retriever.setDataSource(file.getPath());
             }
-            catch(FileNotFoundException | /*IllegalArgumentException |*/ RuntimeException e) {
-                // video file wasn't saved or corrupt video file?
-                MyDebug.logStackTrace(TAG, "failed to find thumbnail", e);
-            }
-            finally {
-                try {
-                    retriever.release();
-                }
-                catch(RuntimeException | IOException ex) {
-                    // ignore
-                }
-                try {
-                    if( pfd_saf != null ) {
-                        pfd_saf.close();
-                    }
-                }
-                catch(IOException e) {
-                    MyDebug.logStackTrace(TAG, "failed to close pfd_saf", e);
-                }
-            }
-            if( thumbnail != null ) {
-                ImageButton galleryButton = main_activity.findViewById(R.id.gallery);
-                int width = thumbnail.getWidth();
-                int height = thumbnail.getHeight();
-                if( MyDebug.LOG )
-                    Log.d(TAG, "    video thumbnail size " + width + " x " + height);
-                if( width > galleryButton.getWidth() ) {
-                    float scale = (float) galleryButton.getWidth() / width;
-                    int new_width = Math.round(scale * width);
-                    int new_height = Math.round(scale * height);
-                    if( MyDebug.LOG )
-                        Log.d(TAG, "    scale video thumbnail to " + new_width + " x " + new_height);
-                    Bitmap scaled_thumbnail = Bitmap.createScaledBitmap(thumbnail, new_width, new_height, true);
-                    // careful, as scaled_thumbnail is sometimes not a copy!
-                    if( scaled_thumbnail != thumbnail ) {
-                        thumbnail.recycle();
-                        thumbnail = scaled_thumbnail;
-                    }
-                }
-                final Bitmap thumbnail_f = thumbnail;
-                main_activity.runOnUiThread(new Runnable() {
-                    public void run() {
-                        updateThumbnail(thumbnail_f, true);
-                    }
-                });
+            else {
+                pfd_saf = getContext().getContentResolver().openFileDescriptor(uri, "r");
+                retriever.setDataSource(pfd_saf.getFileDescriptor());
             }
             if( MyDebug.LOG )
-                Log.d(TAG, "    time to create thumbnail: " + (System.currentTimeMillis() - debug_time));
+                Log.d(TAG, "    time to before retriever.getFrameAtTime: " + (System.currentTimeMillis() - debug_time));
+            thumbnail = retriever.getFrameAtTime(-1);
+            if( MyDebug.LOG )
+                Log.d(TAG, "    time to after retriever.getFrameAtTime: " + (System.currentTimeMillis() - debug_time));
         }
+        catch(FileNotFoundException | /*IllegalArgumentException |*/ RuntimeException e) {
+            // video file wasn't saved or corrupt video file?
+            MyDebug.logStackTrace(TAG, "failed to find thumbnail", e);
+        }
+        finally {
+            try {
+                retriever.release();
+            }
+            catch(RuntimeException | IOException ex) {
+                // ignore
+            }
+            try {
+                if( pfd_saf != null ) {
+                    pfd_saf.close();
+                }
+            }
+            catch(IOException e) {
+                MyDebug.logStackTrace(TAG, "failed to close pfd_saf", e);
+            }
+        }
+        if( thumbnail != null ) {
+            ImageButton galleryButton = main_activity.findViewById(R.id.gallery);
+            int width = thumbnail.getWidth();
+            int height = thumbnail.getHeight();
+            if( MyDebug.LOG )
+                Log.d(TAG, "    video thumbnail size " + width + " x " + height);
+            if( width > galleryButton.getWidth() ) {
+                float scale = (float) galleryButton.getWidth() / width;
+                int new_width = Math.round(scale * width);
+                int new_height = Math.round(scale * height);
+                if( MyDebug.LOG )
+                    Log.d(TAG, "    scale video thumbnail to " + new_width + " x " + new_height);
+                Bitmap scaled_thumbnail = Bitmap.createScaledBitmap(thumbnail, new_width, new_height, true);
+                // careful, as scaled_thumbnail is sometimes not a copy!
+                if( scaled_thumbnail != thumbnail ) {
+                    thumbnail.recycle();
+                    thumbnail = scaled_thumbnail;
+                }
+            }
+            final Bitmap thumbnail_f = thumbnail;
+            main_activity.runOnUiThread(new Runnable() {
+                public void run() {
+                    updateThumbnail(thumbnail_f, true);
+                }
+            });
+        }
+        if( MyDebug.LOG )
+            Log.d(TAG, "    time to create thumbnail: " + (System.currentTimeMillis() - debug_time));
     }
 
     @Override
