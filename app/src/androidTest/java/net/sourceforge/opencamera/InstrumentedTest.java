@@ -11,6 +11,8 @@ import static org.hamcrest.Matchers.endsWith;
 import static org.junit.Assert.*;
 
 import android.annotation.TargetApi;
+import android.app.Activity;
+import android.app.Instrumentation;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
@@ -21,11 +23,14 @@ import android.media.CamcorderProfile;
 import android.os.Build;
 import android.os.Looper;
 import android.preference.PreferenceManager;
+import android.provider.MediaStore;
 import android.util.Log;
 import android.view.View;
 import android.widget.RelativeLayout;
 import android.widget.SeekBar;
 
+import androidx.lifecycle.Lifecycle;
+import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.espresso.matcher.ViewMatchers;
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
@@ -138,13 +143,17 @@ public class InstrumentedTest {
         T get(MainActivity activity);
     }
 
+    private <T> T getActivityValue(GetActivityValueCallback<T> cb) {
+        return getActivityValue(mActivityRule.getScenario(), cb);
+    }
+
     /** This helper method simplifies getting data from the MainActivity.
      *  We can't call MainActivity classes directly, but instead have to go via
      *  mActivityRule.getScenario().onActivity().
      */
-    private <T> T getActivityValue(GetActivityValueCallback<T> cb) {
+    private <T> T getActivityValue(ActivityScenario<MainActivity> scenario, GetActivityValueCallback<T> cb) {
         AtomicReference<T> resultRef = new AtomicReference<>();
-        mActivityRule.getScenario().onActivity(activity -> resultRef.set( cb.get(activity) ));
+        scenario.onActivity(activity -> resultRef.set( cb.get(activity) ));
         return resultRef.get();
     }
 
@@ -153,13 +162,17 @@ public class InstrumentedTest {
     }
 
     private void waitUntilCameraOpened(boolean wait_for_preview) {
+        waitUntilCameraOpened(mActivityRule.getScenario(), wait_for_preview);
+    }
+
+    private void waitUntilCameraOpened(ActivityScenario<MainActivity> scenario, boolean wait_for_preview) {
         Log.d(TAG, "wait until camera opened");
         long time_s = System.currentTimeMillis();
 
         boolean done = false;
         while( !done ) {
             assertTrue( System.currentTimeMillis() - time_s < 20000 );
-            done = getActivityValue(activity -> activity.getPreview().openCameraAttempted());
+            done = getActivityValue(scenario, activity -> activity.getPreview().openCameraAttempted());
         }
 
         Log.d(TAG, "camera is open!");
@@ -171,18 +184,22 @@ public class InstrumentedTest {
         }
 
         if( wait_for_preview ) {
-            waitUntilPreviewStarted(); // needed for Camera2 API when starting preview on background thread and not waiting for it to start
+            waitUntilPreviewStarted(scenario); // needed for Camera2 API when starting preview on background thread and not waiting for it to start
         }
     }
 
     private void waitUntilPreviewStarted() {
+        waitUntilPreviewStarted(mActivityRule.getScenario());
+    }
+
+    private void waitUntilPreviewStarted(ActivityScenario<MainActivity> scenario) {
         Log.d(TAG, "wait until preview started");
         long time_s = System.currentTimeMillis();
 
         boolean done = false;
         while( !done ) {
             assertTrue( System.currentTimeMillis() - time_s < 20000 );
-            done = getActivityValue(activity -> activity.getPreview().isPreviewStarted());
+            done = getActivityValue(scenario, activity -> activity.getPreview().isPreviewStarted());
         }
 
         Log.d(TAG, "preview is started!");
@@ -9441,5 +9458,53 @@ public class InstrumentedTest {
         updateForSettings();
 
         subTestTakeVideoSnapshot();
+    }
+
+    @Category(PhotoTests.class)
+    @Test
+    public void testActionImageCapture() {
+        Intent cameraIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+        cameraIntent.setClassName(
+                getInstrumentation().getTargetContext().getPackageName(),
+                "net.sourceforge.opencamera.MainActivity"
+        );
+        cameraIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+
+        // to call Open Camera via ACTION_IMAGE_CAPTURE intent, this means we need to call it again, which will create a new
+        // ActivityScenario
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launchActivityForResult(cameraIntent)) {
+
+            waitUntilCameraOpened(scenario, true);
+
+            scenario.onActivity(activity -> {
+                View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+                Log.d(TAG, "about to click take photo");
+                clickView(takePhotoButton);
+                Log.d(TAG, "done clicking take photo");
+            });
+            getInstrumentation().waitForIdleSync();
+
+            // wait for activity to finish
+            while( scenario.getState() != Lifecycle.State.DESTROYED ) {
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+
+            Instrumentation.ActivityResult result = scenario.getResult();
+            assertNotNull(result);
+            assertEquals(Activity.RESULT_OK, result.getResultCode());
+
+            Intent data = result.getResultData();
+            assertNotNull(data);
+            Bitmap bitmap = (Bitmap) data.getExtras().get("data");
+            assertNotNull(bitmap);
+
+            Log.d(TAG, "bitmap received: " + bitmap.getWidth() + "x" + bitmap.getHeight());
+            assertEquals(128, bitmap.getWidth());
+            assertTrue(bitmap.getHeight() >= 64);
+        }
     }
 }
