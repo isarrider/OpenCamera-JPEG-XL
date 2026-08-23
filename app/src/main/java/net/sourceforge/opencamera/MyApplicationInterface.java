@@ -11,6 +11,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import net.sourceforge.opencamera.cameracontroller.CameraController;
 import net.sourceforge.opencamera.cameracontroller.RawImage;
@@ -2522,8 +2524,24 @@ public class MyApplicationInterface extends BasicApplicationInterface {
         }
         else if( done && !main_activity.isAppPaused() ) {
             // create thumbnail
-            // no need to do this if we are stopping video due to pausing (and avoids risks of ANR from retriever.getFrameAtTime)
-            createVideoThumbnail(video_method, uri, filename);
+            // no need to do this if we are stopping video due to pausing
+            // run on background thread, as we've had ANRs from retriever.getFrameAtTime()
+            // ignore warning to use try with resources - as that would mean it calls close() which blocks until thread completes
+            // use shutdown() instead
+            //noinspection resource
+            ExecutorService executor = Executors.newSingleThreadExecutor();
+            try {
+                executor.execute(new Runnable() {
+                    @Override
+                    public void run() {
+                        createVideoThumbnail(video_method, uri, filename);
+                    }
+                });
+            }
+            finally {
+                if( executor != null )
+                    executor.shutdown();
+            }
         }
     }
 
