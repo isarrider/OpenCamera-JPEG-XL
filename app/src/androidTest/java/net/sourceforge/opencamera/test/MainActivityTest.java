@@ -272,7 +272,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
     private void switchToCamera(int cameraId) {
         int origCameraId = mPreview.getCameraId();
-        Log.d(TAG, "origCameraId: "+ origCameraId);
+        Log.d(TAG, "switchToCamera: " + cameraId);
+        Log.d(TAG, "origCameraId: " + origCameraId);
         int newCameraId = origCameraId;
         while( newCameraId != cameraId ) {
             View switchCameraButton = mActivity.findViewById(net.sourceforge.opencamera.R.id.switch_camera);
