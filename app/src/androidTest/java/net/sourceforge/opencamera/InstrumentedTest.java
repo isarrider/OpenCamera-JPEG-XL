@@ -8656,6 +8656,16 @@ public class InstrumentedTest {
         });
     }
 
+    private static void testExif(MainActivity activity, String file, Uri uri, boolean expect_device_tags, boolean expect_datetime, boolean expect_gps) {
+        try {
+            TestUtils.testExif(activity, file, uri, expect_device_tags, expect_datetime, expect_gps);
+        }
+        catch(IOException e) {
+            Log.e(TAG, "testExif failed", e);
+            fail();
+        }
+    }
+
     /** Tests option to remove device exif info.
      */
     @Category(PhotoTests.class)
@@ -8675,13 +8685,7 @@ public class InstrumentedTest {
         subTestTakePhoto(false, false, true, true, false, false, false, false);
 
         mActivityRule.getScenario().onActivity(activity -> {
-            try {
-                TestUtils.testExif(activity, activity.test_last_saved_image, activity.test_last_saved_imageuri, false, false, false);
-            }
-            catch(IOException e) {
-                Log.e(TAG, "testExif failed", e);
-                fail();
-            }
+            testExif(activity, activity.test_last_saved_image, activity.test_last_saved_imageuri, false, false, false);
         });
     }
 
@@ -8706,13 +8710,7 @@ public class InstrumentedTest {
         subTestTakePhoto(false, false, true, true, false, false, false, false);
 
         mActivityRule.getScenario().onActivity(activity -> {
-            try {
-                TestUtils.testExif(activity, activity.test_last_saved_image, activity.test_last_saved_imageuri, false, false, false);
-            }
-            catch(IOException e) {
-                Log.e(TAG, "testExif failed", e);
-                fail();
-            }
+            testExif(activity, activity.test_last_saved_image, activity.test_last_saved_imageuri, false, false, false);
         });
     }
 
@@ -8735,13 +8733,7 @@ public class InstrumentedTest {
         subTestTakePhoto(false, false, true, true, false, false, false, false);
 
         mActivityRule.getScenario().onActivity(activity -> {
-            try {
-                TestUtils.testExif(activity, activity.test_last_saved_image, activity.test_last_saved_imageuri, false, true, false);
-            }
-            catch(IOException e) {
-                Log.e(TAG, "testExif failed", e);
-                fail();
-            }
+            testExif(activity, activity.test_last_saved_image, activity.test_last_saved_imageuri, false, true, false);
         });
     }
 
@@ -8791,13 +8783,7 @@ public class InstrumentedTest {
 
             if( check_exif ) {
                 mActivityRule.getScenario().onActivity(activity -> {
-                    try {
-                        TestUtils.testExif(activity, activity.test_last_saved_image, activity.test_last_saved_imageuri, true, true, false);
-                    }
-                    catch(IOException e) {
-                        Log.e(TAG, "testExif failed", e);
-                        fail();
-                    }
+                    testExif(activity, activity.test_last_saved_image, activity.test_last_saved_imageuri, true, true, false);
                 });
             }
         }
@@ -8832,13 +8818,7 @@ public class InstrumentedTest {
 
                 if( check_exif ) {
                     mActivityRule.getScenario().onActivity(activity -> {
-                        try {
-                            TestUtils.testExif(activity, activity.test_last_saved_image, activity.test_last_saved_imageuri, true, true, false);
-                        }
-                        catch(IOException e) {
-                            Log.e(TAG, "testExif failed", e);
-                            fail();
-                        }
+                        testExif(activity, activity.test_last_saved_image, activity.test_last_saved_imageuri, true, true, false);
                     });
                 }
             }
