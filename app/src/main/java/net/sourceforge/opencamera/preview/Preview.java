@@ -1775,8 +1775,10 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
         int cameraId = applicationInterface.getCameraIdPref();
         String cameraIdSPhysical = applicationInterface.getCameraIdSPhysicalPref();
         if( cameraId < 0 || cameraId >= camera_controller_manager.getNumberOfCameras() ) {
-            if( MyDebug.LOG )
+            if( MyDebug.LOG ) {
                 Log.d(TAG, "invalid cameraId: " + cameraId);
+                Log.d(TAG, "number of cameras: " + camera_controller_manager.getNumberOfCameras());
+            }
             cameraId = 0;
             cameraIdSPhysical = null;
             applicationInterface.setCameraIdPref(cameraId, cameraIdSPhysical);
