@@ -272,7 +272,6 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
     private void switchToCamera(int cameraId) {
         int origCameraId = mPreview.getCameraId();
-        Log.d(TAG, "switchToCamera: "+ cameraId);
         Log.d(TAG, "origCameraId: "+ origCameraId);
         int newCameraId = origCameraId;
         while( newCameraId != cameraId ) {
@@ -281,7 +280,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             this.getInstrumentation().waitForIdleSync();
             waitUntilCameraOpened();
             newCameraId = mPreview.getCameraId();
-            Log.d(TAG, "changed cameraId to: "+ newCameraId);
+            Log.d(TAG, "changed cameraId to: " + newCameraId);
             assertTrue(newCameraId != origCameraId);
         }
     }
