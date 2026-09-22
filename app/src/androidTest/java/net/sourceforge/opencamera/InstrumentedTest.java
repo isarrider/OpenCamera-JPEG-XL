@@ -7610,6 +7610,7 @@ public class InstrumentedTest {
         Log.d(TAG, "testTakePhotoAudioButton");
         if( TestUtils.test_camera2 ) {
             // don't bother running for Camera2 testing
+            return;
         }
         setToDefault();
         mActivityRule.getScenario().onActivity(activity -> {
@@ -7689,6 +7690,7 @@ public class InstrumentedTest {
         Log.d(TAG, "testTakePhotoDROPhotoStamp");
         if( TestUtils.test_camera2 ) {
             // don't bother running for Camera2 testing
+            return;
         }
 
         setToDefault();
