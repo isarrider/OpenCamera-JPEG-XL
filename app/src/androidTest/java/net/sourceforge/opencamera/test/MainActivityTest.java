@@ -5828,7 +5828,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(shareButton.getVisibility(), View.GONE);
     }
 
-    private void takePhotoLoop(int count) {
+    // moved to InstrumentedTest
+    /*private void takePhotoLoop(int count) {
         // count initial files in folder
         int n_files = getNFiles();
         Log.d(TAG, "n_files at start: " + n_files);
@@ -5843,9 +5844,9 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             Log.d(TAG, "done taking photo: " + i);
             this.getInstrumentation().waitForIdleSync();
 
-            /*int n_new_files = folder.listFiles().length - n_files;
-            Log.d(TAG, "n_new_files: " + n_new_files);
-            assertTrue(n_new_files == mPreview.count_cameraTakePicture - start_count);*/
+            //int n_new_files = folder.listFiles().length - n_files;
+            //Log.d(TAG, "n_new_files: " + n_new_files);
+            //assertTrue(n_new_files == mPreview.count_cameraTakePicture - start_count);
             assertEquals(i + 1, mPreview.count_cameraTakePicture - start_count);
         }
 
@@ -5853,7 +5854,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int n_new_files = getNFiles() - n_files;
         Log.d(TAG, "n_new_files: " + n_new_files);
         assertEquals(n_new_files, count);
-    }
+    }*/
 
     /*private void subTestTakePhotoAutoLevel() {
         Log.d(TAG, "subTestTakePhotoAutoLevel");
@@ -5911,7 +5912,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestTakePhotoAutoLevel();
     }*/
 
-    private void takePhotoLoopAngles(int [] angles) {
+    // moved to InstrumentedTest
+    /*private void takePhotoLoopAngles(int [] angles) {
         // count initial files in folder
         mActivity.test_have_angle = true;
         int n_files = getNFiles();
@@ -5928,9 +5930,9 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             Log.d(TAG, "done taking photo count: " + i);
             this.getInstrumentation().waitForIdleSync();
 
-            /*int n_new_files = folder.listFiles().length - n_files;
-            Log.d(TAG, "n_new_files: " + n_new_files);
-            assertTrue(n_new_files == mPreview.count_cameraTakePicture - start_count);*/
+            //int n_new_files = folder.listFiles().length - n_files;
+            //Log.d(TAG, "n_new_files: " + n_new_files);
+            //assertTrue(n_new_files == mPreview.count_cameraTakePicture - start_count);
             assertEquals(i + 1, mPreview.count_cameraTakePicture - start_count);
         }
 
@@ -5940,7 +5942,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(n_new_files, angles.length); // if we fail here, be careful we haven't lost images (i.e., waitUntilImageQueueEmpty() returns before all images are saved); note that in some cases, this test fails here because the activity onPause() after clicking take photo?!
 
         mActivity.test_have_angle = false;
-    }
+    }*/
 
     // moved to InstrumentedTest
     /*private void subTestTakePhotoAutoLevelAngles() throws InterruptedException {
