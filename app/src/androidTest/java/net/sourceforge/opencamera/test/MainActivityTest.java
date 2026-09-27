@@ -5938,7 +5938,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         mActivity.test_have_angle = false;
     }
 
-    private void subTestTakePhotoAutoLevelAngles() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*private void subTestTakePhotoAutoLevelAngles() throws InterruptedException {
         Log.d(TAG, "subTestTakePhotoAutoLevelAngles");
         setToDefault();
 
@@ -5972,7 +5973,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             // return to back camera
             switchToCamera(cameraId);
         }
-    }
+    }*/
 
     // moved to InstrumentedTest
     /* Tests taking photos repeatedly with auto-stabilise enabled, at various angles.
