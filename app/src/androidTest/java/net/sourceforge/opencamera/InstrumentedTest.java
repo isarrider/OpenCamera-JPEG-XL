@@ -11564,4 +11564,178 @@ public class InstrumentedTest {
         assertEquals(pauseVideoButton.getVisibility(), View.GONE);
         assertEquals(takePhotoVideoButton.getVisibility(), View.GONE);
     }
+
+    /* Tests that we don't do an extra autofocus when taking a photo, if recently touch-focused.
+     */
+    @Category(PhotoTests.class)
+    @Test
+    public void testTakePhotoQuickFocus() throws InterruptedException {
+        Log.d(TAG, "testTakePhotoQuickFocus");
+        setToDefault();
+
+        assertTrue(getActivityValue(activity -> activity.getPreview().isPreviewStarted()));
+
+        // touch to auto-focus with focus area
+        // autofocus shouldn't be immediately, but after a delay
+        // and Galaxy S10e needs a longer delay for some reason, for the subsequent touch of the preview view to register
+        Thread.sleep(2000);
+
+        int saved_count = getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus);
+
+        onView(withId(net.sourceforge.opencamera.R.id.preview)).perform(click());
+
+        Log.d(TAG, "1 count_cameraAutoFocus: " +
+                getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            Preview preview = activity.getPreview();
+
+            if( preview.supportsFocus() ) {
+                assertEquals(preview.count_cameraAutoFocus, saved_count + 1);
+                assertTrue(preview.hasFocusArea());
+                assertNotNull(preview.getCameraController().getFocusAreas());
+                assertEquals(1, preview.getCameraController().getFocusAreas().size());
+                assertNotNull(preview.getCameraController().getMeteringAreas());
+                assertEquals(1, preview.getCameraController().getMeteringAreas().size());
+            }
+            else {
+                assertEquals(preview.count_cameraAutoFocus, saved_count);
+            }
+        });
+
+        // wait 3s for auto-focus to complete
+        Thread.sleep(3000);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            Log.d(TAG, "about to click take photo");
+            clickView(takePhotoButton);
+            Log.d(TAG, "done clicking take photo");
+        });
+
+        Log.d(TAG, "wait until finished taking photo");
+        waitForTakePhoto();
+        Log.d(TAG, "done taking photo");
+
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "after idle sync");
+
+        assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+        // taking photo shouldn't have done an auto-focus, and still have focus areas
+        Log.d(TAG, "2 count_cameraAutoFocus: " +
+                getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            Preview preview = activity.getPreview();
+
+            if( preview.supportsFocus() ) {
+                assertEquals(preview.count_cameraAutoFocus, saved_count + 1);
+                assertTrue(preview.hasFocusArea());
+                assertNotNull(preview.getCameraController().getFocusAreas());
+                assertEquals(1, preview.getCameraController().getFocusAreas().size());
+                assertNotNull(preview.getCameraController().getMeteringAreas());
+                assertEquals(1, preview.getCameraController().getMeteringAreas().size());
+            }
+            else {
+                assertEquals(preview.count_cameraAutoFocus, saved_count);
+            }
+
+            activity.waitUntilImageQueueEmpty();
+        });
+    }
+
+    private void takePhotoRepeatFocus(boolean locked) throws InterruptedException {
+        Log.d(TAG, "takePhotoRepeatFocus");
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsFocus()) ) {
+            Log.d(TAG, "test requires focus");
+            return;
+        }
+
+        if( locked ) {
+            switchToFocusValue("focus_mode_locked");
+        }
+        else {
+            switchToFocusValue("focus_mode_auto");
+        }
+
+        assertTrue(getActivityValue(activity -> activity.getPreview().isPreviewStarted()));
+
+        // touch to auto-focus with focus area
+        // autofocus shouldn't be immediately, but after a delay
+        // and Galaxy S10e needs a longer delay for some reason, for the subsequent touch of the preview view to register
+        Thread.sleep(2000);
+
+        int saved_count = getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus);
+
+        onView(withId(net.sourceforge.opencamera.R.id.preview)).perform(click());
+
+        Log.d(TAG, "1 count_cameraAutoFocus: " +
+                getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            Preview preview = activity.getPreview();
+            assertEquals(preview.count_cameraAutoFocus, saved_count + 1);
+            assertTrue(preview.hasFocusArea());
+            assertNotNull(preview.getCameraController().getFocusAreas());
+            assertEquals(1, preview.getCameraController().getFocusAreas().size());
+            assertNotNull(preview.getCameraController().getMeteringAreas());
+            assertEquals(1, preview.getCameraController().getMeteringAreas().size());
+        });
+
+        // wait 3s for auto-focus to complete, and 5s to require additional auto-focus when taking a photo
+        // need a bit longer on Galaxy S10e
+        Thread.sleep(9000);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            Log.d(TAG, "about to click take photo");
+            clickView(takePhotoButton);
+            Log.d(TAG, "done clicking take photo");
+        });
+
+        Log.d(TAG, "wait until finished taking photo");
+        waitForTakePhoto();
+        Log.d(TAG, "done taking photo");
+
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "after idle sync");
+
+        assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+        // taking photo should have done an auto-focus iff in automatic mode, and still have focus areas
+        Log.d(TAG, "2 count_cameraAutoFocus: " +
+                getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            Preview preview = activity.getPreview();
+            assertEquals((locked ? saved_count + 1 : saved_count + 2), preview.count_cameraAutoFocus);
+            assertTrue(preview.hasFocusArea());
+            assertNotNull(preview.getCameraController().getFocusAreas());
+            assertEquals(1, preview.getCameraController().getFocusAreas().size());
+            assertNotNull(preview.getCameraController().getMeteringAreas());
+            assertEquals(1, preview.getCameraController().getMeteringAreas().size());
+            activity.waitUntilImageQueueEmpty();
+        });
+    }
+
+    /* Tests that we do an extra autofocus when taking a photo, if too long since last touch-focused.
+     */
+    @Category(PhotoTests.class)
+    @Test
+    public void testTakePhotoRepeatFocus() throws InterruptedException {
+        Log.d(TAG, "testTakePhotoRepeatFocus");
+        takePhotoRepeatFocus(false);
+    }
+
+    /* Tests that we don't do an extra autofocus when taking a photo, if too long since last touch-focused, when in locked focus mode.
+     */
+    @Category(PhotoTests.class)
+    @Test
+    public void testTakePhotoRepeatFocusLocked() throws InterruptedException {
+        Log.d(TAG, "testTakePhotoRepeatFocusLocked");
+        takePhotoRepeatFocus(true);
+    }
 }

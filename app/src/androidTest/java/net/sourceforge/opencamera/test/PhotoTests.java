@@ -52,9 +52,9 @@ public class PhotoTests {
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPreviewPausedTrash"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPreviewPausedTrashSAF"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPreviewPausedTrash2"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoQuickFocus"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoRepeatFocus"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoRepeatFocusLocked"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoQuickFocus"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoRepeatFocus"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoRepeatFocusLocked"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoAfterFocus"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoSingleTap"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoDoubleTap"));

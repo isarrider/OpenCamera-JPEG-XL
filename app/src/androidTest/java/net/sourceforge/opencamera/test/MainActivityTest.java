@@ -5596,9 +5596,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestTakePhotoPreviewPausedShareTrash(false, true);
     }8/
 
+    // moved to InstrumentedTest
     /* Tests that we don't do an extra autofocus when taking a photo, if recently touch-focused.
      */
-    public void testTakePhotoQuickFocus() throws InterruptedException {
+    /*public void testTakePhotoQuickFocus() throws InterruptedException {
         Log.d(TAG, "testTakePhotoQuickFocus");
         setToDefault();
 
@@ -5654,9 +5655,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
 
         mActivity.waitUntilImageQueueEmpty();
-    }
+    }*/
 
-    private void takePhotoRepeatFocus(boolean locked) throws InterruptedException {
+    // moved to InstrumentedTest
+    /*private void takePhotoRepeatFocus(boolean locked) throws InterruptedException {
         Log.d(TAG, "takePhotoRepeatFocus");
         setToDefault();
 
@@ -5714,21 +5716,23 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(1, mPreview.getCameraController().getMeteringAreas().size());
 
         mActivity.waitUntilImageQueueEmpty();
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Tests that we do an extra autofocus when taking a photo, if too long since last touch-focused.
      */
-    public void testTakePhotoRepeatFocus() throws InterruptedException {
+    /*public void testTakePhotoRepeatFocus() throws InterruptedException {
         Log.d(TAG, "testTakePhotoRepeatFocus");
         takePhotoRepeatFocus(false);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Tests that we don't do an extra autofocus when taking a photo, if too long since last touch-focused, when in locked focus mode.
      */
-    public void testTakePhotoRepeatFocusLocked() throws InterruptedException {
+    /*public void testTakePhotoRepeatFocusLocked() throws InterruptedException {
         Log.d(TAG, "testTakePhotoRepeatFocusLocked");
         takePhotoRepeatFocus(true);
-    }
+    }*/
 
     /* Tests taking a photo with animation and shutter disabled, and not setting focus areas
      */
