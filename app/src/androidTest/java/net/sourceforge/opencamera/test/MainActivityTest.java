@@ -2120,7 +2120,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         return files == null ? 0 : files.length;
     }
 
-    private void subTestContinuousPictureFocusRepeat() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*private void subTestContinuousPictureFocusRepeat() throws InterruptedException {
         Log.d(TAG, "subTestContinuousPictureFocusRepeat");
 
         if( !mPreview.supportsFocus() ) {
@@ -2160,33 +2161,36 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int n_new_files = getNFiles() - n_files;
         Log.d(TAG, "n_new_files: " + n_new_files);
         assertEquals(3, n_new_files);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Tests continuous picture focus with repeat mode.
      */
-    public void testContinuousPictureFocusRepeat() throws InterruptedException {
+    /*public void testContinuousPictureFocusRepeat() throws InterruptedException {
         Log.d(TAG, "testContinuousPictureFocusRepeat");
 
         setToDefault();
 
         subTestContinuousPictureFocusRepeat();
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* As testContinuousPictureFocusRepeat, but with test_wait_capture_result flag set.
      */
-    public void testContinuousPictureFocusRepeatWaitCaptureResult() throws InterruptedException {
+    /*public void testContinuousPictureFocusRepeatWaitCaptureResult() throws InterruptedException {
         Log.d(TAG, "testContinuousPictureFocusRepeatWaitCaptureResult");
 
         setToDefault();
 
         mPreview.getCameraController().test_wait_capture_result = true;
         subTestContinuousPictureFocusRepeat();
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Test for continuous picture photo mode.
      * Touch, wait 8s, check that continuous focus mode has resumed, then take photo.
      */
-    public void testContinuousPicture1() throws InterruptedException {
+    /*public void testContinuousPicture1() throws InterruptedException {
         Log.d(TAG, "testContinuousPicture1");
 
         setToDefault();
@@ -2246,12 +2250,13 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int n_new_files = getNFiles() - n_files;
         Log.d(TAG, "n_new_files: " + n_new_files);
         assertEquals(1, n_new_files);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Test for continuous picture photo mode.
      * Touch, wait 1s, check that continuous focus mode hasn't resumed, then take photo, then check continuous focus mode has resumed.
      */
-    public void testContinuousPicture2() throws InterruptedException {
+    /*public void testContinuousPicture2() throws InterruptedException {
         Log.d(TAG, "testContinuousPicture1");
 
         setToDefault();
@@ -2323,7 +2328,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int n_new_files = getNFiles() - n_files;
         Log.d(TAG, "n_new_files: " + n_new_files);
         assertEquals(1, n_new_files);
-    }
+    }*/
 
     /* Test for continuous picture photo mode.
      * Touch repeatedly with 1s delays for 8 times, make sure continuous focus mode hasn't resumed.
@@ -5734,9 +5739,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         takePhotoRepeatFocus(true);
     }*/
 
+    // moved to InstrumentedTest
     /* Tests taking a photo with animation and shutter disabled, and not setting focus areas
      */
-    public void testTakePhotoAlt() throws InterruptedException {
+    /*public void testTakePhotoAlt() throws InterruptedException {
         Log.d(TAG, "testTakePhotoAlt");
         setToDefault();
 
@@ -5802,10 +5808,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         Log.d(TAG, "2 count_cameraAutoFocus: " + mPreview.count_cameraAutoFocus);
         Log.d(TAG, "saved_count: " + saved_count);
-        /*
+
         // taking photo should have done an auto-focus, and no focus areas [focus auto]
-        assertTrue(mPreview.count_cameraAutoFocus == saved_count+1);
-        */
+        //assertTrue(mPreview.count_cameraAutoFocus == saved_count+1);
+
         // taking photo shouldn't have done an auto-focus, and no focus areas [focus continuous]
         assertEquals(mPreview.count_cameraAutoFocus, saved_count);
         assertFalse(mPreview.hasFocusArea());
@@ -5826,7 +5832,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(popupButton.getVisibility(), View.VISIBLE);
         assertEquals(trashButton.getVisibility(), View.GONE);
         assertEquals(shareButton.getVisibility(), View.GONE);
-    }
+    }*/
 
     // moved to InstrumentedTest
     /*private void takePhotoLoop(int count) {
@@ -8328,8 +8334,9 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertNotEquals("flash_torch", mPreview.getCameraController().getFlashValue());
     }
 
+    // moved to InstrumentedTest
     // type: 0 - go to background; 1 - go to settings; 2 - go to popup
-    private void subTestTimer(int type) {
+    /*private void subTestTimer(int type) {
         SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(mActivity);
         SharedPreferences.Editor editor = settings.edit();
         editor.putString(PreferenceKeys.TimerPreferenceKey, "10");
@@ -8470,34 +8477,37 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             Log.e(TAG, "InterruptedException from sleep", e);
             fail();
         }
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Test with 10s timer, start a photo, go to background, then back, then take another photo. We should only take 1 photo - the original countdown should not be active (nor should we crash)!
      */
-    public void testTimerBackground() {
+    /*public void testTimerBackground() {
         Log.d(TAG, "testTimerBackground");
         setToDefault();
 
         subTestTimer(0);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Test and going to settings.
      */
-    public void testTimerSettings() {
+    /*public void testTimerSettings() {
         Log.d(TAG, "testTimerSettings");
         setToDefault();
 
         subTestTimer(1);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Test and going to popup.
      */
-    public void testTimerPopup() {
+    /*public void testTimerPopup() {
         Log.d(TAG, "testTimerPopup");
         setToDefault();
 
         subTestTimer(2);
-    }
+    }*/
 
     /* Takes video on a timer, but interrupts with restart.
      */
@@ -8899,9 +8909,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
     }
 
+    // moved to InstrumentedTest
     /* Tests for USB/bluetooth keyboard controls.
      */
-    public void testKeyboardControls() throws InterruptedException {
+    /*public void testKeyboardControls() throws InterruptedException {
         Log.d(TAG, "testKeyboardControls");
 
         setToDefault();
@@ -9119,11 +9130,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         //Thread.sleep(3000);
         Thread.sleep(500);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Tests taking photos repeatedly with auto-repeat method.
      */
-    public void testTakePhotoRepeat() {
+    /*public void testTakePhotoRepeat() {
         Log.d(TAG, "testTakePhotoRepeat");
         setToDefault();
 
@@ -9265,7 +9277,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             Log.e(TAG, "InterruptedException from sleep", e);
             fail();
         }
-    }
+    }*/
 
     /* Tests that saving quality (i.e., resolution) settings can be done per-camera. Also checks that the supported picture sizes is as expected.
      */
@@ -9828,7 +9840,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertNotNull(mPreview.getCameraController());
     }
 
-    private void subTestPhotoStamp() throws IOException {
+    // moved to InstrumentedTest
+    /*private void subTestPhotoStamp() throws IOException {
         {
             assertFalse(mActivity.getApplicationInterface().getDrawPreview().getStoredHasStampPref());
             SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(mActivity);
@@ -9965,24 +9978,26 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         testExif(mActivity.test_last_saved_image, mActivity.test_last_saved_imageuri, true, true, true);
 
         mActivity.test_have_angle = false;
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Tests we can stamp date/time and location to photo.
      * May fail on devices without mobile network, especially if we don't even have wifi.
      */
-    public void testPhotoStamp() throws IOException {
+    /*public void testPhotoStamp() throws IOException {
         Log.d(TAG, "testPhotoStamp");
 
         setToDefault();
 
         subTestPhotoStamp();
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** As testPhotoStamp() but with SAF.
      *  If this test fails, make sure we've manually selected that folder (as permission can't be given through the test
      *  framework).
      */
-    public void testPhotoStampSAF() throws IOException {
+    /*public void testPhotoStampSAF() throws IOException {
         Log.d(TAG, "testPhotoStampSAF");
 
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
@@ -9999,7 +10014,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         updateForSettings();
 
         subTestPhotoStamp();
-    }
+    }*/
 
     /* Tests we can stamp custom text to photo.
      */

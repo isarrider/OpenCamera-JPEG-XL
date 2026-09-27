@@ -58,24 +58,24 @@ public class PhotoTests {
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoAfterFocus"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoSingleTap"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoDoubleTap"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoAlt"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoAlt"));
         if( !TestUtils.test_camera2 ) {
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTimerBackground"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTimerSettings"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTimerPopup"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTimerBackground"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTimerSettings"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTimerPopup"));
         }
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoRepeat"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testContinuousPicture1"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testContinuousPicture2"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testContinuousPictureFocusRepeat"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoRepeat"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testContinuousPicture1"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testContinuousPicture2"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testContinuousPictureFocusRepeat"));
         if( TestUtils.test_camera2 ) {
             // test_wait_capture_result only relevant for Camera2 API
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testContinuousPictureFocusRepeatWaitCaptureResult"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testContinuousPictureFocusRepeatWaitCaptureResult"));
         }
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testKeyboardControls"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPhotoStamp"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testKeyboardControls"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPhotoStamp"));
         if( !TestUtils.test_camera2 ) {
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPhotoStampSAF"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPhotoStampSAF"));
         }
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoDRO"));
         if( !TestUtils.test_camera2 ) {

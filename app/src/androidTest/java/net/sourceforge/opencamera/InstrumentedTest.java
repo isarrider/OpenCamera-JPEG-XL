@@ -11738,4 +11738,1233 @@ public class InstrumentedTest {
         Log.d(TAG, "testTakePhotoRepeatFocusLocked");
         takePhotoRepeatFocus(true);
     }
+
+    @Category(PhotoTests.class)
+    @Test
+    public void testTakePhotoAlt() throws InterruptedException {
+        Log.d(TAG, "testTakePhotoAlt");
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putBoolean(PreferenceKeys.ThumbnailAnimationPreferenceKey, false);
+            editor.putBoolean(PreferenceKeys.ShutterSoundPreferenceKey, false);
+            editor.apply();
+        });
+
+        boolean has_audio_control_button = getActivityValue(activity ->
+                !PreferenceManager.getDefaultSharedPreferences(activity)
+                        .getString(PreferenceKeys.AudioControlPreferenceKey, "none")
+                        .equals("none"));
+
+        assertTrue(getActivityValue(activity -> activity.getPreview().isPreviewStarted()));
+
+        // count initial files in folder
+        int n_files = getNFiles();
+        Log.d(TAG, "n_files at start: " + n_files);
+
+        View switchCameraButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.switch_camera));
+        View switchMultiCameraButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.switch_multi_camera));
+        View switchVideoButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.switch_video));
+        View exposureButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.exposure));
+        View exposureLockButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.exposure_lock));
+        View audioControlButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.audio_control));
+        View popupButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.popup));
+        View trashButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.trash));
+        View shareButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.share));
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertEquals(switchCameraButton.getVisibility(), (activity.getPreview().getCameraControllerManager().getNumberOfCameras() > 1 ? View.VISIBLE : View.GONE));
+            assertEquals(switchMultiCameraButton.getVisibility(), (activity.showSwitchMultiCamIcon() ? View.VISIBLE : View.GONE));
+            assertEquals(switchVideoButton.getVisibility(), View.VISIBLE);
+            // flash and focus etc default visibility tested in another test
+            // but store status to compare with later
+            //int flashVisibility = flashButton.getVisibility();
+            //int focusVisibility = focusButton.getVisibility();
+            assertEquals(audioControlButton.getVisibility(), (has_audio_control_button ? View.VISIBLE : View.GONE));
+            assertEquals(popupButton.getVisibility(), View.VISIBLE);
+            assertEquals(trashButton.getVisibility(), View.GONE);
+            assertEquals(shareButton.getVisibility(), View.GONE);
+        });
+        int exposureVisibility = exposureButton.getVisibility();
+        int exposureLockVisibility = exposureLockButton.getVisibility();
+
+        // autofocus shouldn't be immediately, but after a delay
+        Thread.sleep(2000);
+
+        int saved_count = getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            Log.d(TAG, "about to click take photo");
+            clickView(takePhotoButton);
+            Log.d(TAG, "done clicking take photo");
+        });
+
+        waitForTakePhoto();
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "after idle sync");
+
+        assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+        mActivityRule.getScenario().onActivity(activity -> activity.waitUntilImageQueueEmpty());
+
+        int n_new_files = getNFiles() - n_files;
+        Log.d(TAG, "n_new_files: " + n_new_files);
+        assertEquals(1, n_new_files);
+
+        Log.d(TAG, "2 count_cameraAutoFocus: " +
+                getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+        Log.d(TAG, "saved_count: " + saved_count);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            /*
+            // taking photo should have done an auto-focus, and no focus areas [focus auto]
+            assertTrue(mPreview.count_cameraAutoFocus == saved_count+1);
+            */
+            // taking photo shouldn't have done an auto-focus, and no focus areas [focus continuous]
+            Preview preview = activity.getPreview();
+            assertEquals(preview.count_cameraAutoFocus, saved_count);
+            assertFalse(preview.hasFocusArea());
+            assertNull(preview.getCameraController().getFocusAreas());
+            assertNull(preview.getCameraController().getMeteringAreas());
+
+            // trash/share only shown when preview is paused after taking a photo
+
+            assertTrue(preview.isPreviewStarted()); // check preview restarted
+            assertEquals(switchCameraButton.getVisibility(), (preview.getCameraControllerManager().getNumberOfCameras() > 1 ? View.VISIBLE : View.GONE));
+            assertEquals(switchMultiCameraButton.getVisibility(), (activity.showSwitchMultiCamIcon() ? View.VISIBLE : View.GONE));
+            assertEquals(switchVideoButton.getVisibility(), View.VISIBLE);
+            //assertTrue(flashButton.getVisibility() == flashVisibility);
+            //assertTrue(focusButton.getVisibility() == focusVisibility);
+            assertEquals(exposureButton.getVisibility(), exposureVisibility);
+            assertEquals(exposureLockButton.getVisibility(), exposureLockVisibility);
+            assertEquals(audioControlButton.getVisibility(), (has_audio_control_button ? View.VISIBLE : View.GONE));
+            assertEquals(popupButton.getVisibility(), View.VISIBLE);
+            assertEquals(trashButton.getVisibility(), View.GONE);
+            assertEquals(shareButton.getVisibility(), View.GONE);
+        });
+    }
+
+    // type: 0 - go to background; 1 - go to settings; 2 - go to popup
+    private void subTestTimer(int type) {
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.TimerPreferenceKey, "10");
+            editor.putBoolean(PreferenceKeys.TimerBeepPreferenceKey, false);
+            editor.apply();
+        });
+
+        assertFalse(getActivityValue(activity -> activity.getPreview().isOnTimer()));
+
+        // count initial files in folder
+        int n_files = getNFiles();
+        Log.d(TAG, "n_files at start: " + n_files);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            Log.d(TAG, "about to click take photo");
+            clickView(takePhotoButton);
+            Log.d(TAG, "done clicking take photo");
+        });
+
+        assertTrue(getActivityValue(activity -> activity.getPreview().isOnTimer()));
+        assertEquals(0, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+        try {
+            // wait 2s, and check we are still on timer, and not yet taken a photo
+            Thread.sleep(2000);
+
+            assertTrue(getActivityValue(activity -> activity.getPreview().isOnTimer()));
+            assertEquals(0, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+            // quit and resume
+            if( type == 0 ) {
+                restart();
+            }
+            else if( type == 1 ) {
+                mActivityRule.getScenario().onActivity(activity -> {
+                    View settingsButton = activity.findViewById(net.sourceforge.opencamera.R.id.settings);
+                    Log.d(TAG, "about to click settings");
+                    clickView(settingsButton);
+                    Log.d(TAG, "done clicking settings");
+                });
+
+                getInstrumentation().waitForIdleSync();
+                Log.d(TAG, "after idle sync");
+
+                mActivityRule.getScenario().onActivity(activity -> {
+                    Log.d(TAG, "on back pressed...");
+                    activity.onBackPressed();
+                });
+
+                // need to wait for UI code to finish before leaving
+                getInstrumentation().waitForIdleSync();
+                Thread.sleep(1000); // need at least 1000ms for Nexus 7
+                Thread.sleep(1000);
+            }
+            else {
+                openPopupMenu();
+            }
+
+            // check timer cancelled, and not yet taken a photo
+            assertFalse(getActivityValue(activity -> activity.getPreview().isOnTimer()));
+            assertEquals(0, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+            int n_new_files = getNFiles() - n_files;
+            Log.d(TAG, "n_new_files: " + n_new_files);
+            assertEquals(0, n_new_files);
+
+            // start timer again
+            assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController()));
+            mActivityRule.getScenario().onActivity(activity -> {
+                View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+                Log.d(TAG, "about to click take photo");
+                clickView(takePhotoButton);
+                Log.d(TAG, "done clicking take photo");
+            });
+            assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController()));
+
+            assertTrue(getActivityValue(activity -> activity.getPreview().isOnTimer()));
+            assertEquals(0, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+            n_new_files = getNFiles() - n_files;
+            Log.d(TAG, "n_new_files: " + n_new_files);
+            assertEquals(0, n_new_files);
+
+            // wait 15s, and ensure we took a photo
+            Thread.sleep(15000);
+
+            Log.d(TAG, "waited, count now " +
+                    getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+            assertFalse(getActivityValue(activity -> activity.getPreview().isOnTimer()));
+            assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+            n_new_files = getNFiles() - n_files;
+            Log.d(TAG, "n_new_files: " + n_new_files);
+            assertEquals(1, n_new_files);
+
+            // now set timer to 5s, and turn on pause_preview
+            mActivityRule.getScenario().onActivity(activity -> {
+                SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+                SharedPreferences.Editor editor = settings.edit();
+                editor.putString(PreferenceKeys.TimerPreferenceKey, "5");
+                editor.putBoolean(PreferenceKeys.PausePreviewPreferenceKey, true);
+                editor.apply();
+            });
+
+            assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController()));
+            mActivityRule.getScenario().onActivity(activity -> {
+                View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+                Log.d(TAG, "about to click take photo");
+                clickView(takePhotoButton);
+                Log.d(TAG, "done clicking take photo");
+            });
+            assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController()));
+
+            assertTrue(getActivityValue(activity -> activity.getPreview().isOnTimer()));
+            assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+            n_new_files = getNFiles() - n_files;
+            Log.d(TAG, "n_new_files: " + n_new_files);
+            assertEquals(1, n_new_files);
+
+            // wait 10s, and ensure we took a photo
+            Thread.sleep(10000);
+
+            Log.d(TAG, "waited, count now " +
+                    getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+            assertFalse(getActivityValue(activity -> activity.getPreview().isOnTimer()));
+            assertEquals(2, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+            n_new_files = getNFiles() - n_files;
+            Log.d(TAG, "n_new_files: " + n_new_files);
+            assertEquals(2, n_new_files);
+
+            // now test cancelling
+            assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController()));
+            mActivityRule.getScenario().onActivity(activity -> {
+                View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+                Log.d(TAG, "about to click take photo");
+                clickView(takePhotoButton);
+                Log.d(TAG, "done clicking take photo");
+            });
+            assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController()));
+
+            assertTrue(getActivityValue(activity -> activity.getPreview().isOnTimer()));
+            assertEquals(2, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+            n_new_files = getNFiles() - n_files;
+            Log.d(TAG, "n_new_files: " + n_new_files);
+            assertEquals(2, n_new_files);
+
+            // wait 2s, and cancel
+            Thread.sleep(2000);
+
+            assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController()));
+            mActivityRule.getScenario().onActivity(activity -> {
+                View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+                Log.d(TAG, "about to click take photo");
+                clickView(takePhotoButton);
+                Log.d(TAG, "done clicking take photo");
+            });
+            assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController()));
+
+            assertFalse(getActivityValue(activity -> activity.getPreview().isOnTimer()));
+            assertEquals(2, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+            n_new_files = getNFiles() - n_files;
+            Log.d(TAG, "n_new_files: " + n_new_files);
+            assertEquals(2, n_new_files);
+
+            // wait 8s, and ensure we didn't take a photo
+            Thread.sleep(8000);
+
+            Log.d(TAG, "waited, count now " +
+                    getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+            assertFalse(getActivityValue(activity -> activity.getPreview().isOnTimer()));
+            assertEquals(2, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+            n_new_files = getNFiles() - n_files;
+            Log.d(TAG, "n_new_files: " + n_new_files);
+            assertEquals(2, n_new_files);
+
+        }
+        catch (InterruptedException e) {
+            Log.e(TAG, "InterruptedException from sleep", e);
+            fail();
+        }
+    }
+
+    /* Test with 10s timer, start a photo, go to background, then back, then take another photo. We should only take 1 photo - the original countdown should not be active (nor should we crash)!
+     */
+    @Category(PhotoTests.class)
+    @Test
+    public void testTimerBackground() {
+        Log.d(TAG, "testTimerBackground");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+        setToDefault();
+
+        subTestTimer(0);
+    }
+
+    /* Test and going to settings.
+     */
+    @Category(PhotoTests.class)
+    @Test
+    public void testTimerSettings() {
+        Log.d(TAG, "testTimerSettings");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+        setToDefault();
+
+        subTestTimer(1);
+    }
+
+    /* Test and going to popup.
+     */
+    @Category(PhotoTests.class)
+    @Test
+    public void testTimerPopup() {
+        Log.d(TAG, "testTimerPopup");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+        setToDefault();
+
+        subTestTimer(2);
+    }
+
+    /* Tests taking photos repeatedly with auto-repeat method.
+     */
+    @Category(PhotoTests.class)
+    @Test
+    public void testTakePhotoRepeat() {
+        Log.d(TAG, "testTakePhotoRepeat");
+        setToDefault();
+
+        {
+            mActivityRule.getScenario().onActivity(activity -> {
+                SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+                SharedPreferences.Editor editor = settings.edit();
+                editor.putString(PreferenceKeys.RepeatModePreferenceKey, "3");
+                editor.apply();
+            });
+        }
+
+        // count initial files in folder
+        int n_files = getNFiles();
+        Log.d(TAG, "n_files at start: " + n_files);
+
+        assertEquals(0, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+        Log.d(TAG, "about to click take photo");
+        mActivityRule.getScenario().onActivity(activity -> {
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            clickView(takePhotoButton);
+        });
+        Log.d(TAG, "done clicking take photo");
+        assertFalse(getActivityValue(activity -> activity.getPreview().isOnTimer()));
+
+        View switchCameraButton = getActivityValue(activity ->
+                activity.findViewById(net.sourceforge.opencamera.R.id.switch_camera));
+        View switchMultiCameraButton = getActivityValue(activity ->
+                activity.findViewById(net.sourceforge.opencamera.R.id.switch_multi_camera));
+        View switchVideoButton = getActivityValue(activity ->
+                activity.findViewById(net.sourceforge.opencamera.R.id.switch_video));
+        View exposureButton = getActivityValue(activity ->
+                activity.findViewById(net.sourceforge.opencamera.R.id.exposure));
+        View exposureLockButton = getActivityValue(activity ->
+                activity.findViewById(net.sourceforge.opencamera.R.id.exposure_lock));
+        View popupButton = getActivityValue(activity ->
+                activity.findViewById(net.sourceforge.opencamera.R.id.popup));
+        View trashButton = getActivityValue(activity ->
+                activity.findViewById(net.sourceforge.opencamera.R.id.trash));
+        View shareButton = getActivityValue(activity ->
+                activity.findViewById(net.sourceforge.opencamera.R.id.share));
+
+        try {
+            // wait 7s, and test that we've taken the photos by then
+            Thread.sleep(7000);
+            assertTrue(getActivityValue(activity -> activity.getPreview().isPreviewStarted())); // check preview restarted
+            Log.d(TAG, "count_cameraTakePicture: " +
+                    getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+            assertEquals(3, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+            int n_new_files = getNFiles() - n_files;
+            Log.d(TAG, "n_new_files: " + n_new_files);
+            assertEquals(3, n_new_files);
+
+            // now test pausing and resuming
+            pauseAndResume();
+            // wait 5s, and test that we haven't taken any photos
+            Thread.sleep(5000);
+            assertTrue(getActivityValue(activity -> activity.getPreview().isPreviewStarted())); // check preview restarted
+            Log.d(TAG, "mPreview.count_cameraTakePicture: " +
+                    getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+            assertEquals(3, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+            n_new_files = getNFiles() - n_files;
+            Log.d(TAG, "n_new_files: " + n_new_files);
+            assertEquals(3, n_new_files);
+
+            // test with preview paused
+            {
+                mActivityRule.getScenario().onActivity(activity -> {
+                    SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+                    SharedPreferences.Editor editor = settings.edit();
+                    editor.putBoolean(PreferenceKeys.PausePreviewPreferenceKey, true);
+                    editor.apply();
+                });
+            }
+
+            mActivityRule.getScenario().onActivity(activity -> {
+                View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+                clickView(takePhotoButton);
+            });
+
+            Thread.sleep(7000);
+            assertEquals(6, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+            n_new_files = getNFiles() - n_files;
+            Log.d(TAG, "n_new_files: " + n_new_files);
+            assertEquals(6, n_new_files);
+            assertFalse(getActivityValue(activity -> activity.getPreview().isPreviewStarted())); // check preview paused
+
+            onView(withId(net.sourceforge.opencamera.R.id.preview)).perform(click());
+            getInstrumentation().waitForIdleSync();
+            n_new_files = getNFiles() - n_files;
+            Log.d(TAG, "n_new_files: " + n_new_files);
+            assertEquals(6, n_new_files);
+            assertTrue(getActivityValue(activity -> activity.getPreview().isPreviewStarted())); // check preview restarted
+
+            {
+                mActivityRule.getScenario().onActivity(activity -> {
+                    SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+                    SharedPreferences.Editor editor = settings.edit();
+                    editor.putBoolean(PreferenceKeys.PausePreviewPreferenceKey, false);
+                    editor.apply();
+                });
+            }
+
+            // now test repeat interval
+            {
+                mActivityRule.getScenario().onActivity(activity -> {
+                    SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+                    SharedPreferences.Editor editor = settings.edit();
+                    editor.putString(PreferenceKeys.RepeatModePreferenceKey, "2");
+                    editor.putString(PreferenceKeys.RepeatIntervalPreferenceKey, "3");
+                    editor.putBoolean(PreferenceKeys.TimerBeepPreferenceKey, false);
+                    editor.apply();
+                });
+            }
+
+            assertEquals(switchCameraButton.getVisibility(),
+                    (getActivityValue(activity -> activity.getPreview()
+                            .getCameraControllerManager().getNumberOfCameras()) > 1 ? View.VISIBLE : View.GONE));
+            assertEquals(switchMultiCameraButton.getVisibility(),
+                    (getActivityValue(activity -> activity.showSwitchMultiCamIcon()) ? View.VISIBLE : View.GONE));
+            assertEquals(switchVideoButton.getVisibility(), View.VISIBLE);
+            assertEquals(exposureButton.getVisibility(),
+                    (getActivityValue(activity -> activity.getPreview().supportsExposures()) ? View.VISIBLE : View.GONE));
+            assertEquals(exposureLockButton.getVisibility(),
+                    (getActivityValue(activity -> activity.getPreview().supportsExposureLock()) ? View.VISIBLE : View.GONE));
+            assertEquals(popupButton.getVisibility(), View.VISIBLE);
+            assertEquals(trashButton.getVisibility(), View.GONE);
+            assertEquals(shareButton.getVisibility(), View.GONE);
+
+            mActivityRule.getScenario().onActivity(activity -> {
+                View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+                clickView(takePhotoButton);
+            });
+
+            waitForTakePhoto();
+            Log.d(TAG, "done taking 1st photo");
+            getInstrumentation().waitForIdleSync();
+            assertEquals(7, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+            mActivityRule.getScenario().onActivity(activity -> activity.waitUntilImageQueueEmpty());
+            n_new_files = getNFiles() - n_files;
+            Log.d(TAG, "n_new_files: " + n_new_files);
+            assertEquals(7, n_new_files);
+
+            // wait 2s, should still not have taken another photo
+            Thread.sleep(2000);
+            assertEquals(7, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+            n_new_files = getNFiles() - n_files;
+            Log.d(TAG, "n_new_files: " + n_new_files);
+            assertEquals(7, n_new_files);
+            // check GUI has returned to correct state
+            assertEquals(switchCameraButton.getVisibility(),
+                    (getActivityValue(activity -> activity.getPreview()
+                            .getCameraControllerManager().getNumberOfCameras()) > 1 ? View.VISIBLE : View.GONE));
+            assertEquals(switchMultiCameraButton.getVisibility(),
+                    (getActivityValue(activity -> activity.showSwitchMultiCamIcon()) ? View.VISIBLE : View.GONE));
+            assertEquals(switchVideoButton.getVisibility(), View.VISIBLE);
+            assertEquals(exposureButton.getVisibility(),
+                    (getActivityValue(activity -> activity.getPreview().supportsExposures()) ? View.VISIBLE : View.GONE));
+            assertEquals(exposureLockButton.getVisibility(),
+                    (getActivityValue(activity -> activity.getPreview().supportsExposureLock()) ? View.VISIBLE : View.GONE));
+            assertEquals(popupButton.getVisibility(), View.VISIBLE);
+            assertEquals(trashButton.getVisibility(), View.GONE);
+            assertEquals(shareButton.getVisibility(), View.GONE);
+
+            // wait another 5s, should have taken another photo (need to allow time for the extra auto-focus)
+            Thread.sleep(5000);
+            assertEquals(8, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+            n_new_files = getNFiles() - n_files;
+            Log.d(TAG, "n_new_files: " + n_new_files);
+            assertEquals(8, n_new_files);
+            // wait 4s, should not have taken any more photos
+            Thread.sleep(4000);
+            assertEquals(8, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+            n_new_files = getNFiles() - n_files;
+            Log.d(TAG, "n_new_files: " + n_new_files);
+            assertEquals(8, n_new_files);
+        }
+        catch(InterruptedException e) {
+            Log.e(TAG, "InterruptedException from sleep", e);
+            fail();
+        }
+    }
+
+    private void subTestContinuousPicture(boolean long_wait) throws InterruptedException {
+        if( !getActivityValue(activity -> activity.getPreview().supportsFocus()) ) {
+            return;
+        }
+
+        switchToFocusValue("focus_mode_continuous_picture");
+
+        String focus_value = "focus_mode_continuous_picture";
+        String focus_value_ui = "focus_mode_continuous_picture";
+
+        // count initial files in folder
+        int n_files = getNFiles();
+        Log.d(TAG, "n_files at start: " + n_files);
+
+        Thread.sleep(1000);
+        assertEquals(0, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+        assertEquals(getActivityValue(activity -> activity.getPreview().getCurrentFocusValue()), focus_value_ui);
+        assertEquals(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue()), focus_value);
+
+        Log.d(TAG, "about to click preview for autofocus");
+        int saved_count = getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus);
+        Thread.sleep(1000); // needed for Galaxy S10e for the touch to register
+
+        onView(withId(net.sourceforge.opencamera.R.id.preview)).perform(click());
+        getInstrumentation().waitForIdleSync();
+
+        Log.d(TAG, "1 count_cameraAutoFocus: " +
+                getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count + 1);
+        assertEquals("focus_mode_continuous_picture",
+                getActivityValue(activity -> activity.getPreview().getCurrentFocusValue()));
+        assertEquals("focus_mode_auto",
+                getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue()));
+        assertEquals(getActivityValue(activity -> activity.getPreview().getCurrentFocusValue()), focus_value_ui);
+
+        if (focus_value.equals("focus_mode_continuous_picture"))
+            assertEquals("focus_mode_auto",
+                    getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue())); // continuous focus mode switches to auto focus on touch
+        else
+            assertEquals(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue()), focus_value);
+
+        int saved_count_cameraContinuousFocusMoving = getActivityValue(activity -> activity.getPreview().count_cameraContinuousFocusMoving);
+
+        Thread.sleep(long_wait ? 8000 : 1000);
+        assertEquals(getActivityValue(activity -> activity.getPreview().getCurrentFocusValue()), focus_value_ui);
+        if( !long_wait && focus_value.equals("focus_mode_continuous_picture") )
+            assertEquals("focus_mode_auto", getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue())); // continuous focus mode switches to auto focus on touch
+        else
+            assertEquals(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue()), focus_value);
+
+        if( !long_wait ) {
+            int new_count_cameraContinuousFocusMoving = getActivityValue(activity -> activity.getPreview().count_cameraContinuousFocusMoving);
+            assertEquals(new_count_cameraContinuousFocusMoving, saved_count_cameraContinuousFocusMoving);
+            Log.d(TAG, "2 count_cameraAutoFocus: " + getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+            assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count + 1);
+        }
+
+        Log.d(TAG, "about to click take photo");
+        mActivityRule.getScenario().onActivity(activity -> {
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            clickView(takePhotoButton);
+        });
+        Log.d(TAG, "done clicking take photo");
+
+        Log.d(TAG, "wait until finished taking photo");
+        waitForTakePhoto();
+        Log.d(TAG, "done taking photo");
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "after idle sync");
+
+        assertEquals(getActivityValue(activity -> activity.getPreview().getCurrentFocusValue()), focus_value_ui);
+        assertEquals(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue()), focus_value);
+        assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+        if( !long_wait ) {
+            Log.d(TAG, "3 count_cameraAutoFocus: " + getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+            assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count + 1);
+        }
+
+        mActivityRule.getScenario().onActivity(activity -> activity.waitUntilImageQueueEmpty());
+
+        int n_new_files = getNFiles() - n_files;
+        Log.d(TAG, "n_new_files: " + n_new_files);
+        assertEquals(1, n_new_files);
+    }
+
+    /* Test for continuous picture photo mode.
+     * Touch, wait 8s, check that continuous focus mode has resumed, then take photo.
+     */
+    @Category(PhotoTests.class)
+    @Test
+    public void testContinuousPicture1() throws InterruptedException {
+        Log.d(TAG, "testContinuousPicture1");
+
+        setToDefault();
+
+        subTestContinuousPicture(true);
+    }
+
+    /* Test for continuous picture photo mode.
+     * Touch, wait 1s, check that continuous focus mode hasn't resumed, then take photo, then check continuous focus mode has resumed.
+     */
+    @Category(PhotoTests.class)
+    @Test
+    public void testContinuousPicture2() throws InterruptedException {
+        Log.d(TAG, "testContinuousPicture2");
+
+        setToDefault();
+
+        subTestContinuousPicture(false);
+    }
+
+    private void subTestContinuousPictureFocusRepeat() throws InterruptedException {
+        Log.d(TAG, "subTestContinuousPictureFocusRepeat");
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsFocus()) ) {
+            return;
+        }
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.RepeatModePreferenceKey, "3");
+            editor.apply();
+        });
+
+        switchToFocusValue("focus_mode_continuous_picture");
+
+        // count initial files in folder
+        int n_files = getNFiles();
+        Log.d(TAG, "n_files at start: " + n_files);
+
+        assertEquals(0, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+        Log.d(TAG, "about to click take photo");
+        mActivityRule.getScenario().onActivity(activity -> {
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            clickView(takePhotoButton);
+        });
+        Log.d(TAG, "done clicking take photo");
+        assertFalse(getActivityValue(activity -> activity.getPreview().isOnTimer()));
+
+        // wait until photos taken
+        // wait, and test that we've taken the photos by then
+        long time_s = System.currentTimeMillis();
+        while( getActivityValue(activity -> activity.getPreview().count_cameraTakePicture) < 3 ) {
+            assertTrue(System.currentTimeMillis() - time_s < 20000);
+        }
+
+        Thread.sleep(2000); // allow pictures to save
+
+        assertTrue(getActivityValue(activity -> activity.getPreview().isPreviewStarted())); // check preview restarted
+        Log.d(TAG, "count_cameraTakePicture: " +
+                getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+        assertEquals(3, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+        int n_new_files = getNFiles() - n_files;
+        Log.d(TAG, "n_new_files: " + n_new_files);
+        assertEquals(3, n_new_files);
+    }
+
+    /* Tests continuous picture focus with repeat mode.
+     */
+    @Category(PhotoTests.class)
+    @Test
+    public void testContinuousPictureFocusRepeat() throws InterruptedException {
+        Log.d(TAG, "testContinuousPictureFocusRepeat");
+
+        setToDefault();
+
+        subTestContinuousPictureFocusRepeat();
+    }
+
+    /* As testContinuousPictureFocusRepeat, but with test_wait_capture_result flag set.
+     */
+    @Category(PhotoTests.class)
+    @Test
+    public void testContinuousPictureFocusRepeatWaitCaptureResult() throws InterruptedException {
+        Log.d(TAG, "testContinuousPictureFocusRepeatWaitCaptureResult");
+
+        if( !TestUtils.test_camera2 ) {
+            // test_wait_capture_result only relevant for Camera2 API
+            return;
+        }
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.getPreview().getCameraController().test_wait_capture_result = true;
+        });
+        subTestContinuousPictureFocusRepeat();
+    }
+
+    /** Replacement for getInstrumentation().sendKeyDownUpSync() that calls the Activity onKeyDown/
+     *  onKeyUp methods directly. Needed for testKeyboardControls() at least - possibly problem due
+     *  to JUnit 4 testing taking into account the current view focus?
+     */
+    private void setKeyDownUpDirect(int keyCode) {
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.onKeyDown(keyCode, new KeyEvent(KeyEvent.ACTION_DOWN, keyCode));
+            activity.onKeyUp(keyCode, new KeyEvent(KeyEvent.ACTION_UP, keyCode));
+        });
+    }
+
+    /* Tests for USB/bluetooth keyboard controls.
+     */
+    @Category(PhotoTests.class)
+    @Test
+    public void testKeyboardControls() throws InterruptedException {
+        Log.d(TAG, "testKeyboardControls");
+
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsFlash()) ) {
+            Log.d(TAG, "doesn't support flash");
+            return;
+        }
+        else if( !getActivityValue(activity -> activity.getPreview().supportsFocus()) ) {
+            Log.d(TAG, "doesn't support focus");
+            return;
+        }
+
+        switchToFlashValue("flash_auto");
+
+        // open popup
+        assertFalse(getActivityValue(activity -> activity.popupIsOpen()));
+        getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_FUNCTION);
+        getInstrumentation().waitForIdleSync();
+        assertTrue(getActivityValue(activity -> activity.popupIsOpen()));
+
+        // arrow down
+        assertFalse(getActivityValue(activity -> activity.getMainUI().testGetRemoteControlMode()));
+        assertFalse(getActivityValue(activity -> activity.getMainUI().selectingLines()));
+        assertFalse(getActivityValue(activity -> activity.getMainUI().selectingIcons()));
+        //getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_DOWN);
+        setKeyDownUpDirect(KeyEvent.KEYCODE_DPAD_DOWN);
+        getInstrumentation().waitForIdleSync();
+        assertTrue(getActivityValue(activity -> activity.getMainUI().testGetRemoteControlMode()));
+        assertTrue(getActivityValue(activity -> activity.getMainUI().selectingLines()));
+        assertFalse(getActivityValue(activity -> activity.getMainUI().selectingIcons()));
+        assertEquals(0, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupLine()));
+        assertEquals(0, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupIcon()));
+        //Thread.sleep(3000); // test
+
+        // arrow down again
+        //getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_NUMPAD_2);
+        setKeyDownUpDirect(KeyEvent.KEYCODE_NUMPAD_2);
+        getInstrumentation().waitForIdleSync();
+        assertTrue(getActivityValue(activity -> activity.getMainUI().testGetRemoteControlMode()));
+        assertTrue(getActivityValue(activity -> activity.getMainUI().selectingLines()));
+        assertFalse(getActivityValue(activity -> activity.getMainUI().selectingIcons()));
+        //Thread.sleep(3000); // test
+        assertEquals(1, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupLine()));
+        assertEquals(0, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupIcon()));
+
+        // arrow down again
+        //getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_NUMPAD_2);
+        setKeyDownUpDirect(KeyEvent.KEYCODE_NUMPAD_2);
+        getInstrumentation().waitForIdleSync();
+        assertTrue(getActivityValue(activity -> activity.getMainUI().testGetRemoteControlMode()));
+        assertTrue(getActivityValue(activity -> activity.getMainUI().selectingLines()));
+        assertFalse(getActivityValue(activity -> activity.getMainUI().selectingIcons()));
+        assertEquals(3, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupLine()));
+        assertEquals(0, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupIcon()));
+
+        // arrow up
+        //getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_UP);
+        setKeyDownUpDirect(KeyEvent.KEYCODE_DPAD_UP);
+        getInstrumentation().waitForIdleSync();
+        assertTrue(getActivityValue(activity -> activity.getMainUI().testGetRemoteControlMode()));
+        assertTrue(getActivityValue(activity -> activity.getMainUI().selectingLines()));
+        assertFalse(getActivityValue(activity -> activity.getMainUI().selectingIcons()));
+        assertEquals(1, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupLine()));
+        assertEquals(0, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupIcon()));
+
+        // arrow up again
+        //getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_NUMPAD_8);
+        setKeyDownUpDirect(KeyEvent.KEYCODE_NUMPAD_8);
+        getInstrumentation().waitForIdleSync();
+        assertTrue(getActivityValue(activity -> activity.getMainUI().testGetRemoteControlMode()));
+        assertTrue(getActivityValue(activity -> activity.getMainUI().selectingLines()));
+        assertFalse(getActivityValue(activity -> activity.getMainUI().selectingIcons()));
+        assertEquals(0, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupLine()));
+        assertEquals(0, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupIcon()));
+
+        // select
+        //getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_NUMPAD_5);
+        setKeyDownUpDirect(KeyEvent.KEYCODE_NUMPAD_5);
+        getInstrumentation().waitForIdleSync();
+        assertTrue(getActivityValue(activity -> activity.getMainUI().testGetRemoteControlMode()));
+        assertTrue(getActivityValue(activity -> activity.getMainUI().selectingLines()));
+        assertTrue(getActivityValue(activity -> activity.getMainUI().selectingIcons()));
+        assertEquals(0, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupLine()));
+        assertEquals(0, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupIcon()));
+
+        // arrow down
+        //getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_DOWN);
+        setKeyDownUpDirect(KeyEvent.KEYCODE_DPAD_DOWN);
+        getInstrumentation().waitForIdleSync();
+        assertTrue(getActivityValue(activity -> activity.getMainUI().testGetRemoteControlMode()));
+        assertTrue(getActivityValue(activity -> activity.getMainUI().selectingLines()));
+        assertTrue(getActivityValue(activity -> activity.getMainUI().selectingIcons()));
+        assertEquals(0, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupLine()));
+        assertEquals(1, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupIcon()));
+
+        // arrow down again
+        //getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_NUMPAD_2);
+        setKeyDownUpDirect(KeyEvent.KEYCODE_NUMPAD_2);
+        getInstrumentation().waitForIdleSync();
+        assertTrue(getActivityValue(activity -> activity.getMainUI().testGetRemoteControlMode()));
+        assertTrue(getActivityValue(activity -> activity.getMainUI().selectingLines()));
+        assertTrue(getActivityValue(activity -> activity.getMainUI().selectingIcons()));
+        assertEquals(0, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupLine()));
+        assertEquals(2, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupIcon()));
+
+        // arrow up
+        //getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_UP);
+        setKeyDownUpDirect(KeyEvent.KEYCODE_DPAD_UP);
+        getInstrumentation().waitForIdleSync();
+        assertTrue(getActivityValue(activity -> activity.getMainUI().testGetRemoteControlMode()));
+        assertTrue(getActivityValue(activity -> activity.getMainUI().selectingLines()));
+        assertTrue(getActivityValue(activity -> activity.getMainUI().selectingIcons()));
+        assertEquals(0, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupLine()));
+        assertEquals(1, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupIcon()));
+
+        // arrow up again
+        //getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_NUMPAD_8);
+        setKeyDownUpDirect(KeyEvent.KEYCODE_NUMPAD_8);
+        getInstrumentation().waitForIdleSync();
+        assertTrue(getActivityValue(activity -> activity.getMainUI().testGetRemoteControlMode()));
+        assertTrue(getActivityValue(activity -> activity.getMainUI().selectingLines()));
+        assertTrue(getActivityValue(activity -> activity.getMainUI().selectingIcons()));
+        assertEquals(0, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupLine()));
+        assertEquals(0, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupIcon()));
+
+        // select
+        assertEquals("flash_auto", getActivityValue(activity -> activity.getPreview().getCurrentFlashValue()));
+        //getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_NUMPAD_5);
+        setKeyDownUpDirect(KeyEvent.KEYCODE_NUMPAD_5);
+        getInstrumentation().waitForIdleSync();
+        Thread.sleep(500);
+        assertFalse(getActivityValue(activity -> activity.popupIsOpen()));
+        assertEquals("flash_off", getActivityValue(activity -> activity.getPreview().getCurrentFlashValue()));
+        assertFalse(getActivityValue(activity -> activity.getMainUI().testGetRemoteControlMode()));
+        assertFalse(getActivityValue(activity -> activity.getMainUI().selectingLines()));
+        assertFalse(getActivityValue(activity -> activity.getMainUI().selectingIcons()));
+
+        Thread.sleep(500);
+
+        // open exposure panel
+        assertFalse(getActivityValue(activity -> activity.getMainUI().isExposureUIOpen()));
+        //getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_SLASH);
+        setKeyDownUpDirect(KeyEvent.KEYCODE_SLASH);
+        getInstrumentation().waitForIdleSync();
+        assertTrue(getActivityValue(activity -> activity.getMainUI().isExposureUIOpen()));
+
+        assertFalse(getActivityValue(activity -> activity.getMainUI().testGetRemoteControlMode()));
+        if( getActivityValue(activity -> activity.getPreview().supportsISORange())
+                || getActivityValue(activity -> activity.getPreview().getSupportedISOs()) != null ) {
+            // need to skip past the ISO line
+            assertFalse(getActivityValue(activity -> activity.getMainUI().selectingLines()));
+            assertFalse(getActivityValue(activity -> activity.getMainUI().selectingIcons()));
+            //getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_NUMPAD_2);
+            setKeyDownUpDirect(KeyEvent.KEYCODE_NUMPAD_2);
+            getInstrumentation().waitForIdleSync();
+            assertTrue(getActivityValue(activity -> activity.getMainUI().testGetRemoteControlMode()));
+            assertFalse(getActivityValue(activity -> activity.getMainUI().selectingLines()));
+            assertFalse(getActivityValue(activity -> activity.getMainUI().selectingIcons()));
+            assertFalse(getActivityValue(activity -> activity.getMainUI().isSelectingExposureUIElement()));
+            assertEquals(0, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupLine()));
+            assertEquals(0, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupIcon()));
+            assertEquals(0, (int)getActivityValue(activity -> activity.getMainUI().testGetExposureLine()));
+        }
+
+        // arrow down
+        assertFalse(getActivityValue(activity -> activity.getMainUI().selectingLines()));
+        assertFalse(getActivityValue(activity -> activity.getMainUI().selectingIcons()));
+        //getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_DOWN);
+        setKeyDownUpDirect(KeyEvent.KEYCODE_DPAD_DOWN);
+        getInstrumentation().waitForIdleSync();
+        assertTrue(getActivityValue(activity -> activity.getMainUI().testGetRemoteControlMode()));
+        assertFalse(getActivityValue(activity -> activity.getMainUI().selectingLines()));
+        assertFalse(getActivityValue(activity -> activity.getMainUI().selectingIcons()));
+        assertFalse(getActivityValue(activity -> activity.getMainUI().isSelectingExposureUIElement()));
+        assertEquals(0, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupLine()));
+        assertEquals(0, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupIcon()));
+        assertEquals(3, (int)getActivityValue(activity -> activity.getMainUI().testGetExposureLine()));
+
+        // select
+        //getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_NUMPAD_5);
+        setKeyDownUpDirect(KeyEvent.KEYCODE_NUMPAD_5);
+        getInstrumentation().waitForIdleSync();
+        assertTrue(getActivityValue(activity -> activity.getMainUI().testGetRemoteControlMode()));
+        assertFalse(getActivityValue(activity -> activity.getMainUI().selectingLines()));
+        assertFalse(getActivityValue(activity -> activity.getMainUI().selectingIcons()));
+        assertTrue(getActivityValue(activity -> activity.getMainUI().isSelectingExposureUIElement()));
+        assertEquals(0, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupLine()));
+        assertEquals(0, (int)getActivityValue(activity -> activity.getMainUI().testGetPopupIcon()));
+        assertEquals(3, (int)getActivityValue(activity -> activity.getMainUI().testGetExposureLine()));
+
+        // arrow down
+        Log.d(TAG, "test arrow down for exposure compensation");
+        for(int i = 0; i < 6; i++) {
+            Log.d(TAG, "i = " + i);
+            assertEquals(-i, (int)getActivityValue(activity -> activity.getPreview().getCurrentExposure()));
+            //getInstrumentation().sendKeyDownUpSync((i % 2 == 0) ? KeyEvent.KEYCODE_NUMPAD_2 : KeyEvent.KEYCODE_DPAD_DOWN);
+            setKeyDownUpDirect((i % 2 == 0) ? KeyEvent.KEYCODE_NUMPAD_2 : KeyEvent.KEYCODE_DPAD_DOWN);
+            getInstrumentation().waitForIdleSync();
+            assertEquals(-(i + 1), (int)getActivityValue(activity -> activity.getPreview().getCurrentExposure()));
+        }
+
+        // arrow up
+        Log.d(TAG, "test arrow up for exposure compensation");
+        for(int i = 0; i < 6; i++) {
+            Log.d(TAG, "i = " + i);
+            assertEquals(-6 + i, (int)getActivityValue(activity -> activity.getPreview().getCurrentExposure()));
+            //getInstrumentation().sendKeyDownUpSync((i % 2 == 0) ? KeyEvent.KEYCODE_NUMPAD_8 : KeyEvent.KEYCODE_DPAD_UP);
+            setKeyDownUpDirect((i % 2 == 0) ? KeyEvent.KEYCODE_NUMPAD_8 : KeyEvent.KEYCODE_DPAD_UP);
+            getInstrumentation().waitForIdleSync();
+            assertEquals(-6 + (i + 1), (int)getActivityValue(activity -> activity.getPreview().getCurrentExposure()));
+        }
+
+        // close exposure panel
+        assertTrue(getActivityValue(activity -> activity.getMainUI().isExposureUIOpen()));
+        //getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_SLASH);
+        setKeyDownUpDirect(KeyEvent.KEYCODE_SLASH);
+        getInstrumentation().waitForIdleSync();
+        assertFalse(getActivityValue(activity -> activity.getMainUI().isExposureUIOpen()));
+
+        // take photo
+        assertEquals(0, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+        //getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_NUMPAD_5);
+        setKeyDownUpDirect(KeyEvent.KEYCODE_NUMPAD_5);
+        getInstrumentation().waitForIdleSync();
+        waitForTakePhoto();
+        assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+        mActivityRule.getScenario().onActivity(activity -> activity.waitUntilImageQueueEmpty());
+
+        // open settings
+        assertFalse(getActivityValue(activity -> activity.isCameraInBackground()));
+        //getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_MENU);
+        setKeyDownUpDirect(KeyEvent.KEYCODE_MENU);
+        getInstrumentation().waitForIdleSync();
+        assertTrue(getActivityValue(activity -> activity.isCameraInBackground()));
+
+        //Thread.sleep(3000);
+        Thread.sleep(500);
+    }
+
+    private void subTestPhotoStamp() throws IOException {
+        {
+            assertFalse(getActivityValue(activity ->
+                    activity.getApplicationInterface().getDrawPreview().getStoredHasStampPref()));
+
+            mActivityRule.getScenario().onActivity(activity -> {
+                SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+                SharedPreferences.Editor editor = settings.edit();
+                editor.putString(PreferenceKeys.StampPreferenceKey, "preference_stamp_yes");
+                editor.apply();
+            });
+            updateForSettings();
+
+            assertTrue(getActivityValue(activity ->
+                    activity.getApplicationInterface().getDrawPreview().getStoredHasStampPref()));
+        }
+
+        assertEquals(0, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+        int n_old_files = getNFiles();
+        Log.d(TAG, "n_old_files: " + n_old_files);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            clickView(takePhotoButton);
+        });
+
+        Log.d(TAG, "wait until finished taking photo");
+        waitForTakePhoto();
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "photo count: " +
+                getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+        assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+        mActivityRule.getScenario().onActivity(activity -> activity.waitUntilImageQueueEmpty());
+
+        int n_files = getNFiles() - n_old_files;
+        Log.d(TAG, "n_files: " + n_files);
+        assertEquals(1, n_files);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            testExif(activity, activity.test_last_saved_image, activity.test_last_saved_imageuri, true, true, false);
+        });
+
+        // now again with location
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putBoolean(PreferenceKeys.LocationPreferenceKey, true);
+            editor.apply();
+        });
+        updateForSettings();
+
+        assertTrue(getActivityValue(activity -> activity.getLocationSupplier().hasLocationListeners()));
+
+        long start_t = System.currentTimeMillis();
+        while( !getActivityValue(activity -> activity.getLocationSupplier().testHasReceivedLocation()) ) {
+            getInstrumentation().waitForIdleSync();
+            if( System.currentTimeMillis() - start_t > 20000 ) {
+                // need to allow long time for testing devices without mobile network; will likely fail altogether if don't even have wifi
+                fail();
+            }
+        }
+
+        getInstrumentation().waitForIdleSync();
+        assertNotNull(getActivityValue(activity -> activity.getLocationSupplier().getLocation()));
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            clickView(takePhotoButton);
+        });
+
+        Log.d(TAG, "wait until finished taking photo");
+        waitForTakePhoto();
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "photo count: " +
+                getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+        assertEquals(2, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+        mActivityRule.getScenario().onActivity(activity -> activity.waitUntilImageQueueEmpty());
+
+        n_files = getNFiles() - n_old_files;
+        Log.d(TAG, "n_files: " + n_files);
+        assertEquals(2, n_files);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            testExif(activity, activity.test_last_saved_image, activity.test_last_saved_imageuri, true, true, true);
+        });
+
+        // now again with location and custom text
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putBoolean(PreferenceKeys.LocationPreferenceKey, true);
+            editor.putString(PreferenceKeys.TextStampPreferenceKey, "Test stamp!£$");
+            editor.apply();
+        });
+        updateForSettings();
+
+        assertTrue(getActivityValue(activity -> activity.getLocationSupplier().hasLocationListeners()));
+
+        while( !getActivityValue(activity -> activity.getLocationSupplier().testHasReceivedLocation()) ) {
+        }
+
+        getInstrumentation().waitForIdleSync();
+        assertNotNull(getActivityValue(activity -> activity.getLocationSupplier().getLocation()));
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            clickView(takePhotoButton);
+        });
+
+        Log.d(TAG, "wait until finished taking photo");
+        waitForTakePhoto();
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "photo count: " +
+                getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+        assertEquals(3, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+        mActivityRule.getScenario().onActivity(activity -> activity.waitUntilImageQueueEmpty());
+
+        n_files = getNFiles() - n_old_files;
+        Log.d(TAG, "n_files: " + n_files);
+        assertEquals(3, n_files);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            testExif(activity, activity.test_last_saved_image, activity.test_last_saved_imageuri, true, true, true);
+        });
+
+        // now test with auto-stabilise
+        assertFalse(getActivityValue(activity ->
+                activity.getApplicationInterface().getDrawPreview().getStoredAutoStabilisePref()));
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.TextStampPreferenceKey, "");
+            editor.putBoolean(PreferenceKeys.AutoStabilisePreferenceKey, true);
+            editor.apply();
+        });
+        updateForSettings();
+
+        assertTrue(getActivityValue(activity ->
+                activity.getApplicationInterface().getDrawPreview().getStoredAutoStabilisePref()));
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            clickView(takePhotoButton);
+        });
+
+        Log.d(TAG, "wait until finished taking photo");
+        waitForTakePhoto();
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "photo count: " +
+                getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+        assertEquals(4, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+        mActivityRule.getScenario().onActivity(activity -> activity.waitUntilImageQueueEmpty());
+
+        n_files = getNFiles() - n_old_files;
+        Log.d(TAG, "n_files: " + n_files);
+        assertEquals(4, n_files);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            testExif(activity, activity.test_last_saved_image, activity.test_last_saved_imageuri, true, true, true);
+        });
+
+        // now again with auto-stabilise angle 0
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.test_have_angle = true;
+            activity.test_angle = 0.0f;
+        });
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            clickView(takePhotoButton);
+        });
+
+        Log.d(TAG, "wait until finished taking photo");
+        waitForTakePhoto();
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "photo count: " +
+                getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+        assertEquals(5, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+        mActivityRule.getScenario().onActivity(activity -> activity.waitUntilImageQueueEmpty());
+
+        n_files = getNFiles() - n_old_files;
+        Log.d(TAG, "n_files: " + n_files);
+        assertEquals(5, n_files);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            testExif(activity, activity.test_last_saved_image, activity.test_last_saved_imageuri, true, true, true);
+        });
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.test_have_angle = false;
+        });
+    }
+
+    /* Tests we can stamp date/time and location to photo.
+     * May fail on devices without mobile network, especially if we don't even have wifi.
+     */
+    @Category(PhotoTests.class)
+    @Test
+    public void testPhotoStamp() throws IOException {
+        Log.d(TAG, "testPhotoStamp");
+
+        setToDefault();
+
+        subTestPhotoStamp();
+    }
+
+    /** As testPhotoStamp() but with SAF.
+     *  If this test fails, make sure we've manually selected that folder (as permission can't be given through the test
+     *  framework).
+     */
+    @Category(PhotoTests.class)
+    @Test
+    public void testPhotoStampSAF() throws IOException {
+        Log.d(TAG, "testPhotoStampSAF");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+
+        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
+            Log.d(TAG, "SAF requires Android Lollipop or better");
+            return;
+        }
+
+        setToDefault();
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putBoolean(PreferenceKeys.UsingSAFPreferenceKey, true);
+            editor.putString(PreferenceKeys.SaveLocationSAFPreferenceKey, "content://com.android.externalstorage.documents/tree/primary%3ADCIM%2FOpenCamera");
+            editor.apply();
+        });
+        updateForSettings();
+
+        subTestPhotoStamp();
+    }
 }
