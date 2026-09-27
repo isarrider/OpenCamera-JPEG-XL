@@ -277,6 +277,11 @@ public class InstrumentedTest {
 
     /** Used to click when we have View instead of an Id. It should only be called from onActivity()
      *  (so that we can be sure we're already on the UI thread).
+     *  Note that although in theory we should use onView(withId(R.id. ...)).perform(click()); (which
+     *  doesn't need to be done from onActivity()), in some cases this can result in the wrong thing
+     *  being pressed(!) e.g. switching over for switch_camera in switchToCamera() causes
+     *  aaa_testSwitchVideo() to fail, as the second click to switch camera actually hits the recent
+     *  apps button.
      */
     private void clickView(final View view) {
         Log.d(TAG, "clickView: "+ view);
