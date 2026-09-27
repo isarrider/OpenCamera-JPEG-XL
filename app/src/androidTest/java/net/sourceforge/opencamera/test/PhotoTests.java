@@ -11,19 +11,19 @@ public class PhotoTests {
         TestSuite suite = new TestSuite(MainTests.class.getName());
         // put these tests first as they require various permissions be allowed, that can only be set by user action
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoSAF"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLocationOn"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLocationDirectionOn"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLocationOff"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLocationOnSAF"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLocationOn"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLocationDirectionOn"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLocationOff"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLocationOnSAF"));
         if( !TestUtils.test_camera2 ) {
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testDirectionOn"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testDirectionOnSAF"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testDirectionOn"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testDirectionOnSAF"));
         }
         // then do memory intensive tests:
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoAutoLevel"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoAutoLevelLowMemory"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoAutoLevelAngles"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoAutoLevelAnglesLowMemory"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoAutoLevel"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoAutoLevelLowMemory"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoAutoLevelAngles"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoAutoLevelAnglesLowMemory"));
         // other tests:
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhoto"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoContinuous"));
@@ -43,15 +43,15 @@ public class PhotoTests {
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoFrontCameraScreenFlash"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoAutoFocus"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoLockedFocus"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoExposureCompensation"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoExposureCompensation"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoLockedLandscape"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoLockedPortrait"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPreviewPaused"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPreviewPausedAudioButton"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPreviewPausedSAF"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPreviewPausedTrash"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPreviewPausedTrashSAF"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPreviewPausedTrash2"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPreviewPaused"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPreviewPausedAudioButton"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPreviewPausedSAF"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPreviewPausedTrash"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPreviewPausedTrashSAF"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPreviewPausedTrash2"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoQuickFocus"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoRepeatFocus"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoRepeatFocusLocked"));
@@ -103,7 +103,7 @@ public class PhotoTests {
             suite.addTest(TestSuite.createTest(MainActivityTest.class, "testCreateSaveFolderEmpty"));
         }
         // testTakePhotoPreviewPausedShare should be last, as sharing the image may sometimes cause later tests to hang
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPreviewPausedShare"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPreviewPausedShare"));
         return suite;
     }
 }

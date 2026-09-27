@@ -1867,12 +1867,13 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
     }
 
+    // moved to InstrumentedTest
     /* Tests switching to/from video mode, for front and back cameras, and tests the focus mode changes as expected.
      * If this test fails with nullpointerexception on preview.getCameraController() after switching to video mode, check
      * that record audio permission is granted!
      * Also tests content descriptions of <> buttons on the popup menu.
      */
-    public void testSwitchVideo() {
+    /*public void testSwitchVideo() {
         Log.d(TAG, "testSwitchVideo");
 
         setToDefault();
@@ -2024,7 +2025,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             Log.d(TAG, "video focus_value: "+ focus_value);
             assertEquals(non_default_focus, focus_value);
         }
-    }
+    }*/
 
     /* Tests continuous picture focus, including switching to video and back.
      * Tends to fail on Galaxy Nexus, where the continuous picture focusing doesn't happen too often.
@@ -2812,7 +2813,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertFalse(mPreview.refreshPreviewBitmapTaskIsRunning());
     }
 
-    public void testTakePhotoExposureCompensation() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*public void testTakePhotoExposureCompensation() throws InterruptedException {
         Log.d(TAG, "testTakePhotoExposureCompensation");
         setToDefault();
 
@@ -2993,7 +2995,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
                 assertEquals(mPreview.getCurrentExposure(), mActivity.getExposureSeekbarValue(wheel.getProgress()));
             }
         }
-    }
+    }*/
 
     public void testTakePhotoManualISOExposure() throws InterruptedException {
         Log.d(TAG, "testTakePhotoManualISOExposure");
@@ -3781,7 +3783,6 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestTakePhoto(false, false, true, true, false, false, true, false);
     }*/
 
-    // moved to InstrumentedTest
     /** We no longer run this - superseded by testTakePhotoAutoLevel etc.
      */
     /*public void testTakePhotoAutoStabilise() throws InterruptedException {
@@ -4571,8 +4572,9 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestTakePhoto(false, false, true, true, false, false, false, false);
     }*/
 
+    // moved to InstrumentedTest
     // If this fails with a SecurityException about needing INJECT_EVENTS permission, this seems to be due to the "help popup" that Android shows - can be fixed by clearing that manually, then rerunning the test.
-    public void testImmersiveMode() throws InterruptedException {
+    /*public void testImmersiveMode() throws InterruptedException {
         Log.d(TAG, "testImmersiveMode");
 
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.KITKAT ) {
@@ -4887,10 +4889,11 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             assertEquals(seekBar.getVisibility(), View.GONE);
             assertEquals(targetSeekBar.getVisibility(), View.GONE);
         }
-    }
+    }*/
 
+    // moved to InstrumentedTest
     // See note under testImmersiveMode() if this fails with a SecurityException about needing INJECT_EVENTS permission.
-    public void testImmersiveModeEverything() throws InterruptedException {
+    /*public void testImmersiveModeEverything() throws InterruptedException {
         Log.d(TAG, "testImmersiveModeEverything");
 
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.KITKAT ) {
@@ -4964,7 +4967,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(takePhotoButton.getVisibility(), View.VISIBLE);
         assertEquals(pauseVideoButton.getVisibility(), View.GONE);
         assertEquals(takePhotoVideoButton.getVisibility(), View.GONE);
-    }
+    }*/
 
     /** Tests the use of the FLAG_LAYOUT_NO_LIMITS flag introduced in 1.48.
      *  In 1.49 this was replaced with View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION.
@@ -5208,7 +5211,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         MainActivity.test_preview_want_no_limits = false;
     }
 
-    private void subTestTakePhotoPreviewPaused(boolean immersive_mode, boolean is_raw) throws InterruptedException {
+    // moved to InstrumentedTest
+    /*private void subTestTakePhotoPreviewPaused(boolean immersive_mode, boolean is_raw) throws InterruptedException {
         mPreview.count_cameraTakePicture = 0;
 
         // count initial files in folder
@@ -5320,15 +5324,17 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertSame(mActivity.gallery_bitmap, thumbnail);
 
         mActivity.waitUntilImageQueueEmpty();
-    }
+    }*/
 
-    public void testTakePhotoPreviewPaused() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*public void testTakePhotoPreviewPaused() throws InterruptedException {
         Log.d(TAG, "testTakePhotoPreviewPaused");
         setToDefault();
         subTestTakePhotoPreviewPaused(false, false);
-    }
+    }*/
 
-    public void testTakePhotoPreviewPausedAudioButton() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*public void testTakePhotoPreviewPausedAudioButton() throws InterruptedException {
         Log.d(TAG, "testTakePhotoPreviewPausedAudioButton");
         setToDefault();
         SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(mActivity);
@@ -5338,10 +5344,11 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         updateForSettings();
 
         subTestTakePhotoPreviewPaused(false, false);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     // If this test fails, make sure we've manually selected that folder (as permission can't be given through the test framework).
-    public void testTakePhotoPreviewPausedSAF() throws InterruptedException {
+    /*public void testTakePhotoPreviewPausedSAF() throws InterruptedException {
         Log.d(TAG, "testTakePhotoPreviewPausedSAF");
 
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
@@ -5358,14 +5365,15 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         updateForSettings();
 
         subTestTakePhotoPreviewPaused(false, false);
-    }
+    }*/
 
+    // moved to InstrumentedTest (where it's merged with subTestTakePhotoPreviewPaused)
     /** Tests pause preview option.
      * @param share If true, share the image; else, trash it. A test with share==true should be the
      *              last test if run in a suite, as sharing the image may sometimes cause later
      *              tests to hang.
      */
-    private void subTestTakePhotoPreviewPausedShareTrash(boolean is_raw, boolean share) throws InterruptedException {
+    /*private void subTestTakePhotoPreviewPausedShareTrash(boolean is_raw, boolean share) throws InterruptedException {
         // count initial files in folder
         int n_files = getNFiles();
         Log.d(TAG, "n_files at start: " + n_files);
@@ -5482,18 +5490,20 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             assertNotSame(mActivity.gallery_bitmap, thumbnail);
         }
         mActivity.waitUntilImageQueueEmpty();
-    }
+    }*/
 
-    public void testTakePhotoPreviewPausedTrash() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*public void testTakePhotoPreviewPausedTrash() throws InterruptedException {
         Log.d(TAG, "testTakePhotoPreviewPausedTrash");
         setToDefault();
         subTestTakePhotoPreviewPausedShareTrash(false, false);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Equivalent of testTakePhotoPreviewPausedTrash(), but for Storage Access Framework.
      *  If this test fails, make sure we've manually selected that folder (as permission can't be given through the test framework).
      */
-    public void testTakePhotoPreviewPausedTrashSAF() throws InterruptedException {
+    /*public void testTakePhotoPreviewPausedTrashSAF() throws InterruptedException {
         Log.d(TAG, "testTakePhotoPreviewPausedTrashSAF");
 
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
@@ -5510,12 +5520,13 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         updateForSettings();
 
         subTestTakePhotoPreviewPausedShareTrash(false, false);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Like testTakePhotoPreviewPausedTrash() but taking 2 photos, only deleting the most recent - make
      *  sure we don't delete both images!
      */
-    public void testTakePhotoPreviewPausedTrash2() throws InterruptedException {
+    /*public void testTakePhotoPreviewPausedTrash2() throws InterruptedException {
         Log.d(TAG, "testTakePhotoPreviewPausedTrash2");
         setToDefault();
 
@@ -5524,11 +5535,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         mPreview.count_cameraTakePicture = 0; // need to reset
 
         subTestTakePhotoPreviewPausedShareTrash(false, false);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Equivalent of testTakePhotoPreviewPausedTrash(), but with Raw enabled.
      */
-    public void testTakePhotoPreviewPausedTrashRaw() throws InterruptedException {
+    /*public void testTakePhotoPreviewPausedTrashRaw() throws InterruptedException {
         Log.d(TAG, "testTakePhotoPreviewPausedTrashRaw");
         setToDefault();
 
@@ -5542,12 +5554,13 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         updateForSettings();
 
         subTestTakePhotoPreviewPausedShareTrash(true, false);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Take a photo with RAW that we keep, then take a photo without RAW that we delete, and ensure we
      *  don't delete the previous RAW image!
      */
-    public void testTakePhotoPreviewPausedTrashRaw2() throws InterruptedException {
+    /*public void testTakePhotoPreviewPausedTrashRaw2() throws InterruptedException {
         Log.d(TAG, "testTakePhotoPreviewPausedTrashRaw2");
         setToDefault();
 
@@ -5571,16 +5584,17 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         mPreview.count_cameraTakePicture = 0; // need to reset
 
         subTestTakePhotoPreviewPausedShareTrash(false, false);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests sharing an image. If run in a suite, this test should be last, as sharing the image
      *  may sometimes cause later tests to hang.
      */
-    public void testTakePhotoPreviewPausedShare() throws InterruptedException {
+    /*public void testTakePhotoPreviewPausedShare() throws InterruptedException {
         Log.d(TAG, "testTakePhotoPreviewPausedShare");
         setToDefault();
         subTestTakePhotoPreviewPausedShareTrash(false, true);
-    }
+    }8/
 
     /* Tests that we don't do an extra autofocus when taking a photo, if recently touch-focused.
      */
@@ -5837,7 +5851,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(n_new_files, count);
     }
 
-    private void subTestTakePhotoAutoLevel() {
+    /*private void subTestTakePhotoAutoLevel() {
         Log.d(TAG, "subTestTakePhotoAutoLevel");
         setToDefault();
 
@@ -5870,26 +5884,28 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             // return to back camera
             switchToCamera(cameraId);
         }
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Tests taking photos repeatedly with auto-stabilise enabled.
      * Tests with front and back.
      */
-    public void testTakePhotoAutoLevel() {
+    /*public void testTakePhotoAutoLevel() {
         Log.d(TAG, "testTakePhotoAutoLevel");
 
         subTestTakePhotoAutoLevel();
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* As testTakePhotoAutoLevel(), but with test_low_memory set.
      */
-    public void testTakePhotoAutoLevelLowMemory() {
+    /*public void testTakePhotoAutoLevelLowMemory() {
         Log.d(TAG, "testTakePhotoAutoLevelLowMemory");
 
         mActivity.test_low_memory = true;
 
         subTestTakePhotoAutoLevel();
-    }
+    }*/
 
     private void takePhotoLoopAngles(int [] angles) {
         // count initial files in folder
@@ -5958,24 +5974,26 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
     }
 
+    // moved to InstrumentedTest
     /* Tests taking photos repeatedly with auto-stabilise enabled, at various angles.
      * Tests with front and back.
      */
-    public void testTakePhotoAutoLevelAngles() throws InterruptedException {
+    /*public void testTakePhotoAutoLevelAngles() throws InterruptedException {
         Log.d(TAG, "testTakePhotoAutoLevel");
 
         subTestTakePhotoAutoLevelAngles();
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* As testTakePhotoAutoLevelAngles(), but with test_low_memory set.
      */
-    public void testTakePhotoAutoLevelAnglesLowMemory() throws InterruptedException {
+    /*public void testTakePhotoAutoLevelAnglesLowMemory() throws InterruptedException {
         Log.d(TAG, "testTakePhotoAutoLevelAnglesLowMemory");
 
         mActivity.test_low_memory = true;
 
         subTestTakePhotoAutoLevelAngles();
-    }
+    }*/
 
     /**
      * @return The number of resultant video files
@@ -9335,7 +9353,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         TestUtils.testExif(getActivity(), file, uri, expect_device_tags, expect_datetime, expect_gps);
     }
 
-    private void subTestLocationOn(boolean gps_direction) throws IOException {
+    /*private void subTestLocationOn(boolean gps_direction) throws IOException {
         Log.d(TAG, "subTestLocationOn");
 
         assertTrue(mActivity.getLocationSupplier().noLocationListeners());
@@ -9411,34 +9429,37 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             // shouldn't need to wait for test_has_received_location to be true, as should remember from before switching camera
             assertNotNull(mActivity.getLocationSupplier().getLocation());
         }
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Tests we save location data; also tests that we save other exif data.
      * May fail on devices without mobile network, especially if we don't even have wifi.
      */
-    public void testLocationOn() throws IOException {
+    /*public void testLocationOn() throws IOException {
         Log.d(TAG, "testLocationOn");
         setToDefault();
 
         subTestLocationOn(false);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Tests we save location and gps direction.
      * May fail on devices without mobile network, especially if we don't even have wifi.
      */
-    public void testLocationDirectionOn() throws IOException {
+    /*public void testLocationDirectionOn() throws IOException {
         Log.d(TAG, "testLocationDirectionOn");
         setToDefault();
 
         subTestLocationOn(true);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* As testLocationOn, but with SAF enabled.
      * Important for Camera2 API at least to test the codepath for when
      * ImageSaver.needGPSTimestampHack() returns true, when using SAF.
      * May fail on devices without mobile network, especially if we don't even have wifi.
      */
-    public void testLocationOnSAF() throws IOException {
+    /*public void testLocationOnSAF() throws IOException {
         Log.d(TAG, "testLocationOnSAF");
 
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
@@ -9455,11 +9476,11 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         updateForSettings();
 
         subTestLocationOn(false);
-    }
+    }*/
 
     /* Tests we don't save location data; also tests that we save other exif data.
      */
-    private void subTestLocationOff(boolean gps_direction) throws IOException {
+    /*private void subTestLocationOff(boolean gps_direction) throws IOException {
         setToDefault();
 
         if( gps_direction ) {
@@ -9580,30 +9601,33 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             // shouldn't need to wait for test_has_received_location to be true, as should remember from before switching camera
             assertNotNull(mActivity.getLocationSupplier().getLocation());
         }
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Tests we don't save location data; also tests that we save other exif data.
      * May fail on devices without mobile network, especially if we don't even have wifi.
      */
-    public void testLocationOff() throws IOException {
+    /*public void testLocationOff() throws IOException {
         Log.d(TAG, "testLocationOff");
         subTestLocationOff(false);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Tests we save gps direction.
      * May fail on devices without mobile network, especially if we don't even have wifi.
      */
-    public void testDirectionOn() throws IOException {
+    /*public void testDirectionOn() throws IOException {
         Log.d(TAG, "testDirectionOn");
         subTestLocationOff(true);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* As testDirectionOn() but for SAF.
      * May fail on devices without mobile network, especially if we don't even have wifi.
      * If this test fails, make sure we've manually selected that folder (as permission can't be given through the test
      * framework).
      */
-    public void testDirectionOnSAF() throws IOException {
+    /*public void testDirectionOnSAF() throws IOException {
         Log.d(TAG, "testDirectionOnSAF");
 
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
@@ -9620,7 +9644,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         updateForSettings();
 
         subTestLocationOff(true);
-    }
+    }*/
 
     /* Tests we disable location when going to settings, but re-enable it when returning to camera.
      * Also tests camera is turned off when going to settings.
@@ -10640,10 +10664,11 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestCreateSaveFolder(true, "content://com.android.externalstorage.documents/tree/primary%3ADCIM", true);
     }
 
+    // moved to InstrumentedTest
     /** Tests code for checking existing non-SAF save locations, when updating to scoped storage.
      *  Case where save location is invalid for scoped storage.
      */
-    public void testScopedStorageChecks1() {
+    /*public void testScopedStorageChecks1() {
         Log.d(TAG, "testScopedStorageChecks1");
         setToDefault();
 
@@ -10685,12 +10710,13 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             assertEquals("/storage/emulated/0/Pictures/Camera", sharedPreferences.getString(PreferenceKeys.SaveLocationHistoryBasePreferenceKey + "_5", null));
             assertEquals(6, sharedPreferences.getInt(PreferenceKeys.SaveLocationHistoryBasePreferenceKey + "_size", 0));
         }
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests code for checking existing non-SAF save locations, when updating to scoped storage.
      *  This test a version where everything is valid and shouldn't change.
      */
-    public void testScopedStorageChecks2() {
+    /*public void testScopedStorageChecks2() {
         Log.d(TAG, "testScopedStorageChecks2");
         setToDefault();
 
@@ -10713,12 +10739,13 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals("test", sharedPreferences.getString(PreferenceKeys.SaveLocationHistoryBasePreferenceKey + "_1", null));
         assertEquals("Camera", sharedPreferences.getString(PreferenceKeys.SaveLocationHistoryBasePreferenceKey + "_2", null));
         assertEquals(3, sharedPreferences.getInt(PreferenceKeys.SaveLocationHistoryBasePreferenceKey + "_size", 0));
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests code for checking existing non-SAF save locations, when updating to scoped storage.
      *  This tests a version with default settings, where nothing should change.
      */
-    public void testScopedStorageChecks3() {
+    /*public void testScopedStorageChecks3() {
         Log.d(TAG, "testScopedStorageChecks3");
         setToDefault();
 
@@ -10728,12 +10755,13 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals("OpenCamera", sharedPreferences.getString(PreferenceKeys.SaveLocationPreferenceKey, "OpenCamera"));
         assertEquals("OpenCamera", sharedPreferences.getString(PreferenceKeys.SaveLocationHistoryBasePreferenceKey + "_0", null));
         assertEquals(1, sharedPreferences.getInt(PreferenceKeys.SaveLocationHistoryBasePreferenceKey + "_size", 0));
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests code for checking existing non-SAF save locations, when updating to scoped storage.
      *  Case where save location contains sub-folder, so is valid but needs updating for scoped storage.
      */
-    public void testScopedStorageChecks4() {
+    /*public void testScopedStorageChecks4() {
         Log.d(TAG, "testScopedStorageChecks4");
         setToDefault();
 
@@ -10772,7 +10800,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             assertEquals("/storage/emulated/0/DCIM/OpenCamera/subfolder", sharedPreferences.getString(PreferenceKeys.SaveLocationHistoryBasePreferenceKey + "_4", null));
             assertEquals(5, sharedPreferences.getInt(PreferenceKeys.SaveLocationHistoryBasePreferenceKey + "_size", 0));
         }
-    }
+    }*/
 
     /** Tests launching the folder chooser on a new folder.
      */
