@@ -454,6 +454,14 @@ public class InstrumentedTest {
     private void setToDefault() {
         waitUntilCameraOpened();
 
+        if( getActivityValue(activity -> activity.getPreview().isVideo()) ) {
+            Log.d(TAG, "turn off video mode");
+            mActivityRule.getScenario().onActivity(activity -> {
+                View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+                clickView(switchVideoButton);
+            });
+            waitUntilCameraOpened();
+        }
         assertFalse( getActivityValue(activity -> activity.getPreview().isVideo()) );
 
         switchToFlashValue("flash_off");
