@@ -885,47 +885,6 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals("flash_on", flash_value);
     }
 
-    private void checkOptimalPreviewSize() {
-        Log.d(TAG, "preview size: " + mPreview.getCameraController().getPreviewSize().width + ", " + mPreview.getCameraController().getPreviewSize().height);
-        List<CameraController.Size> sizes = mPreview.getSupportedPreviewSizes();
-        CameraController.Size best_size = mPreview.getOptimalPreviewSize(sizes);
-        Log.d(TAG, "best size: " + best_size.width + ", " + best_size.height);
-        assertEquals(best_size.width, mPreview.getCameraController().getPreviewSize().width);
-        assertEquals(best_size.height, mPreview.getCameraController().getPreviewSize().height);
-    }
-
-    private void checkOptimalVideoPictureSize(double targetRatio) {
-        // even the picture resolution should have same aspect ratio for video - otherwise have problems on Nexus 7 with Android 4.4.3
-        Log.d(TAG, "video picture size: " + mPreview.getCameraController().getPictureSize().width + ", " + mPreview.getCameraController().getPictureSize().height);
-        List<CameraController.Size> sizes = mPreview.getSupportedPictureSizes(false);
-        CameraController.Size best_size = mPreview.getOptimalVideoPictureSize(sizes, targetRatio);
-        Log.d(TAG, "best size: " + best_size.width + ", " + best_size.height);
-        assertEquals(best_size.width, mPreview.getCameraController().getPictureSize().width);
-        assertEquals(best_size.height, mPreview.getCameraController().getPictureSize().height);
-    }
-
-    private void checkSquareAspectRatio() {
-        Log.d(TAG, "preview size: " + mPreview.getCameraController().getPreviewSize().width + ", " + mPreview.getCameraController().getPreviewSize().height);
-        Log.d(TAG, "frame size: " + mPreview.getView().getWidth() + ", " + mPreview.getView().getHeight());
-        double frame_aspect_ratio = ((double)mPreview.getView().getWidth()) / (double)mPreview.getView().getHeight();
-        double preview_aspect_ratio = ((double)mPreview.getCameraController().getPreviewSize().width) / (double)mPreview.getCameraController().getPreviewSize().height;
-        if( mActivity.getSystemOrientation() == MainActivity.SystemOrientation.PORTRAIT ) {
-            frame_aspect_ratio = 1.0f / frame_aspect_ratio;
-        }
-        Log.d(TAG, "frame_aspect_ratio: " + frame_aspect_ratio);
-        Log.d(TAG, "preview_aspect_ratio: " + preview_aspect_ratio);
-        // we calculate etol like this, due to errors from rounding
-        //double etol = 1.0f / Math.min((double)mPreview.getWidth(), (double)mPreview.getHeight()) + 1.0e-5;
-        double min_dim = Math.min(mPreview.getView().getWidth(), (double)mPreview.getView().getHeight());
-        min_dim = Math.min(min_dim, mPreview.getCameraController().getPreviewSize().width);
-        min_dim = Math.min(min_dim, mPreview.getCameraController().getPreviewSize().height);
-        double etol = 1.0f / min_dim + 1.0e-5;
-        //double etol = (double)mPreview.getView().getWidth() / (double)(mPreview.getView().getHeight() * (mPreview.getView().getHeight()-1) ) + 1.0e-5;
-        Log.d(TAG, "min_dim: " + min_dim);
-        Log.d(TAG, "etol: " + etol);
-        assertTrue( Math.abs(frame_aspect_ratio - preview_aspect_ratio) <= etol );
-    }
-
     /* Ensures that preview resolution is set as expected in non-WYSIWYG mode
      */
     public void testPreviewSize() throws InterruptedException {
@@ -952,8 +911,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         Log.d(TAG, "targetRatio: " + targetRatio);
         Log.d(TAG, "expTargetRatio: " + expTargetRatio);
         assertTrue( Math.abs(targetRatio - expTargetRatio) <= 1.0e-5 );
-        checkOptimalPreviewSize();
-        checkSquareAspectRatio();
+        TestUtils.checkOptimalPreviewSize(mPreview);
+        TestUtils.checkSquareAspectRatio(mActivity);
 
         if( mPreview.getCameraControllerManager().getNumberOfCameras() > 1 ) {
             Log.d(TAG, "switch camera");
@@ -966,8 +925,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             Log.d(TAG, "targetRatio: " + targetRatio);
             Log.d(TAG, "expTargetRatio: " + expTargetRatio);
             assertTrue( Math.abs(targetRatio - expTargetRatio) <= 1.0e-5 );
-            checkOptimalPreviewSize();
-            checkSquareAspectRatio();
+            TestUtils.checkOptimalPreviewSize(mPreview);
+            TestUtils.checkSquareAspectRatio(mActivity);
         }
     }
 
@@ -1003,8 +962,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         // but closet preview aspect ratio is 4:3
         assertTrue( Math.abs(targetRatio - expTargetRatio) <= 1.0e-5 );
         assertTrue( Math.abs(previewRatio - expTargetRatio) <= 0.01 );
-        checkOptimalPreviewSize();
-        checkSquareAspectRatio();
+        TestUtils.checkOptimalPreviewSize(mPreview);
+        TestUtils.checkSquareAspectRatio(mActivity);
 
         Log.d(TAG, "switch to video");
         View switchVideoButton = mActivity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
@@ -1019,9 +978,9 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         previewRatio = ((double)video_preview_size.width) / (double)video_preview_size.height;
         assertTrue( Math.abs(targetRatio - expTargetRatio) <= 1.0e-5 );
         assertTrue( Math.abs(previewRatio - expTargetRatio) <= 0.01 );
-        checkOptimalPreviewSize();
-        checkSquareAspectRatio();
-        checkOptimalVideoPictureSize(expTargetRatio);
+        TestUtils.checkOptimalPreviewSize(mPreview);
+        TestUtils.checkSquareAspectRatio(mActivity);
+        TestUtils.checkOptimalVideoPictureSize(mPreview, expTargetRatio);
 
         clickView(switchVideoButton);
         waitUntilCameraOpened();
@@ -1049,8 +1008,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             previewRatio = ((double)preview_size.width) / (double)preview_size.height;
             assertTrue( Math.abs(targetRatio - expTargetRatio) <= 1.0e-5 );
             assertTrue( Math.abs(previewRatio - expTargetRatio) <= 0.01 );
-            checkOptimalPreviewSize();
-            checkSquareAspectRatio();
+            TestUtils.checkOptimalPreviewSize(mPreview);
+            TestUtils.checkSquareAspectRatio(mActivity);
 
             Log.d(TAG, "switch to video again");
             clickView(switchVideoButton);
@@ -1064,9 +1023,9 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             previewRatio = ((double)video_preview_size.width) / (double)video_preview_size.height;
             assertTrue( Math.abs(targetRatio - expTargetRatio) <= 1.0e-5 );
             assertTrue( Math.abs(previewRatio - expTargetRatio) <= 0.01 );
-            checkOptimalPreviewSize();
-            checkSquareAspectRatio();
-            checkOptimalVideoPictureSize(expTargetRatio);
+            TestUtils.checkOptimalPreviewSize(mPreview);
+            TestUtils.checkSquareAspectRatio(mActivity);
+            TestUtils.checkOptimalVideoPictureSize(mPreview, expTargetRatio);
 
             clickView(switchVideoButton);
             waitUntilCameraOpened();

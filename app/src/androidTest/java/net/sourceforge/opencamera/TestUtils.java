@@ -25,6 +25,7 @@ import android.view.View;
 
 import androidx.exifinterface.media.ExifInterface;
 
+import net.sourceforge.opencamera.cameracontroller.CameraController;
 import net.sourceforge.opencamera.preview.Preview;
 
 import java.io.File;
@@ -1713,5 +1714,47 @@ public class TestUtils {
 
     public interface VideoTestCallback {
         int doTest(); // return expected number of new files (or -1 to indicate not to check this)
+    }
+
+    public static void checkOptimalPreviewSize(Preview preview) {
+        Log.d(TAG, "preview size: " + preview.getCameraController().getPreviewSize().width + ", " + preview.getCameraController().getPreviewSize().height);
+        List<CameraController.Size> sizes = preview.getSupportedPreviewSizes();
+        CameraController.Size best_size = preview.getOptimalPreviewSize(sizes);
+        Log.d(TAG, "best size: " + best_size.width + ", " + best_size.height);
+        assertEquals(best_size.width, preview.getCameraController().getPreviewSize().width);
+        assertEquals(best_size.height, preview.getCameraController().getPreviewSize().height);
+    }
+
+    public static void checkOptimalVideoPictureSize(Preview preview, double targetRatio) {
+        // even the picture resolution should have same aspect ratio for video - otherwise have problems on Nexus 7 with Android 4.4.3
+        Log.d(TAG, "video picture size: " + preview.getCameraController().getPictureSize().width + ", " + preview.getCameraController().getPictureSize().height);
+        List<CameraController.Size> sizes = preview.getSupportedPictureSizes(false);
+        CameraController.Size best_size = preview.getOptimalVideoPictureSize(sizes, targetRatio);
+        Log.d(TAG, "best size: " + best_size.width + ", " + best_size.height);
+        assertEquals(best_size.width, preview.getCameraController().getPictureSize().width);
+        assertEquals(best_size.height, preview.getCameraController().getPictureSize().height);
+    }
+
+    public static void checkSquareAspectRatio(MainActivity activity) {
+        Preview preview = activity.getPreview();
+        Log.d(TAG, "preview size: " + preview.getCameraController().getPreviewSize().width + ", " + preview.getCameraController().getPreviewSize().height);
+        Log.d(TAG, "frame size: " + preview.getView().getWidth() + ", " + preview.getView().getHeight());
+        double frame_aspect_ratio = ((double)preview.getView().getWidth()) / (double)preview.getView().getHeight();
+        double preview_aspect_ratio = ((double)preview.getCameraController().getPreviewSize().width) / (double)preview.getCameraController().getPreviewSize().height;
+        if( activity.getSystemOrientation() == MainActivity.SystemOrientation.PORTRAIT ) {
+            frame_aspect_ratio = 1.0f / frame_aspect_ratio;
+        }
+        Log.d(TAG, "frame_aspect_ratio: " + frame_aspect_ratio);
+        Log.d(TAG, "preview_aspect_ratio: " + preview_aspect_ratio);
+        // we calculate etol like this, due to errors from rounding
+        //double etol = 1.0f / Math.min((double)preview.getWidth(), (double)preview.getHeight()) + 1.0e-5;
+        double min_dim = Math.min(preview.getView().getWidth(), (double)preview.getView().getHeight());
+        min_dim = Math.min(min_dim, preview.getCameraController().getPreviewSize().width);
+        min_dim = Math.min(min_dim, preview.getCameraController().getPreviewSize().height);
+        double etol = 1.0f / min_dim + 1.0e-5;
+        //double etol = (double)preview.getView().getWidth() / (double)(preview.getView().getHeight() * (preview.getView().getHeight()-1) ) + 1.0e-5;
+        Log.d(TAG, "min_dim: " + min_dim);
+        Log.d(TAG, "etol: " + etol);
+        assertTrue( Math.abs(frame_aspect_ratio - preview_aspect_ratio) <= etol );
     }
 }
