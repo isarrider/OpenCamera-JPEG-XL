@@ -6392,8 +6392,10 @@ public class InstrumentedTest {
         subTestPopupButtonContentDescription(net.sourceforge.opencamera.R.string.grid, "GRID", false, true);
         subTestPopupButtonContentDescription(net.sourceforge.opencamera.R.string.grid, "GRID", true, true);
 
-        View switchVideoButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.switch_video));
-        mActivityRule.getScenario().onActivity(activity -> clickView(switchVideoButton));
+        mActivityRule.getScenario().onActivity(activity -> {
+            View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+            clickView(switchVideoButton);
+        });
         waitUntilCameraOpened();
         assertTrue(getActivityValue(activity -> activity.getPreview().isVideo()));
         String focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
@@ -6419,7 +6421,10 @@ public class InstrumentedTest {
 
         int saved_count = getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus);
         Log.d(TAG, "0 count_cameraAutoFocus: " + saved_count);
-        mActivityRule.getScenario().onActivity(activity -> clickView(switchVideoButton));
+        mActivityRule.getScenario().onActivity(activity -> {
+            View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+            clickView(switchVideoButton);
+        });
         waitUntilCameraOpened();
         assertFalse(getActivityValue(activity -> activity.getPreview().isVideo()));
         focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
@@ -6434,8 +6439,10 @@ public class InstrumentedTest {
 
         if( getActivityValue(activity -> activity.getPreview().getCameraControllerManager().getNumberOfCameras()) > 1 ) {
             int cameraId = getActivityValue(activity -> activity.getPreview().getCameraId());
-            View switchCameraButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.switch_camera));
-            mActivityRule.getScenario().onActivity(activity -> clickView(switchCameraButton));
+            mActivityRule.getScenario().onActivity(activity -> {
+                View switchCameraButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_camera);
+                clickView(switchCameraButton);
+            });
             waitUntilCameraOpened();
             int new_cameraId = getActivityValue(activity -> activity.getPreview().getCameraId());
             assertTrue(cameraId != new_cameraId);
@@ -6454,7 +6461,10 @@ public class InstrumentedTest {
             subTestPopupButtonContentDescription(net.sourceforge.opencamera.R.string.grid, "GRID", false, true);
             subTestPopupButtonContentDescription(net.sourceforge.opencamera.R.string.grid, "GRID", true, true);
 
-            mActivityRule.getScenario().onActivity(activity -> clickView(switchVideoButton));
+            mActivityRule.getScenario().onActivity(activity -> {
+                View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+                clickView(switchVideoButton);
+            });
             waitUntilCameraOpened();
             assertTrue(getActivityValue(activity -> activity.getPreview().isVideo()));
             focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
@@ -6478,7 +6488,10 @@ public class InstrumentedTest {
             subTestPopupButtonContentDescription(net.sourceforge.opencamera.R.string.grid, "GRID", false, true);
             subTestPopupButtonContentDescription(net.sourceforge.opencamera.R.string.grid, "GRID", true, true);
 
-            mActivityRule.getScenario().onActivity(activity -> clickView(switchVideoButton));
+            mActivityRule.getScenario().onActivity(activity -> {
+                View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+                clickView(switchVideoButton);
+            });
             waitUntilCameraOpened();
             assertFalse(getActivityValue(activity -> activity.getPreview().isVideo()));
             focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
@@ -6496,7 +6509,10 @@ public class InstrumentedTest {
 
             switchToFocusValue("focus_mode_continuous_picture");
 
-            mActivityRule.getScenario().onActivity(activity -> clickView(switchVideoButton));
+            mActivityRule.getScenario().onActivity(activity -> {
+                View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+                clickView(switchVideoButton);
+            });
             waitUntilCameraOpened();
             assertTrue(getActivityValue(activity -> activity.getPreview().isVideo()));
             focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
@@ -6506,14 +6522,20 @@ public class InstrumentedTest {
             String non_default_focus = getNonDefaultFocus();
             switchToFocusValue(non_default_focus);
 
-            mActivityRule.getScenario().onActivity(activity -> clickView(switchVideoButton));
+            mActivityRule.getScenario().onActivity(activity -> {
+                View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+                clickView(switchVideoButton);
+            });
             waitUntilCameraOpened();
             assertFalse(getActivityValue(activity -> activity.getPreview().isVideo()));
             focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
             Log.d(TAG, "picture focus_value: "+ focus_value);
             assertEquals("focus_mode_continuous_picture", focus_value);
 
-            mActivityRule.getScenario().onActivity(activity -> clickView(switchVideoButton));
+            mActivityRule.getScenario().onActivity(activity -> {
+                View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+                clickView(switchVideoButton);
+            });
             waitUntilCameraOpened();
             assertTrue(getActivityValue(activity -> activity.getPreview().isVideo()));
             focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
