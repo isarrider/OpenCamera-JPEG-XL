@@ -1042,6 +1042,6 @@
 
     <string name="preference_remote_video_mode">Czynności wykonywane za pomocą pilota podczas nagrywania wideo</string>
     <string name="preference_remote_video_mode_standard">Domyślne (uruchomienie/zatrzymanie odtwarzania wideo)</string>
-    <string name="preference_remote_video_mode_pause">Wstrzymaj/wznów odtwarzanie wideo (zatrzymanie dotyczy wyłącznie obrazu na ekranie))</string>
+    <string name="preference_remote_video_mode_pause">Wstrzymaj/wznów odtwarzanie wideo</string>
 
 </resources>
