@@ -886,7 +886,7 @@
 
     <string name="exposure_compensation_seekbar">Barra de busca para alterar a compensação de exposição</string>
 
-    <string name="preference_image_format_summary">Selecionar o formato de arquivo usado para salvar fotos. Isso afeta as fotos \"padrão\" (não RAW). O Ultra HDR não é compatível com os modos NR, HDR, Pano e X-. Observe que o formato PNG não é verdadeiramente sem perdas; em vez disso, ele é convertido a partir de um JPEG com 100% de qualidade.\n%s</string>
+    <string name="preference_image_format_summary">Selecionar o formato de arquivo usado para salvar fotos. Isso afeta as fotos \"padrão\" (não RAW). O Ultra HDR não é compatível com os modos NR, HDR, Pano e X-. Observe que o formato PNG não é verdadeiramente sem perdas; em vez disso, ele é convertido a partir de um JPEG com 100%% de qualidade.\n%s</string>
 
     <string name="preference_camera_api">API de câmera</string>
     <string name="preference_camera_api_summary">Selecione a API Camera2 para ativar funcionalidades adicionais, como modos manuais de exposição, foco e balanço de branco, além do formato RAW (se suportado pelo dispositivo). A alteração da API causará uma reinicialização.\n%s</string>
