@@ -73,7 +73,6 @@
     
     <string name="preference_category_camera_effects">相机特效</string>
     <string name="preference_auto_stabilise">自动水平</string>
-    <string name="preference_auto_stabilise_summary">图像将被旋转，使它们自动水平(仅照片) (拍照更慢，并且在内存过低的设备上失败)</string>
     <string name="preference_color_effect">应用一个颜色效果</string>
     <string name="preference_color_effect_summary">应用选定的颜色效果到照片</string>
     <string name="preference_scene_mode">应用一个场景模式</string>
@@ -214,8 +213,6 @@
     
     <string name="preference_category_online">杂项</string>
     <string name="preference_online_help">在线帮助</string>
-    <string name="preference_use_camera2">使用 Camera2 API</string>
-    <string name="preference_use_camera2_summary">启用 Camera2 API - 提供附加功能，但当前处于实验阶段 (会引起重启)</string>
     <string name="preference_about">关于</string>
     <string name="preference_about_summary">应用程序和调试信息</string>
     <string name="preference_reset">复位设置</string>
@@ -258,7 +255,6 @@
 
     <string name="audio_control_start">开始音频监听</string>
     <string name="audio_control_stop">停止音频监听</string>
-    <string name="speech_recognizer_started">说 \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
     <string name="audio_listener_started">发出大的声音</string>
 
     <string name="duration_unlimited">无限</string>
@@ -748,11 +744,6 @@
     <string name="preference_water_type_summary">设置正确的水下兔笼的类型，可以提高水下拍摄时深度计算的准确性</string>
     <string name="remote_connected">控制器已连接</string>
 
-    <string name="preference_stamp_geo_address">使用地址</string>
-    <string name="preference_stamp_geo_address_both">尽量显示地址和坐标</string>
-    <string name="preference_stamp_geo_address_prefer">GPS坐标优先</string>
-    <string name="preference_stamp_geo_address_no">不显示地址</string>
-
     <string name="preference_show_store_location">显示保存位置信息的按钮</string>
     <string name="preference_show_store_location_summary">在屏幕上显示是否保存GPS位置信息的按钮</string>
     <string name="preference_location_enable">保存位置信息</string>
@@ -808,8 +799,6 @@
 
     <string name="bluetooth_current_remote">当前控制器:</string>
     <string name="bluetooth_scan">扫描</string>
-
-    <string name="image_saving_notification">保存照片…</string>
 
     <string name="finish_panorama">完成全景</string>
     <string name="cancel_panorama">取消全景</string>
@@ -938,7 +927,6 @@
 
     <string name="preference_audio_control_none">不使用</string>
     <string name="preference_audio_control_noise">大的声音</string>
-    <string name="preference_audio_control_voice">语音命令: \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
     <string name="permission_rationale_storage">需要存储读/写权限才能保存照片或视频文件</string>
     <string name="permission_rationale_location">地理标记需要位置权限（将位置数据存储在照片和视频，包括水印和）。</string>
 

@@ -74,7 +74,6 @@
     
     <string name="preference_category_camera_effects">Camera Effects</string>
     <string name="preference_auto_stabilise">Auto-level</string>
-    <string name="preference_auto_stabilise_summary">Images will be rotated so they are automatically level (photos only) (slower to take photos, and may fail on devices with too low memory)</string>
     <string name="preference_color_effect">Apply a color effect</string>
     <string name="preference_color_effect_summary">Applies the selected color effect to the photo</string>
     <string name="preference_scene_mode">Apply a scene mode</string>
@@ -226,8 +225,6 @@
     <string name="preference_category_online">Misc</string>
     <string name="preference_online_help">Online help</string>
     <string name="preference_online_help_summary">Launch the Open Camera website in your browser</string>
-    <string name="preference_use_camera2">Use Camera2 API</string>
-    <string name="preference_use_camera2_summary">Enables extra features such as manual modes for exposure, focus, white balance, along with RAW (if supported by the device), but may not work properly on all devices (will cause a restart)</string>
     <string name="preference_about">About</string>
     <string name="preference_about_summary">App and debug information</string>
     <string name="preference_reset">Reset settings</string>
@@ -276,7 +273,6 @@
 
     <string name="audio_control_start">Start audio listening</string>
     <string name="audio_control_stop">Stop audio listening</string>
-    <string name="speech_recognizer_started">Say \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
     <string name="audio_listener_started">Make a loud noise</string>
 
     <string name="auto_stabilise_info">Auto-level will automatically rotate photos so that they appear level.\n\nNote that this means images will come out a slightly lower resolution (due to the rotation and cropping that\'s required).</string>
@@ -802,12 +798,6 @@
 
     <string name="preference_remote_type_kraken" translatable="false">Kraken</string>
 
-    <string name="preference_stamp_geo_address">Use addresses</string>
-    <!-- preference_stamp_geo_address_summary defined below -->
-    <string name="preference_stamp_geo_address_both">Display address if possible, in addition to GPS coords</string>
-    <string name="preference_stamp_geo_address_prefer">Prefer address to GPS coords</string>
-    <string name="preference_stamp_geo_address_no">Don\'t display address</string>
-
     <string name="preference_show_store_location">Show store location data icon</string>
     <string name="preference_show_store_location_summary">Whether to show an on-screen icon for enabling or disabling location data (geotagging)</string>
     <string name="preference_location_enable">Store location data</string>
@@ -866,8 +856,6 @@
     <string name="preference_stamp_style_shadowed">Shadowed text</string>
     <string name="preference_stamp_style_plain">Plain text</string>
     <string name="preference_stamp_style_background">Text with shaded background</string>
-
-    <string name="image_saving_notification">Saving images…</string>
 
     <string name="finish_panorama">Finish panorama</string>
     <string name="cancel_panorama">Cancel panorama</string>
@@ -975,7 +963,6 @@
 
     <string name="preference_audio_control_none">None</string>
     <string name="preference_audio_control_noise">Loud noise</string>
-    <string name="preference_audio_control_voice">Voice command: \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
 
     <string name="preference_camera2_dummy_capture_hack">Enable dummy capture HDR/expo fix</string>
     <string name="preference_camera2_dummy_capture_hack_summary">Try enabling this if your device has problems when taking photos with HDR or Expo photo modes (if expo images come out with same exposures). Only relevant if fast HDR/expo option below is also enabled.</string>

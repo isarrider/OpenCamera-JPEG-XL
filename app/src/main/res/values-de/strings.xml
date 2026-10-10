@@ -74,7 +74,6 @@
     
     <string name="preference_category_camera_effects">Kameraeffekte</string>
     <string name="preference_auto_stabilise">Bildlagekorrektur</string>
-    <string name="preference_auto_stabilise_summary">Die Aufnahme wird automatisch waagerecht ausgerichtet (nur bei Fotos, Aufnahme dauert länger und kann bei kleinem Gerätespeicher fehlschlagen)</string>
     <string name="preference_color_effect">Farbeffekt</string>
     <string name="preference_color_effect_summary">Wendet den gewählten Farbeffekt auf das Foto an</string>
     <string name="preference_scene_mode">Szenenmodus</string>
@@ -223,8 +222,6 @@
     <string name="preference_category_online">Verschiedenes</string>
     <string name="preference_online_help">Online-Hilfe</string>
     <string name="preference_online_help_summary">Öffne die Open Camera Website in deinem Browser</string>
-    <string name="preference_use_camera2">Camera2-API verwenden</string>
-    <string name="preference_use_camera2_summary">Aktiviert die Camera2-API mit Zusatzfunktionen (experimentell, Neustart erforderlich)</string>
     <string name="preference_about">Über</string>
     <string name="preference_about_summary">Anwendungs- und Debug-Informationen</string>
     <string name="preference_reset">Einstellungen zurücksetzen</string>
@@ -273,7 +270,6 @@
 
     <string name="audio_control_start">Starte Sprach/Geräusch-Steuerung</string>
     <string name="audio_control_stop">Stoppe Sprach/Geräusch-Steuerung</string>
-    <string name="speech_recognizer_started">Sag \"cheese\"</string>
     <string name="audio_listener_started">Mache ein lautes Geräusch</string>
 
     <string name="auto_stabilise_info">Autostabilisierung rotiert die Fotos so, dass sie waagerecht erscheinen.\n\nDies bedeutet aber auch eine geringere Auflösung aufgrund von Rotation und Beschneidung.</string>
@@ -787,12 +783,6 @@
     <string name="preference_water_type_summary">Für Unterwassergehäuse, verbessert die Genauigkeit bei korrekter Auswahl der Wasserart.</string>
     <string name="remote_connected">Fernsteurung verbunden</string>
 
-    <string name="preference_stamp_geo_address">Verwende Adressen</string>
-    <!-- preference_stamp_geo_address_summary defined below -->
-    <string name="preference_stamp_geo_address_both">Zeige zusätzlich zur GPS-Position die zugehörige Adresse an</string>
-    <string name="preference_stamp_geo_address_prefer">Bevorzuge Adressdaten vor GPS-Koordinaten</string>
-    <string name="preference_stamp_geo_address_no">Zeige keine Adressdaten an</string>
-
     <string name="preference_show_store_location">Zeige Standortdaten-Icon</string>
     <string name="preference_show_store_location_summary">Zeige ein Icon mit dem die Erfassung von Standortdaten (Geotagging) ermöglicht wird.</string>
     <string name="preference_location_enable">Speichere Standortdaten</string>
@@ -851,8 +841,6 @@
     <string name="preference_stamp_style_shadowed">Schattierter Text</string>
     <string name="preference_stamp_style_plain">Normaler Text</string>
     <string name="preference_stamp_style_background">Text mit schatiertem Hintergrund</string>
-
-    <string name="image_saving_notification">Speichere Bilder…</string>
 
     <string name="finish_panorama">Panorama fertigstellen</string>
     <string name="cancel_panorama">Panorama abbrechen</string>
@@ -956,6 +944,5 @@
 
     <string name="preference_audio_control_none">Keine</string>
     <string name="preference_audio_control_noise">Lautes Geräusch</string>
-    <string name="preference_audio_control_voice">Sprachkommando: \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
 
 </resources>

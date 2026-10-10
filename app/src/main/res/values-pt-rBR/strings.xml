@@ -74,7 +74,6 @@
     
     <string name="preference_category_camera_effects">Efeitos da Câmera</string>
     <string name="preference_auto_stabilise">Nivelamento automático</string>
-    <string name="preference_auto_stabilise_summary">As imagens serão giradas para ficarem automaticamente niveladas (apenas fotos) (o processo de captura de fotos fica mais lento e pode falhar em dispositivos com muito pouca memória)</string>
     <string name="preference_color_effect">Aplicar um efeito de cor</string>
     <string name="preference_color_effect_summary">Aplicar o efeito de cor selecionado à foto</string>
     <string name="preference_scene_mode">Aplicar um modo de cena</string>
@@ -225,8 +224,6 @@
     <string name="preference_category_online">Diversos</string>
     <string name="preference_online_help">Ajuda online</string>
     <string name="preference_online_help_summary">Abra o site do Open Camera no seu navegador</string>
-    <string name="preference_use_camera2">Usar a API Camera2</string>
-    <string name="preference_use_camera2_summary">Habilita funcionalidades extras, como modos manuais para exposição, foco, balanço de branco, além do formato RAW (se suportado pelo dispositivo), mas pode não funcionar corretamente em todos os dispositivos (causará uma reinicialização)</string>
     <string name="preference_about">Sobre</string>
     <string name="preference_about_summary">Informações do aplicativo e de depuração</string>
     <string name="preference_reset">Restaurar as configurações</string>
@@ -275,7 +272,6 @@
 
     <string name="audio_control_start">Iniciar a audição de áudio</string>
     <string name="audio_control_stop">Parar a audição de áudio</string>
-    <string name="speech_recognizer_started">Diga \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
     <string name="audio_listener_started">Produza um ruído alto</string>
 
     <string name="auto_stabilise_info">O nivelamento automático girará as fotos automaticamente para que fiquem niveladas.\n\nObserve que isso significa que as imagens terão uma resolução ligeiramente menor (devido à rotação e ao recorte necessários).</string>
@@ -798,12 +794,6 @@
     <string name="preference_water_type_summary">Para caixas subaquáticas, a precisão é melhorada se o tipo correto de água for selecionado.</string>
     <string name="remote_connected">Conectado remotamente</string>
 
-    <string name="preference_stamp_geo_address">Usar endereços</string>
-    <!-- preference_stamp_geo_address_summary defined below -->
-    <string name="preference_stamp_geo_address_both">Exibir o endereço se possível, além das coordenadas de GPS</string>
-    <string name="preference_stamp_geo_address_prefer">Preferir endereço a coordenadas de GPS</string>
-    <string name="preference_stamp_geo_address_no">Não exibir o endereço</string>
-
     <string name="preference_show_store_location">Mostrar ícone de armazenar dados de localização</string>
     <string name="preference_show_store_location_summary">Se deve ser mostrado um ícone na tela para habilitar ou desabilitar os dados de localização (geotagging)</string>
     <string name="preference_location_enable">Armazenar dados de localização</string>
@@ -862,8 +852,6 @@
     <string name="preference_stamp_style_shadowed">Texto sombreado</string>
     <string name="preference_stamp_style_plain">Texto simples</string>
     <string name="preference_stamp_style_background">Texto com fundo sombreado</string>
-
-    <string name="image_saving_notification">Salvando imagens…</string>
 
     <string name="finish_panorama">Terminar panorama</string>
     <string name="cancel_panorama">Cancelar panorama</string>
@@ -967,7 +955,6 @@
 
     <string name="preference_audio_control_none">Nenhum</string>
     <string name="preference_audio_control_noise">Ruído alto</string>
-    <string name="preference_audio_control_voice">Comando de voz: \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
 
     <string name="preference_camera2_dummy_capture_hack">Habilitar correção de HDR/Expo por captura simulada</string>
     <string name="preference_camera2_dummy_capture_hack_summary">Tente habilitar isso se seu dispositivo tiver problemas ao tirar fotos nos modos HDR ou Expo (se as imagens do Expo saírem com a mesma exposição). Só é relevante se a opção HDR/Expo rápido abaixo também for habilitada.</string>

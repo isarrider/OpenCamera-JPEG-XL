@@ -74,7 +74,6 @@
     
     <string name="preference_category_camera_effects">Hiệu ứng máy ảnh</string>
     <string name="preference_auto_stabilise">Chống rung tự động</string>
-    <string name="preference_auto_stabilise_summary">Hình ảnh sẽ được tự động điều chỉnh để đạt mức cân bằng (chụp ảnh sẽ chậm hơn và có thể bị lỗi trên các thiết bị có bộ nhớ quá thấp)</string>
     <string name="preference_color_effect">Thiết lập hiệu ứng màu</string>
     <string name="preference_color_effect_summary">Áp dụng hiệu ứng màu đã chọn cho ảnh</string>
     <string name="preference_scene_mode">Thiết lập chế độ cảnh</string>
@@ -222,8 +221,6 @@
     <string name="preference_category_online">Xem thêm</string>
     <string name="preference_online_help">Trợ giúp trực tuyến</string>
     <string name="preference_online_help_summary">Truy cập trang chủ Open Camera bằng trình duyệt của bạn</string>
-    <string name="preference_use_camera2">Sử dụng Camera2 API</string>
-    <string name="preference_use_camera2_summary">Kích hoạt các tính năng bổ sung như chế độ thủ công với các tùy chọn phơi sáng, lấy nét, cân bằng trắng và lưu ảnh RAW (nếu được hỗ trợ), có thể không hoạt động trên một số thiết bị (ứng dụng sẽ khởi động lại)</string>
     <string name="preference_about">Giới thiệu</string>
     <string name="preference_about_summary">Thông tin ứng dụng và gỡ lỗi</string>
     <string name="preference_reset">Khôi phục cài đặt</string>
@@ -272,7 +269,6 @@
 
     <string name="audio_control_start">Bắt đầu nghe</string>
     <string name="audio_control_stop">Ngừng nghe</string>
-    <string name="speech_recognizer_started">Nói cheese</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
     <string name="audio_listener_started">Tạo tiếng động lớn</string>
 
     <string name="auto_stabilise_info">Hình ảnh sẽ được điều chỉnh để đạt mức cân bằng.\n\nLưu ý ảnh sẽ có độ phân giải thấp hơn một chút (do phải xoay và cắt xén).</string>
@@ -781,6 +777,5 @@
 
     <string name="preference_audio_control_none">Không</string>
     <string name="preference_audio_control_noise">Tiếng động lớn</string>
-    <string name="preference_audio_control_voice">Tiếng cheese</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
 
 </resources>

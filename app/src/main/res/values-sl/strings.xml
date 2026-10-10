@@ -74,7 +74,6 @@
     
     <string name="preference_category_camera_effects">Učinki fotoaparata</string>
     <string name="preference_auto_stabilise">Samodejno izravnaj</string>
-    <string name="preference_auto_stabilise_summary">Slike bodo zavrtene za samodejno vodoravno poravnavo (samo fotografije - slikanje fotografij je počasnejše in lahko spodleti na napravah s premalo pomnilnika)</string>
     <string name="preference_color_effect">Uporabi barvni učinek</string>
     <string name="preference_color_effect_summary">Uporabi izbrani bavni učinek za fotografije</string>
     <string name="preference_scene_mode">Uporabi način prizora</string>
@@ -223,8 +222,6 @@
     <string name="preference_category_online">Razno</string>
     <string name="preference_online_help">Spletna pomoč</string>
     <string name="preference_online_help_summary">Zaženi spletno stran Open Camera v brskalniku</string>
-    <string name="preference_use_camera2">Uporabi API Camera2</string>
-    <string name="preference_use_camera2_summary">Omogoči dodatne značilnosti, kot so ročni načini za osvetlitev, ostrino, ravnovesje beline, kot tudi obliko RAW (če jo naprava podpira), vendar morda ne bo pravilno delovala na vseh napravah (lahko povzročijo ponovni zagon)</string>
     <string name="preference_about">O programu</string>
     <string name="preference_about_summary">Program in podatki za razhroščevanje</string>
     <string name="preference_reset">Ponastavi nastavitve</string>
@@ -273,7 +270,6 @@
     
     <string name="audio_control_start">Začni zaznavati zvok</string>
     <string name="audio_control_stop">Ustavi zaznavanje zvoka</string>
-    <string name="speech_recognizer_started">Recite \"cheese\".</string>
     <string name="audio_listener_started">Naredite glasen zvok.</string>
 	
 	<string name="auto_stabilise_info">Samodejna poravnava bo zavrtela fotografije, da bodo videti poravnane.\n\nUpoštevajte, da se bo ločljivost slik rahlo zmanjšala (zaradi zahtevanega vrtenja in obrezovanja).</string>
@@ -792,12 +788,6 @@
     <string name="preference_water_type_summary">Izboljša natančnost pri vodotesnih ohišjih, če je izbrana pravilna vrsta vode.</string>
     <string name="remote_connected">Oddaljena naprava je povezana.</string>
 
-    <string name="preference_stamp_geo_address">Uporabi naslove</string>
-    <!-- preference_stamp_geo_address_summary defined below -->
-    <string name="preference_stamp_geo_address_both">Poleg koordinat GPS prikaži naslove, če jo možno</string>
-    <string name="preference_stamp_geo_address_prefer">Prednost ima naslov pred koordinatami GPS</string>
-    <string name="preference_stamp_geo_address_no">Ne prikaži naslova</string>
-
     <string name="preference_show_store_location">Prikaži ikono za shranjevanje podakov o lokaciji</string>
     <string name="preference_show_store_location_summary">Ali naj se na zaslonu prikaže ikona za omogočanje/onemogočanje podatkov o lokaciji (označevanje z zemljepisno lego)</string>
     <string name="preference_location_enable">Shrani podatke o lokaciji</string>
@@ -857,9 +847,7 @@
     <string name="preference_stamp_style_plain">Golo besedilo</string>
 	<string name="preference_stamp_style_background">Besedilo z osenčenim ozadjem</string>
 	
-	<string name="image_saving_notification">Shranjevanje slik …</string>
-	
-	    <string name="finish_panorama">Dokončaj panoramo</string>
+    <string name="finish_panorama">Dokončaj panoramo</string>
     <string name="cancel_panorama">Prekliči panoramo</string>
     <string name="panorama_cancelled">Panorama je preklicana.</string>
     <string name="failed_to_process_panorama">Ustvarjanje panoramske slike je spodletelo.</string>
@@ -962,6 +950,5 @@
 
     <string name="preference_audio_control_none">Brez</string>
     <string name="preference_audio_control_noise">Glasen zvok</string>
-    <string name="preference_audio_control_voice">Glasovni ukaz: \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
 
 </resources>

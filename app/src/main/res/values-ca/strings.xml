@@ -74,7 +74,6 @@
     
     <string name="preference_category_camera_effects">Efectes de la càmera</string>
     <string name="preference_auto_stabilise">Estabilització automàtica</string>
-    <string name="preference_auto_stabilise_summary">Les imatges es giraran perquè s\'anivellin automàticament (només les fotos) (fa les fotos més lentament i pot fallar en dispositius amb poca memòria)</string>
     <string name="preference_color_effect">Aplica un efecte de color</string>
     <string name="preference_color_effect_summary">Aplica a la foto l\'efecte de color escollit</string>
     <string name="preference_scene_mode">Aplica el mode d\'escena</string>
@@ -225,8 +224,6 @@
     <string name="preference_category_online">Més coses</string>
     <string name="preference_online_help">Ajuda en línia</string>
     <string name="preference_online_help_summary">Obre el lloc web d\'Open Camera al teu navegador</string>
-    <string name="preference_use_camera2">Usa l\'API Camera2</string>
-    <string name="preference_use_camera2_summary">Habilita funcions extra com ara els modes manuals d\'exposició, enfocament, balanç de blancs, també el mode RAW (si és compatible amb el dispositiu), però podria no funcionar correctament en tots els dispositius i provocar un reinici</string>
     <string name="preference_about">Quant a</string>
     <string name="preference_about_summary">Informació de l\'aplicació i la depuració</string>
     <string name="preference_reset">Restableix els paràmetres</string>
@@ -275,7 +272,6 @@
 
     <string name="audio_control_start">Comença a escoltar l\'àudio</string>
     <string name="audio_control_stop">Atura escoltar l\'àudio</string>
-    <string name="speech_recognizer_started">Digues \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
     <string name="audio_listener_started">Fes un soroll fort</string>
 
     <string name="auto_stabilise_info">L\'estabilització automàtica girarà les fotos perquè apareguin anivellades.\n\nTingues present que les imatges sortiran amb una resolució lleugerament menor com a conseqüència de la rotació i el retall.</string>
@@ -796,12 +792,6 @@
     <string name="preference_water_type_summary">En ubicacions subaquàtiques millora la precisió si es tria el tipus d\'aigua correcte.</string>
     <string name="remote_connected">Remot connectat</string>  
     
-    <string name="preference_stamp_geo_address">Usa les adreces</string>
-    <!-- preference_stamp_geo_address_summary defined below -->
-    <string name="preference_stamp_geo_address_both">Mostra l\'adreça si és possible, a més a més de les coordenades del GPS</string>
-    <string name="preference_stamp_geo_address_prefer">Prefereix l\'adreça a les coordenades del GPS</string>
-    <string name="preference_stamp_geo_address_no">No mostris l\'adreça</string>
-
     <string name="preference_show_store_location">Mostra emmagatzema dades d\'ubicació</string>
     <string name="preference_show_store_location_summary">Mosta o no una icona en pantalla per habilitar o inhabilitar l\'emmagatzematge de les dades d\'ubicació (geotagging)</string>
     <string name="preference_location_enable">Emmagatzema les dades d\'ubicació</string>
@@ -861,8 +851,6 @@
     <string name="preference_stamp_style_plain">Text pla</string>
     <string name="preference_stamp_style_background">Text amb fons ombrejat</string>
     
-    <string name="image_saving_notification">Desant les imatges…</string>
-
     <string name="finish_panorama">Acaba panorama</string>
     <string name="cancel_panorama">Cancel·la panorama</string>
     <string name="panorama_cancelled">Panorama cancel·lat</string>
@@ -966,7 +954,6 @@
 
     <string name="preference_audio_control_none">Cap</string>
     <string name="preference_audio_control_noise">Soroll fort</string>
-    <string name="preference_audio_control_voice">Ordre de veu: \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
 
     <string name="preference_camera2_dummy_capture_hack">Habilita captura simulada HDR/Expo</string>
     <string name="preference_camera2_dummy_capture_hack_summary">Prova d\'habilitar-ho si el teu dispositiu té problemes en fer fotos en mode HDR o Expo (si les fotos Expo surten amb les mateixes exposicions). Només és rellevant si l\'opció HDR/Expo ràpida també està habilitada.</string>

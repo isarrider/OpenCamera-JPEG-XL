@@ -74,7 +74,6 @@
     
     <string name="preference_category_camera_effects">Effetti fotocamera</string>
     <string name="preference_auto_stabilise">Auto-stabilizzazione</string>
-    <string name="preference_auto_stabilise_summary">Le immagini saranno ruotate in modo da raddrizzarle automaticamente (solo per le foto) (è più lento per fare foto e può fallire su dispositivi con poca memoria)</string>
     <string name="preference_color_effect">Applica effetti colore</string>
     <string name="preference_color_effect_summary">L\'effetto di colore selezionato è stato applicato alla foto</string>
     <string name="preference_scene_mode">Applica modalità scenica</string>
@@ -223,8 +222,6 @@
     <string name="preference_category_online">Varie</string>
     <string name="preference_online_help">Aiuto online</string>
     <string name="preference_online_help_summary">Apre il sito web di Open Camera nel browser</string>
-    <string name="preference_use_camera2">Usa le API Camera2</string>
-    <string name="preference_use_camera2_summary">Abilita caratteristiche extra come la modalità manuale per esposizione, messa a fuoco, bilanciamento del bianco, e RAW (se supportato), ma potrebbe non funzionare correttamente su tutti i modelli (potrebbe causare un riavvio)</string>
     <string name="preference_about">Informazioni</string>
     <string name="preference_about_summary">App e informazioni di debug</string>
     <string name="preference_reset">Reset impostazioni</string>
@@ -273,7 +270,6 @@
 
     <string name="audio_control_start">Inizio registrazione audio</string>
     <string name="audio_control_stop">Termina registrazione audio</string>
-    <string name="speech_recognizer_started">Comando vocale \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
     <string name="audio_listener_started">Emetti un forte rumore</string>
 
     <string name="auto_stabilise_info">Livello automatico ruota automaticamente le foto per raddrizzarle.\n\nCiò comporta che le immagini risulteranno di risoluzione leggermente più bassa (a causa della rotazione e del taglio che si sono resi necessari).</string>
@@ -791,12 +787,6 @@
     <string name="preference_water_type_summary">Per gli alloggiamenti subacquei, improva l\'accuratezza se viene selezionato il tipo corretto di acqua.</string>
     <string name="remote_connected">Dispositivo remoto collegato</string>
 
-    <string name="preference_stamp_geo_address">Usa indirizzi</string>
-    <!-- preference_stamp_geo_address_summary defined below -->
-    <string name="preference_stamp_geo_address_both">Mostra l\'indirizzo se possibile, oltre alle coordinate GPS</string>
-    <string name="preference_stamp_geo_address_prefer">Preferisci l\'indirizzo alle coordinate GPS</string>
-    <string name="preference_stamp_geo_address_no">Non mostrare l\'indirizzo</string>
-
     <string name="preference_show_store_location">Mostra icona salva dati posizione</string>
     <string name="preference_show_store_location_summary">Determina se mostrare sullo schermo l\'icona per abilitare o disabilitare i dati di posizione (geotagging)</string>
     <string name="preference_location_enable">Salva dati posizione</string>
@@ -855,8 +845,6 @@
     <string name="preference_stamp_style_shadowed">Testo ombreggiato</string>
     <string name="preference_stamp_style_plain">Testo semplice</string>
     <string name="preference_stamp_style_background">Testo con sfondo ombreggiato</string>
-
-    <string name="image_saving_notification">Salvataggio immagini…</string>
 
     <string name="finish_panorama">Termina panorama</string>
     <string name="cancel_panorama">Annulla panorama</string>
@@ -961,6 +949,5 @@
 
     <string name="preference_audio_control_none">Nessuno</string>
     <string name="preference_audio_control_noise">Rumore forte</string>
-    <string name="preference_audio_control_voice">Comando vocale: \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
 
 </resources>

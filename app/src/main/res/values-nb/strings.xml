@@ -74,7 +74,6 @@
     
     <string name="preference_category_camera_effects">Kameraeffekter</string>
     <string name="preference_auto_stabilise">Auto-stabiliser</string>
-    <string name="preference_auto_stabilise_summary">Bilder vil bli rotert slik at automatisk er stabilisert (Kun bilder) (Tregere å ta bilder, og kan mislykkes på enheter med for lite lagring).</string>
     <string name="preference_color_effect">Legg til en fargeeffekt</string>
     <string name="preference_color_effect_summary">Benytter den valgte fargeeffekten for bildet.</string>
     <string name="preference_scene_mode">Bruk en scenemodus</string>
@@ -222,8 +221,6 @@
     <string name="preference_category_online">Diverse</string>
     <string name="preference_online_help">Netthjelp</string>
     <string name="preference_online_help_summary">Gå til Open Camera-nettsiden i nettleseren din.</string>
-    <string name="preference_use_camera2">Bruk Camera2-APIen</string>
-    <string name="preference_use_camera2_summary">Aktiverer Camera2-API - Den tilbyr ekstra egenskaper, men kan kanskje ikke virke riktig på alle enheter (Vil føre til en omstart).</string>
     <string name="preference_about">Om Open Camera</string>
     <string name="preference_about_summary">App- og avlusings-informasjon</string>
     <string name="preference_reset">Tilbakestill innstillinger</string>
@@ -272,7 +269,6 @@
 
     <string name="audio_control_start">Begynn lydlytting</string>
     <string name="audio_control_stop">Avslutt lydlytting</string>
-    <string name="speech_recognizer_started">Si \"Cheese!\"</string>
     <string name="audio_listener_started">Lag en høy lyd</string>
 
     <string name="auto_stabilise_info">Auto-vater vil automatisk rotere bildene dine slik at de ser ut til å være i vater. \n\nBemerk at dette betyr at bilder automatisk vil litt lavere oppløsning (på grunn av roteringen og klippingen som er påkrevd).</string>
@@ -551,6 +547,5 @@
 
     <string name="preference_audio_control_none">Ingen</string>
     <string name="preference_audio_control_noise">Høy støy</string>
-    <string name="preference_audio_control_voice">Stemmekommando: \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
 
 </resources>

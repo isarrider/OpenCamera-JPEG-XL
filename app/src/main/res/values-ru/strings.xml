@@ -74,7 +74,6 @@
     
     <string name="preference_category_camera_effects">Эффекты</string>
     <string name="preference_auto_stabilise">Автостабилизация</string>
-    <string name="preference_auto_stabilise_summary">Изображение будет стабилизироваться. Не рекомендуется на слабых устройствах</string>
     <string name="preference_color_effect">Цветовой эффект</string>
     <string name="preference_color_effect_summary">Применение выбранного эффекта на фото</string>
     <string name="preference_scene_mode">Сцена</string>
@@ -223,8 +222,6 @@
     <string name="preference_category_online">Разное</string>
     <string name="preference_online_help">Помощь в Интернете</string>
     <string name="preference_online_help_summary">Открыть веб-сайт Open Camera в вашем браузере</string>
-    <string name="preference_use_camera2">Использовать Camera2 API</string>
-    <string name="preference_use_camera2_summary">Разрешает использование Camera2 API - дополнительные, но экспериментальные возможности (требуется перезапуск)</string>
     <string name="preference_about">О программе</string>
     <string name="preference_about_summary">Информация</string>
     <string name="preference_reset">Сброс настроек</string>
@@ -273,7 +270,6 @@
 
     <string name="audio_control_start">Включить управление звуком</string>
     <string name="audio_control_stop">Выключить управление звуком</string>
-    <string name="speech_recognizer_started">Скажите \"cheese\"</string>
     <string name="audio_listener_started">Создайте громкий шум</string>
 
     <string name="auto_stabilise_info">Автоматическая стабилизация будет поворачивать фотографии для их выравнивания.\n\nВажно: разрешение полученных фото слегка уменьшится из-за поворота и обрезки.</string>
@@ -790,12 +786,6 @@
     <string name="preference_water_type_summary">При размещении под водой улучшает точность, если выбран правильный тип воды.</string>
     <string name="remote_connected">Удаленное устройство подключено</string>
 
-    <string name="preference_stamp_geo_address">Использовать адреса</string>
-    <!-- preference_stamp_geo_address_summary defined below -->
-    <string name="preference_stamp_geo_address_both">По возможности показывать адреса вместе с GPS-координатами</string>
-    <string name="preference_stamp_geo_address_prefer">Предпочитать адреса GPS-координатам</string>
-    <string name="preference_stamp_geo_address_no">Не показывать адреса</string>
-
     <string name="preference_show_store_location">Показывать ярлык сохранения данных о местоположении</string>
     <string name="preference_show_store_location_summary">Показывать на экране ярлык для включения или отключения данных о местоположении (геотеггинг)</string>
     <string name="preference_location_enable">Сохранять данные о местоположении</string>
@@ -854,8 +844,6 @@
     <string name="preference_stamp_style_shadowed">Текст с тенью</string>
     <string name="preference_stamp_style_plain">Обычный текст</string>
     <string name="preference_stamp_style_background">Текст с тенью фона</string>
-
-    <string name="image_saving_notification">Сохранение изображений…</string>
 
     <string name="finish_panorama">Закончить панораму</string>
     <string name="cancel_panorama">Отменить панораму</string>
@@ -959,6 +947,5 @@
 
     <string name="preference_audio_control_none">Нет</string>
     <string name="preference_audio_control_noise">Громкий шум</string>
-    <string name="preference_audio_control_voice">Голосовая команда: \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
 
 </resources>

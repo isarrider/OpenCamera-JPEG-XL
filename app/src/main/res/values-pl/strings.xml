@@ -74,7 +74,6 @@
 
     <string name="preference_category_camera_effects">Efekty aparatu</string>
     <string name="preference_auto_stabilise">Automatyczne poziomowanie</string>
-    <string name="preference_auto_stabilise_summary">Obrazy będą obracane tak, aby automatycznie znalazły się w pozycji poziomej (dotyczy wyłącznie zdjęć), (przetwarzanie zdjęć trwa dłużej i może się nie powieść na urządzeniach o zbyt małej ilości pamięci)</string>
     <string name="preference_color_effect">Zastosuj efekt koloru</string>
     <string name="preference_color_effect_summary">Dodaje wybrany efekt koloru do zdjęcia</string>
     <string name="preference_scene_mode">Zastosuj tryb scenerii</string>
@@ -224,8 +223,6 @@
     <string name="preference_category_online">Różne</string>
     <string name="preference_online_help">Pomoc on-line</string>
     <string name="preference_online_help_summary">Otwiera stronę aplikacji Open Camera w przeglądarce internetowej</string>
-    <string name="preference_use_camera2">Camera2 API</string>
-    <string name="preference_use_camera2_summary">Włącza interfejs Camera2 API, który oferuje wiele dodatkowych funkcji, ale może działać niepoprawnie na niektórych urządzeniach (powoduje restart aplikacji)</string>
     <string name="preference_about">O aplikacji</string>
     <string name="preference_about_summary">Informacje o aplikacji i debugowanie</string>
     <string name="preference_reset">Resetuj ustawienia</string>
@@ -274,7 +271,6 @@
     
     <string name="audio_control_start">Rozpoczęto nasłuchiwanie</string>
     <string name="audio_control_stop">Zakończono nasłuchiwanie</string>
-    <string name="speech_recognizer_started">Powiedz \"cheese\"</string>
     <string name="audio_listener_started">Wydaj głośny dźwięk</string>
     
     <string name="auto_stabilise_info">Autopoziomowanie obraca zdjęcia tak jakby były zrobione przy poziomicy.\n\nObrócone zdjęcia będą w nieco mniejszej rozdzielczości, gdyż po obróceniu konieczne jest ich wykadrowanie.</string>
@@ -797,12 +793,6 @@
     <string name="preference_water_type_summary">W przypadku obudów podwodnych poprawia dokładność, jeśli zostanie wybrany właściwy rodzaj wody.</string>
     <string name="remote_connected">Połączono zdalnie</string>
 
-    <string name="preference_stamp_geo_address">Użyj adresów</string>
-    <!-- preference_stamp_geo_address_summary defined below -->
-    <string name="preference_stamp_geo_address_both">Wyświetlaj adres jeśli to możliwe oprócz współrzędnych GPS</string>
-    <string name="preference_stamp_geo_address_prefer">Preferuj adres aniżeli współrzędne GPS</string>
-    <string name="preference_stamp_geo_address_no">Nie wyświetlaj adresu</string>
-
     <string name="preference_show_store_location">Dane lokalizacji</string>
     <string name="preference_show_store_location_summary">Wyświetla ikonę na ekranie do włączania lub wyłączania danych lokalizacji (geotagowanie)</string>
     <string name="preference_location_enable">Przechowuj dane o lokalizacji</string>
@@ -861,8 +851,6 @@
     <string name="preference_stamp_style_shadowed">Tekst cieniowany</string>
     <string name="preference_stamp_style_plain">Tekst zwykły</string>
     <string name="preference_stamp_style_background">Tekst z zacienionym tłem</string>
-
-    <string name="image_saving_notification">Zapisywanie zdjęć…</string>
 
     <string name="finish_panorama">Zakończ panoramę</string>
     <string name="cancel_panorama">Anuluj panoramę</string>
@@ -967,7 +955,6 @@
 
     <string name="preference_audio_control_none">Wyłączono</string>
     <string name="preference_audio_control_noise">Głośny dźwięk</string>
-    <string name="preference_audio_control_voice">Komenda głosowa: \"cheese\"</string> <!-- note that cheese shouldn't be translated, as we listen for this no matter what language is being used -->
 
     <string name="preference_camera2_dummy_capture_hack">Włącz pozorną korektę HDR/ekspozycji</string>
     <string name="preference_camera2_dummy_capture_hack_summary">Spróbuj włączyć tę opcję, jeśli w twoim urządzeniu występują problemy z wykonywaniem zdjęć w trybach HDR lub Ekspo (jeśli zdjęcia ekspo mają taką samą wartość ekspozycji). Ma to znaczenie tylko wtedy, gdy włączona jest także poniższa opcja "Szybka seria HDR/bracketing.</string>
