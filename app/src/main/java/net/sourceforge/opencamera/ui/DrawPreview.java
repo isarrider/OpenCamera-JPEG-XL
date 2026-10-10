@@ -270,7 +270,7 @@ public class DrawPreview {
     private Bitmap high_speed_fps_bitmap;
     private Bitmap slow_motion_bitmap;
     private Bitmap time_lapse_bitmap;
-    private Drawable preshots_drawable;
+    private final Drawable preshots_drawable;
     private Bitmap rotate_left_bitmap;
     private Bitmap rotate_right_bitmap;
 
