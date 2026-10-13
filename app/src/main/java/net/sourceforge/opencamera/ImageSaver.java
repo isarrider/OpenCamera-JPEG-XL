@@ -1846,7 +1846,8 @@ public class ImageSaver extends Thread {
     /** May be run in saver thread or picture callback thread (depending on whether running in background).
      *  The requests.images field is ignored, instead we save the supplied data or bitmap.
      *  If bitmap is null, then the supplied jpeg data is saved. If bitmap is non-null, then the bitmap is
-     *  saved, but the supplied data is still used to read EXIF data from.
+     *  saved, but the supplied data is still used to read EXIF data from. The received bitmap is also
+     *  recycled.
      *  @param update_thumbnail - Whether to update the thumbnail (and show the animation).
      *  @param share_image - Whether this image should be marked as the one to share (if multiple images can
      *  be saved from a single shot (e.g., saving exposure images with HDR).
