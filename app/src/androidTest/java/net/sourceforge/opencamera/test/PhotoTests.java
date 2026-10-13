@@ -82,25 +82,25 @@ public class PhotoTests {
             //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoDROPhotoStamp"));
         }
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoHDR"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPhotoBackgroundHDR"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPhotoBackgroundHDR"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoHDRSaveExpo"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoHDRFrontCamera"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoHDRAutoStabilise"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoHDRPhotoStamp"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoExpo"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPanorama"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPanorama"));
         if( !TestUtils.test_camera2 ) {
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPanoramaMax"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPanoramaCancel"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPanoramaMax"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPanoramaCancel"));
             //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPanoramaCancelBySettings"));
         }
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testCreateSaveFolder1"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testCreateSaveFolder1"));
         if( !TestUtils.test_camera2 ) {
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testCreateSaveFolder2"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testCreateSaveFolder3"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testCreateSaveFolder4"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testCreateSaveFolderUnicode"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testCreateSaveFolderEmpty"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testCreateSaveFolder2"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testCreateSaveFolder3"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testCreateSaveFolder4"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testCreateSaveFolderUnicode"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testCreateSaveFolderEmpty"));
         }
         // testTakePhotoPreviewPausedShare should be last, as sharing the image may sometimes cause later tests to hang
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoPreviewPausedShare"));

@@ -433,9 +433,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
     }
 
+    // moved to InstrumentedTest
     /* Ensures that shut down properly when pausing.
      */
-    public void testPause() throws InterruptedException {
+    /*public void testPause() throws InterruptedException {
         Log.d(TAG, "testPause");
 
         setToDefault();
@@ -474,11 +475,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         mPreview.test_ticker_called = false;
         Thread.sleep(300);
         assertTrue(mPreview.test_ticker_called);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests that we clean up the background task for opening camera properly.
      */
-    public void testImmediatelyQuit() throws InterruptedException {
+    /*public void testImmediatelyQuit() throws InterruptedException {
         Log.d(TAG, "testImmediatelyQuit");
         setToDefault();
 
@@ -496,26 +498,13 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
             Thread.sleep(1000);
         }
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Ensures that we only start the camera preview once when starting up.
      */
-    public void testStartCameraPreviewCount() {
+    /*public void testStartCameraPreviewCount() {
         Log.d(TAG, "testStartCameraPreviewCount");
-        /*Log.d(TAG, "1 count_cameraStartPreview: " + mPreview.count_cameraStartPreview);
-        int init_count_cameraStartPreview = mPreview.count_cameraStartPreview;
-        mActivity.finish();
-        setActivity(null);
-        mActivity = this.getActivity();
-        mPreview = mActivity.getPreview();
-        Log.d(TAG, "2 count_cameraStartPreview: " + mPreview.count_cameraStartPreview);
-        assertTrue(mPreview.count_cameraStartPreview == init_count_cameraStartPreview);
-        this.getInstrumentation().callActivityOnPause(mActivity);
-        Log.d(TAG, "3 count_cameraStartPreview: " + mPreview.count_cameraStartPreview);
-        assertTrue(mPreview.count_cameraStartPreview == init_count_cameraStartPreview);
-        this.getInstrumentation().callActivityOnResume(mActivity);
-        Log.d(TAG, "4 count_cameraStartPreview: " + mPreview.count_cameraStartPreview);
-        assertTrue(mPreview.count_cameraStartPreview == init_count_cameraStartPreview+1);*/
         setToDefault();
 
         restart();
@@ -538,12 +527,13 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         waitUntilCameraOpened();
         Log.d(TAG, "3 count_cameraStartPreview: " + mPreview.count_cameraStartPreview);
         assertEquals(2, mPreview.count_cameraStartPreview);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Ensures that we save the video mode.
      * Also tests the icons and content descriptions of the take photo and switch photo/video buttons are as expected.
      */
-    private void subTestSaveVideoMode() {
+    /*private void subTestSaveVideoMode() {
         Log.d(TAG, "subTestSaveVideoMode");
         setToDefault();
 
@@ -569,7 +559,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertTrue(mPreview.isVideo());
         assertEquals(takePhotoButton.getContentDescription(), mActivity.getResources().getString(net.sourceforge.opencamera.R.string.start_video));
         assertEquals(switchVideoButton.getContentDescription(), mActivity.getResources().getString(net.sourceforge.opencamera.R.string.switch_to_photo));
-    }
+    }*/
 
     /* Returns a focus mode that is supported by the device, but not the default focus mode.
      */
@@ -588,10 +578,11 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         return non_default_focus;
     }
 
+    // moved to InstrumentedTest
     /* Ensures that we save the focus mode for photos when restarting.
      * Note that saving the focus mode for video mode is tested in testFocusSwitchVideoResetContinuous.
      */
-    private void subTestSaveFocusMode() {
+    /*private void subTestSaveFocusMode() {
         Log.d(TAG, "subTestSaveFocusMode");
         setToDefault();
 
@@ -614,11 +605,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         pauseAndResume();
         focus_value = mPreview.getCameraController().getFocusValue();
         assertEquals(focus_value, non_default_focus);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Ensures that we save the flash mode torch when quitting and restarting.
      */
-    private void subTestSaveFlashTorchQuit() throws InterruptedException {
+    /*private void subTestSaveFlashTorchQuit() throws InterruptedException {
         Log.d(TAG, "subTestSaveFlashTorchQuit");
 
         setToDefault();
@@ -638,9 +630,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         String flash_value = mPreview.getCurrentFlashValue();
         Log.d(TAG, "flash_value: " + flash_value);
         assertEquals("flash_torch", flash_value);
-    }
+    }*/
 
-    private void subTestExposureLockNotSaved() {
+    // moved to InstrumentedTest
+    /*private void subTestExposureLockNotSaved() {
         Log.d(TAG, "subTestExposureLockNotSaved");
 
         if( !mPreview.supportsExposureLock() ) {
@@ -669,9 +662,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertFalse(mPreview.getCameraController().getAutoExposureLock());
         exposureLockButton = mActivity.findViewById(net.sourceforge.opencamera.R.id.exposure_lock);
         assertEquals(exposureLockButton.getContentDescription(), mActivity.getResources().getString(net.sourceforge.opencamera.R.string.exposure_lock));
-    }
+    }*/
 
-    private void subTestWhiteBalanceLockNotSaved() {
+    // moved to InstrumentedTest
+    /*private void subTestWhiteBalanceLockNotSaved() {
         Log.d(TAG, "subTestWhiteBalanceLockNotSaved");
 
         if( !mPreview.supportsWhiteBalanceLock() ) {
@@ -709,22 +703,24 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertFalse(mPreview.getCameraController().getAutoWhiteBalanceLock());
         whiteBalanceLockButton = mActivity.findViewById(net.sourceforge.opencamera.R.id.white_balance_lock);
         assertEquals(whiteBalanceLockButton.getContentDescription(), mActivity.getResources().getString(net.sourceforge.opencamera.R.string.white_balance_lock));
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests for things which should (or shouldn't) be saved.
      */
-    public void testSaveModes() throws InterruptedException {
+    /*public void testSaveModes() throws InterruptedException {
         Log.d(TAG, "testSaveModes");
         subTestSaveVideoMode();
         subTestSaveFocusMode();
         subTestSaveFlashTorchQuit();
         subTestExposureLockNotSaved();
         subTestWhiteBalanceLockNotSaved();
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Ensures that the flash mode changes as expected when switching between photo and video modes.
      */
-    public void testFlashVideoMode() {
+    /*public void testFlashVideoMode() {
         Log.d(TAG, "testFlashVideoMode");
         setToDefault();
 
@@ -779,7 +775,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         waitUntilCameraOpened();
         assertFalse(mPreview.isVideo());
         assertEquals("flash_torch", mPreview.getCurrentFlashValue());
-    }
+    }*/
 
     /* Ensures that we save the flash mode torch when switching to front camera and then to back
      * Note that this sometimes fail on Galaxy Nexus, because flash turns off after autofocus (and other camera apps do this too), but this only seems to happen some of the time!
@@ -821,7 +817,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertTrue(flash_value.equals("flash_torch"));
     }*/
 
-    public void testFlashStartup() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*public void testFlashStartup() throws InterruptedException {
         Log.d(TAG, "testFlashStartup");
         setToDefault();
 
@@ -850,17 +847,18 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         Log.d(TAG, "# flash value is now: " + flash_value);
         Log.d(TAG, "# sleep");
         Thread.sleep(4000); // needs to be long enough for the autofocus to complete
-        /*parameters = camera.getParameters();
-        Log.d(TAG, "# parameters flash mode: " + parameters.getFlashMode());
-        assertTrue(parameters.getFlashMode().equals(flash_mode));*/
+        //parameters = camera.getParameters();
+        //Log.d(TAG, "# parameters flash mode: " + parameters.getFlashMode());
+        //assertTrue(parameters.getFlashMode().equals(flash_mode));
         String camera_flash_value = mPreview.getCameraController().getFlashValue();
         Log.d(TAG, "# camera flash value: " + camera_flash_value);
         assertEquals(camera_flash_value, flash_value);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests that flash remains on, with the startup focus flash hack.
      */
-    public void testFlashStartup2() throws InterruptedException {
+    /*public void testFlashStartup2() throws InterruptedException {
         Log.d(TAG, "testFlashStartup2");
         setToDefault();
 
@@ -883,11 +881,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         flash_value = mPreview.getCameraController().getFlashValue();
         Log.d(TAG, "2 flash value is now: " + flash_value);
         assertEquals("flash_on", flash_value);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Ensures that preview resolution is set as expected in non-WYSIWYG mode
      */
-    public void testPreviewSize() throws InterruptedException {
+    /*public void testPreviewSize() throws InterruptedException {
         Log.d(TAG, "testPreviewSize");
 
         setToDefault();
@@ -928,11 +927,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             TestUtils.checkOptimalPreviewSize(mPreview);
             TestUtils.checkSquareAspectRatio(mActivity);
         }
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Ensures that preview resolution is set as expected in WYSIWYG mode
      */
-    public void testPreviewSizeWYSIWYG() {
+    /*public void testPreviewSizeWYSIWYG() {
         Log.d(TAG, "testPreviewSizeWYSIWYG");
 
         setToDefault();
@@ -1035,7 +1035,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             assertEquals(new_picture_size, picture_size);
             assertEquals(new_preview_size, preview_size);
         }
-    }
+    }*/
 
     private void subTestResolutionMaxMP(String photo_mode_preference, MyApplicationInterface.PhotoMode photo_mode, int max_mp, boolean test_change_resolution, boolean expect_reduce_resolution, boolean expect_supports_burst) {
         Log.d(TAG, "subTestResolutionMaxMP");
@@ -2402,10 +2402,11 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(new_count_cameraContinuousFocusMoving, saved_count_cameraContinuousFocusMoving);
     }
 
+    // moved to InstrumentedTest
     /* Test for taking HDR photo then going to background[, also tests notifications].
      * [Note test is unstable on Android emulator when testing for the notification, unclear why.]
      */
-    public void testPhotoBackgroundHDR() throws InterruptedException {
+    /*public void testPhotoBackgroundHDR() throws InterruptedException {
         Log.d(TAG, "testPhotoBackgroundHDR");
 
         setToDefault();
@@ -2454,9 +2455,9 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         this.getInstrumentation().waitForIdleSync();
 
         assertEquals(1, mPreview.count_cameraTakePicture);
-        /*if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ) {
-            assertTrue(mActivity.testHasNotification());
-        }*/
+        //if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ) {
+        //    assertTrue(mActivity.testHasNotification());
+        //}
         mActivity.waitUntilImageQueueEmpty();
         this.getInstrumentation().waitForIdleSync();
         //assertFalse(mActivity.testHasNotification());
@@ -2464,7 +2465,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int n_new_files = getNFiles() - n_files;
         Log.d(TAG, "n_new_files: " + n_new_files);
         assertEquals(1, n_new_files);
-    }
+    }*/
 
     /* Start in photo mode with auto focus:
      * - go to video mode
@@ -9624,13 +9625,14 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestLocationOff(true);
     }*/
 
+    // moved to InstrumentedTest
     /* Tests we disable location when going to settings, but re-enable it when returning to camera.
      * Also tests camera is turned off when going to settings.
      * Fails on Android emulator because we get calls to both LocationSupplier.onProviderDisabled()
      * and onStatusChanged() for TEMPORARILY_UNAVAILABLE when going back from settings, which
      * clears the cached location.
      */
-    public void testLocationSettings() throws InterruptedException {
+    /*public void testLocationSettings() throws InterruptedException {
         Log.d(TAG, "testLocationSettings");
         setToDefault();
 
@@ -9797,7 +9799,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         Thread.sleep(1000);
         assertTrue(mPreview.openCameraAttempted());
         assertNotNull(mPreview.getCameraController());
-    }
+    }*/
 
     // moved to InstrumentedTest
     /*private void subTestPhotoStamp() throws IOException {
@@ -10497,7 +10499,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(test_string, new_string);
     }
 
-    private void subTestCreateSaveFolder(boolean use_saf, String save_folder, boolean delete_folder) {
+    // moved to InstrumentedTest
+    /*private void subTestCreateSaveFolder(boolean use_saf, String save_folder, boolean delete_folder) {
         setToDefault();
 
         {
@@ -10580,32 +10583,36 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             }
             editor.apply();
         }
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests taking a photo with a new save folder.
      */
-    public void testCreateSaveFolder1() {
+    /*public void testCreateSaveFolder1() {
         Log.d(TAG, "testCreateSaveFolder1");
         subTestCreateSaveFolder(false, "OpenCameraTest", true);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests taking a photo with a new save folder.
      */
-    public void testCreateSaveFolder2() {
+    /*public void testCreateSaveFolder2() {
         Log.d(TAG, "testCreateSaveFolder2");
         subTestCreateSaveFolder(false, "OpenCameraTest/", true);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests taking a photo with a new save folder.
      */
-    public void testCreateSaveFolder3() {
+    /*public void testCreateSaveFolder3() {
         Log.d(TAG, "testCreateSaveFolder3");
         subTestCreateSaveFolder(false, "OpenCameraTest_a/OpenCameraTest_b", true);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests taking a photo with a new save folder.
      */
-    @SuppressLint("SdCardPath")
+    /*@SuppressLint("SdCardPath")
     public void testCreateSaveFolder4() {
         Log.d(TAG, "testCreateSaveFolder4");
 
@@ -10615,26 +10622,28 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
 
         subTestCreateSaveFolder(false, "/sdcard/Pictures/OpenCameraTest", true);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests taking a photo with a new save folder.
      */
-    public void testCreateSaveFolderUnicode() {
+    /*public void testCreateSaveFolderUnicode() {
         Log.d(TAG, "testCreateSaveFolderUnicode");
         subTestCreateSaveFolder(false, "éúíóá!£$%^&()", true);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests taking a photo with a new save folder.
      */
-    public void testCreateSaveFolderEmpty() {
+    /*public void testCreateSaveFolderEmpty() {
         Log.d(TAG, "testCreateSaveFolderEmpty");
         subTestCreateSaveFolder(false, "", false);
-    }
+    }*/
 
     /** Tests taking a photo with a new save folder.
      *  If this test fails, make sure we've manually selected that folder (as permission can't be given through the test framework).
      */
-    public void testCreateSaveFolderSAF() {
+    /*public void testCreateSaveFolderSAF() {
         Log.d(TAG, "testCreateSaveFolderSAF");
 
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
@@ -10643,7 +10652,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
 
         subTestCreateSaveFolder(true, "content://com.android.externalstorage.documents/tree/primary%3ADCIM", true);
-    }
+    }*/
 
     // moved to InstrumentedTest
     /** Tests code for checking existing non-SAF save locations, when updating to scoped storage.
@@ -12189,7 +12198,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestTakePhotoContinuousBurst(true);
     }
 
-    private void subTestTakePhotoPanorama(boolean to_max, boolean cancel, boolean cancel_by_settings) throws InterruptedException {
+    // moved to InstrumentedTest
+    /*private void subTestTakePhotoPanorama(boolean to_max, boolean cancel, boolean cancel_by_settings) throws InterruptedException {
         Log.d(TAG, "subTestTakePhotoPanorama");
         setToDefault();
 
@@ -12360,13 +12370,14 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int n_new_files = getNFiles() - n_files;
         Log.d(TAG, "n_new_files: " + n_new_files);
         assertEquals(n_new_files, (cancel ? 0 : 1));
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Test for panorama photo mode.
      * Can fail on Android emulator due to failing to create panorama image from identical set of
      * images (since we don't actually move the camera).
      */
-    public void testTakePhotoPanorama() throws InterruptedException {
+    /*public void testTakePhotoPanorama() throws InterruptedException {
         Log.d(TAG, "testTakePhotoPanorama");
 
         boolean has_zoom = mPreview.supportsZoom(); // record before switching to panorama mode, so we check if zoom is available (this will be false once in panorama mode)
@@ -12395,25 +12406,27 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertTrue(mPreview.isVideo());
         zoomSeekBar = mActivity.findViewById(net.sourceforge.opencamera.R.id.zoom_seekbar);
         assertEquals(zoomSeekBar.getVisibility(), has_zoom ? View.VISIBLE : View.INVISIBLE);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Test for panorama photo mode, taking max number of panorama shots.
      * Can fail on Android emulator due to failing to create panorama image from identical set of
      * images (since we don't actually move the camera).
      */
-    public void testTakePhotoPanoramaMax() throws InterruptedException {
+    /*public void testTakePhotoPanoramaMax() throws InterruptedException {
         Log.d(TAG, "testTakePhotoPanoramaMax");
 
         subTestTakePhotoPanorama(true, false, false);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Test for panorama photo mode, but cancelling.
      */
-    public void testTakePhotoPanoramaCancel() throws InterruptedException {
+    /*public void testTakePhotoPanoramaCancel() throws InterruptedException {
         Log.d(TAG, "testTakePhotoPanoramaCancel");
 
         subTestTakePhotoPanorama(false, true, false);
-    }
+    }*/
 
     /* Test for panorama photo mode, but cancelling by going to settings.
      * No longer relevant now that we hide the Settings while taking photo.

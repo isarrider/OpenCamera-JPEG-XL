@@ -16,7 +16,7 @@ public class MainTests {
         TestSuite suite = new TestSuite(MainTests.class.getName());
         // put these tests first as they require various permissions be allowed, that can only be set by user action
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSwitchVideo"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLocationSettings"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLocationSettings"));
         // other tests:
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testScopedStorageChecks1"));
         if( !TestUtils.test_camera2 ) {
@@ -24,20 +24,20 @@ public class MainTests {
             //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testScopedStorageChecks3"));
         }
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testScopedStorageChecks4"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPause"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testImmediatelyQuit"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testStartCameraPreviewCount"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPause"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testImmediatelyQuit"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testStartCameraPreviewCount"));
         if( !TestUtils.test_camera2 ) {
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testCamera2PrefUpgrade"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSaveModes"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFlashVideoMode"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testCamera2PrefUpgrade")); // no longer autotest, as only relevant for old versions
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSaveModes"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFlashVideoMode"));
             //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSaveFlashTorchSwitchCamera"));
         }
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFlashStartup"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFlashStartup2"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFlashStartup"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFlashStartup2"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testHDRRestart"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPreviewSize"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPreviewSizeWYSIWYG"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPreviewSize"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPreviewSizeWYSIWYG"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testResolutionMaxMP"));
         if( TestUtils.test_camera2 ) {
             suite.addTest(TestSuite.createTest(MainActivityTest.class, "testResolutionBurst"));
@@ -61,7 +61,7 @@ public class MainTests {
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testContinuousPictureFocus"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testContinuousPictureRepeatTouch"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testContinuousPictureSwitchAuto"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testContinuousVideoFocusForPhoto"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testContinuousVideoFocusForPhoto")); // no longer autotest, as only relevant for old versions
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testStartupAutoFocus"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSaveQuality"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testZoom"));
