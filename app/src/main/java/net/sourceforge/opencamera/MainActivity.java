@@ -4135,6 +4135,9 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         galleryButton.setImageResource(R.drawable.baseline_photo_library_white_48);
         // workaround for setImageResource also resetting padding, Android bug
         galleryButton.setPadding(left, top, right, bottom);
+        if( gallery_bitmap != null ) {
+            gallery_bitmap.recycle();
+        }
         gallery_bitmap = null;
     }
 
@@ -4154,6 +4157,9 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         }
         ImageButton galleryButton = this.findViewById(R.id.gallery);
         galleryButton.setImageBitmap(thumbnail);
+        if( gallery_bitmap != null ) {
+            gallery_bitmap.recycle();
+        }
         gallery_bitmap = thumbnail;
     }
 
