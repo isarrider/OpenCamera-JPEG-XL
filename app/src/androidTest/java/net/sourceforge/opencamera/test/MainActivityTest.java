@@ -8485,9 +8485,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
     }
 
+    // moved to InstrumentedTest
     /* Tests that selecting a new flash and focus option, then reopening the popup menu, still has the correct option highlighted.
      */
-    public void testPopup() {
+    /*public void testPopup() {
         Log.d(TAG, "testPopup");
         setToDefault();
 
@@ -8513,11 +8514,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         pauseAndResume();
         openPopupMenu();
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Tests against a bug where popup wouldn't show with left UI placement, due to 0 popup view height.
      */
-    public void testPopupLeftLayout() {
+    /*public void testPopupLeftLayout() {
         Log.d(TAG, "testPopupLeftLayout");
 
         setToDefault();
@@ -8561,7 +8563,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(popup_height, new_popup_height);
         assertEquals(popup_width, test_popup_width);
         assertEquals(popup_height, test_popup_height);
-    }
+    }*/
 
     /* Tests with ui_right vs ui_top layout.
      */

@@ -344,6 +344,21 @@ public class InstrumentedTest {
         Log.d(TAG, "popup is now open");
     }
 
+    private void closePopupMenu() {
+        Log.d(TAG, "closePopupMenu");
+        assertTrue( getActivityValue(MainActivity::popupIsOpen) );
+        onView(withId(R.id.popup)).check(matches(isDisplayed()));
+        onView(withId(R.id.popup)).perform(click());
+
+        Log.d(TAG, "wait for popup to close");
+
+        boolean done = false;
+        while( !done ) {
+            done = !getActivityValue(MainActivity::popupIsOpen);
+        }
+        Log.d(TAG, "popup is now closed");
+    }
+
     private void switchToFlashValue(String required_flash_value) {
         Log.d(TAG, "switchToFlashValue: "+ required_flash_value);
         boolean supports_flash = getActivityValue(activity -> activity.getPreview().supportsFlash());
@@ -8102,6 +8117,94 @@ public class InstrumentedTest {
         assertFalse(mPreview.hasFocusArea());
         assertNull(mPreview.getCameraController().getFocusAreas());
         assertNull(mPreview.getCameraController().getMeteringAreas());*/
+    }
+
+    /* Tests that selecting a new flash and focus option, then reopening the popup menu, still has the correct option highlighted.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testPopup() {
+        Log.d(TAG, "testPopup");
+        setToDefault();
+
+        switchToFlashValue("flash_off");
+        switchToFlashValue("flash_on");
+
+        if( getActivityValue(activity -> activity.getPreview().supportsFocus()) ) {
+            if( getActivityValue(activity -> activity.getPreview().getSupportedFocusValues().contains("focus_mode_macro")) ) {
+                switchToFocusValue("focus_mode_macro");
+            }
+            else if( getActivityValue(activity -> activity.getPreview().getSupportedFocusValues().contains("focus_mode_infinity")) ) {
+                switchToFocusValue("focus_mode_infinity");
+            }
+
+            if( getActivityValue(activity -> activity.getPreview().getSupportedFocusValues().contains("focus_mode_auto")) ) {
+                switchToFocusValue("focus_mode_auto");
+            }
+        }
+
+        // now open popup, pause and resume, then reopen popup
+        // this tests against a crash, if we don't remove the popup from the popup container in MainUI.destroyPopup()
+        openPopupMenu();
+
+        pauseAndResume();
+        openPopupMenu();
+    }
+
+    /* Tests against a bug where popup wouldn't show with left UI placement, due to 0 popup view height.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testPopupLeftLayout() {
+        Log.d(TAG, "testPopupLeftLayout");
+
+        setToDefault();
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.UIPlacementPreferenceKey, "ui_left");
+            editor.apply();
+        });
+        updateForSettings();
+
+        View popup_view = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.popup_container));
+
+        openPopupMenu();
+
+        int popup_width = popup_view.getWidth();
+        int popup_height = popup_view.getHeight();
+        int test_popup_width = getActivityValue(activity -> activity.getMainUI().test_saved_popup_width);
+        int test_popup_height = getActivityValue(activity -> activity.getMainUI().test_saved_popup_height);
+
+        Log.d(TAG, "popup_width: " + popup_width);
+        Log.d(TAG, "popup_height: " + popup_height);
+        Log.d(TAG, "test_popup_width: " + test_popup_width);
+        Log.d(TAG, "test_popup_height: " + test_popup_height);
+
+        assertTrue(popup_width > 0);
+        assertTrue(popup_height > 0);
+        assertEquals(popup_width, test_popup_width);
+        assertEquals(popup_height, test_popup_height);
+
+        // now reopen popup view, and check the same dimensions
+        closePopupMenu();
+
+        openPopupMenu();
+
+        int new_popup_width = popup_view.getWidth();
+        int new_popup_height = popup_view.getHeight();
+        test_popup_width = getActivityValue(activity -> activity.getMainUI().test_saved_popup_width);
+        test_popup_height = getActivityValue(activity -> activity.getMainUI().test_saved_popup_height);
+
+        Log.d(TAG, "new_popup_width: " + new_popup_width);
+        Log.d(TAG, "new_popup_height: " + new_popup_height);
+        Log.d(TAG, "test_popup_width: " + test_popup_width);
+        Log.d(TAG, "test_popup_height: " + test_popup_height);
+
+        assertEquals(popup_width, new_popup_width);
+        assertEquals(popup_height, new_popup_height);
+        assertEquals(popup_width, test_popup_width);
+        assertEquals(popup_height, test_popup_height);
     }
 
     /** Tests behaviour of the MainActivity.OnApplyWindowInsetsListener() for edge-to-edge mode on
