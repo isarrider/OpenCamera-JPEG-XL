@@ -38,12 +38,12 @@ public class MainTests {
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testHDRRestart"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPreviewSize"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPreviewSizeWYSIWYG"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testResolutionMaxMP"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testResolutionMaxMP"));
         if( TestUtils.test_camera2 ) {
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testResolutionBurst"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testResolutionBurst"));
         }
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testAutoFocus"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testAutoFocusCorners"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testAutoFocus"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testAutoFocusCorners"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPopup"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPopupLeftLayout"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testRightLayout"));

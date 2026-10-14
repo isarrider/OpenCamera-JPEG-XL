@@ -1037,7 +1037,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
     }*/
 
-    private void subTestResolutionMaxMP(String photo_mode_preference, MyApplicationInterface.PhotoMode photo_mode, int max_mp, boolean test_change_resolution, boolean expect_reduce_resolution, boolean expect_supports_burst) {
+    // moved to InstrumentedTest
+    /*private void subTestResolutionMaxMP(String photo_mode_preference, MyApplicationInterface.PhotoMode photo_mode, int max_mp, boolean test_change_resolution, boolean expect_reduce_resolution, boolean expect_supports_burst) {
         Log.d(TAG, "subTestResolutionMaxMP");
         Log.d(TAG, "    photo_mode_preference: " + photo_mode_preference);
         Log.d(TAG, "    photo_mode: " + photo_mode);
@@ -1165,11 +1166,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             editor.apply();
             updateForSettings();
         }
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Ensures that we enforce a maximum resolution correctly in some photo modes.
      */
-    public void testResolutionMaxMP() {
+    /*public void testResolutionMaxMP() {
         Log.d(TAG, "testResolutionMaxMP");
 
         setToDefault();
@@ -1194,11 +1196,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             subTestResolutionMaxMP("preference_photo_mode_dro", MyApplicationInterface.PhotoMode.DRO, max_mp, false, false, false);
             subTestResolutionMaxMP("preference_photo_mode_dro", MyApplicationInterface.PhotoMode.DRO, max_mp, true, false, false);
         }
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Ensures that we handle correctly when the largest resolution doesn't support burst.
      */
-    public void testResolutionBurst() {
+    /*public void testResolutionBurst() {
         Log.d(TAG, "testResolutionBurst");
 
         if( !mPreview.usingCamera2API() ) {
@@ -1243,7 +1246,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             subTestResolutionMaxMP("preference_photo_mode_fast_burst", MyApplicationInterface.PhotoMode.FastBurst, max_mp, false, true, true);
             subTestResolutionMaxMP("preference_photo_mode_fast_burst", MyApplicationInterface.PhotoMode.FastBurst, max_mp, true, true, true);
         }
-    }
+    }*/
 
     /* Tests camera error handling.
      */
@@ -1261,9 +1264,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertNull(mPreview.getCameraController());
     }
 
+    // moved to InstrumentedTest
     /* Various tests for auto-focus.
      */
-    public void testAutoFocus() throws InterruptedException {
+    /*public void testAutoFocus() throws InterruptedException {
         Log.d(TAG, "testAutoFocus");
         setToDefault();
 
@@ -1412,7 +1416,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
                 break;
             }
         }
-    }
+    }*/
 
     /* Test we do startup autofocus as expected depending on focus mode.
      */
@@ -1485,10 +1489,11 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
     }
 
+    // moved to InstrumentedTest
     /* Test doing touch to auto-focus region by swiping to all four corners works okay.
      * Update: now only do one corner, due to complications with different orientations and devices.
      */
-    public void testAutoFocusCorners() {
+    /*public void testAutoFocusCorners() {
         Log.d(TAG, "testAutoFocusCorners");
         setToDefault();
         {
@@ -1532,43 +1537,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertFalse(mPreview.hasFocusArea());
         assertNull(mPreview.getCameraController().getFocusAreas());
         assertNull(mPreview.getCameraController().getMeteringAreas());
-
-        // skip top-right, as in portrait orientation we'd conflict with settings button
-        /*Log.d(TAG, "top-right");
-        TouchUtils.drag(MainActivityTest.this, gui_location[0]+width-1-large_step_dist_c, gui_location[0]+width-1, gui_location[1]+large_step_dist_c, gui_location[1], step_count_c);
-        assertFalse(mPreview.hasFocusArea());
-        assertNull(mPreview.getCameraController().getFocusAreas());
-        assertNull(mPreview.getCameraController().getMeteringAreas());*/
-
-        // skip bottom right, conflicts with zoom on various devices
-        // but note in portrait mode, this is bottom-left that we need to skip
-        // update: and in portrait mode, that now conflicts with settings, so we just skip this too
-
-        /*if( mActivity.getSystemOrientation() == MainActivity.SystemOrientation.PORTRAIT ) {
-            Log.d(TAG, "bottom-right");
-            TouchUtils.drag(MainActivityTest.this, gui_location[0]+width-1-step_dist_c, gui_location[0]+width-1, gui_location[1]+height-1-step_dist_c, gui_location[1]+height-1, step_count_c);
-            assertTrue(mPreview.hasFocusArea());
-            assertNotNull(mPreview.getCameraController().getFocusAreas());
-            assertEquals(1, mPreview.getCameraController().getFocusAreas().size());
-            assertNotNull(mPreview.getCameraController().getMeteringAreas());
-            assertEquals(1, mPreview.getCameraController().getMeteringAreas().size());
-        }
-        else {
-            Log.d(TAG, "bottom-left");
-            TouchUtils.drag(MainActivityTest.this, gui_location[0]+step_dist_c, gui_location[0], gui_location[1]+height-1-step_dist_c, gui_location[1]+height-1, step_count_c);
-            assertTrue(mPreview.hasFocusArea());
-            assertNotNull(mPreview.getCameraController().getFocusAreas());
-            assertEquals(1, mPreview.getCameraController().getFocusAreas().size());
-            assertNotNull(mPreview.getCameraController().getMeteringAreas());
-            assertEquals(1, mPreview.getCameraController().getMeteringAreas().size());
-        }*/
-
-        mPreview.clearFocusAreas();
-        assertFalse(mPreview.hasFocusArea());
-        assertNull(mPreview.getCameraController().getFocusAreas());
-        assertNull(mPreview.getCameraController().getMeteringAreas());
-
-    }
+    }*/
 
     /* Test face detection, and that we don't get the focus/metering areas set.
      */

@@ -7586,6 +7586,524 @@ public class InstrumentedTest {
         }
     }
 
+    private void subTestResolutionMaxMP(String photo_mode_preference, MyApplicationInterface.PhotoMode photo_mode, int max_mp, boolean test_change_resolution, boolean expect_reduce_resolution, boolean expect_supports_burst) {
+        Log.d(TAG, "subTestResolutionMaxMP");
+        Log.d(TAG, "    photo_mode_preference: " + photo_mode_preference);
+        Log.d(TAG, "    photo_mode: " + photo_mode);
+        Log.d(TAG, "    max_mp: " + max_mp);
+        Log.d(TAG, "    test_change_resolution: " + test_change_resolution);
+
+        assertSame(getActivityValue(activity -> activity.getApplicationInterface().getPhotoMode()), MyApplicationInterface.PhotoMode.Standard);
+
+        CameraController.Size std_size = getActivityValue(activity -> activity.getPreview().getCurrentPictureSize());
+        assertNotNull(std_size);
+        Log.d(TAG, "std_size: " + std_size.width + " x " + std_size.height);
+
+        final List<CameraController.Size> all_picture_sizes =
+                new ArrayList<>(getActivityValue(activity -> activity.getPreview().getSupportedPictureSizes(false)));
+        final List<CameraController.Size> std_picture_sizes =
+                new ArrayList<>(getActivityValue(activity -> activity.getPreview().getSupportedPictureSizes(true)));
+
+        assertEquals(all_picture_sizes, std_picture_sizes);
+        assertTrue(all_picture_sizes.contains(std_size));
+
+        // switch to the photo mode and check we reduce the resolution
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.PhotoModePreferenceKey, photo_mode_preference);
+            editor.apply();
+        });
+        updateForSettings();
+        assertSame(getActivityValue(activity -> activity.getApplicationInterface().getPhotoMode()), photo_mode);
+
+        CameraController.Size new_size = getActivityValue(activity -> activity.getPreview().getCurrentPictureSize());
+        Log.d(TAG, "new_size: " + new_size.width + " x " + new_size.height);
+
+        if( expect_reduce_resolution ) {
+            assertNotEquals(new_size, std_size);
+            assertTrue(new_size.width * new_size.height <= max_mp);
+        }
+        else {
+            assertEquals(new_size, std_size);
+        }
+
+        if( expect_supports_burst ) {
+            assertTrue(new_size.supports_burst);
+        }
+
+        final List<CameraController.Size> all_picture_sizes_new =
+                new ArrayList<>(getActivityValue(activity -> activity.getPreview().getSupportedPictureSizes(false)));
+        final List<CameraController.Size> picture_sizes_new =
+                new ArrayList<>(getActivityValue(activity -> activity.getPreview().getSupportedPictureSizes(true)));
+
+        assertEquals(all_picture_sizes, all_picture_sizes_new);
+
+        if( expect_reduce_resolution ) {
+            assertTrue(picture_sizes_new.size() < all_picture_sizes.size());
+            // check the filtered modes are a subset of all of them
+            assertTrue(all_picture_sizes.containsAll(picture_sizes_new));
+            // check all of the filtered modes satisfy the max_mp
+            for(CameraController.Size size : picture_sizes_new) {
+                assertTrue(size.width * size.height <= max_mp);
+            }
+        }
+        else {
+            assertEquals(all_picture_sizes, picture_sizes_new);
+        }
+
+        if( expect_supports_burst ) {
+            // check all of the filtered modes support burst
+            for(CameraController.Size size : picture_sizes_new) {
+                assertTrue(size.supports_burst);
+            }
+        }
+
+        // check the filtered modes include the chosen mode
+        assertTrue(picture_sizes_new.contains(new_size));
+
+        // pause and resume, check resolutions unchanged
+        pauseAndResume();
+        assertSame(getActivityValue(activity -> activity.getApplicationInterface().getPhotoMode()), photo_mode);
+
+        CameraController.Size new_size2 = getActivityValue(activity -> activity.getPreview().getCurrentPictureSize());
+        assertEquals(new_size, new_size2);
+
+        final List<CameraController.Size> all_picture_sizes_new2 =
+                new ArrayList<>(getActivityValue(activity -> activity.getPreview().getSupportedPictureSizes(false)));
+        final List<CameraController.Size> picture_sizes_new2 =
+                new ArrayList<>(getActivityValue(activity -> activity.getPreview().getSupportedPictureSizes(true)));
+
+        assertEquals(all_picture_sizes_new, all_picture_sizes_new2);
+        assertEquals(picture_sizes_new, picture_sizes_new2);
+
+        CameraController.Size change_to_size = null;
+        String settings_size = "";
+
+        if( test_change_resolution ) {
+            // test changing the resolution in the new mode
+
+            // save old resolution
+            settings_size = getActivityValue(activity ->
+                    PreferenceManager.getDefaultSharedPreferences(activity)
+                            .getString(PreferenceKeys.getResolutionPreferenceKey(
+                                    activity.getPreview().getCameraId(),
+                                    activity.getApplicationInterface().getCameraIdSPhysicalPref()), ""));
+
+            // find a different resolution
+            for(CameraController.Size size : picture_sizes_new) {
+                if( !size.equals(new_size) ) {
+                    change_to_size = size;
+                    break;
+                }
+            }
+            assertNotNull(change_to_size);
+
+            Log.d(TAG, "set size to " + change_to_size.width + " x " + change_to_size.height);
+
+            CameraController.Size change_to_size_f = change_to_size;
+            mActivityRule.getScenario().onActivity(activity -> {
+                SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+                SharedPreferences.Editor editor = settings.edit();
+                editor.putString(
+                        PreferenceKeys.getResolutionPreferenceKey(
+                                activity.getPreview().getCameraId(),
+                                activity.getApplicationInterface().getCameraIdSPhysicalPref()),
+                        change_to_size_f.width + " " + change_to_size_f.height);
+                editor.apply();
+            });
+            updateForSettings();
+
+            CameraController.Size new_size3 = getActivityValue(activity -> activity.getPreview().getCurrentPictureSize());
+            assertEquals(change_to_size, new_size3);
+            assertNotEquals(new_size, new_size3);
+        }
+
+        // switch back to STD, and check we return to the original resolution (or not, if test_change_resolution==true)
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_std");
+            editor.apply();
+        });
+        updateForSettings();
+
+        assertSame(getActivityValue(activity -> activity.getApplicationInterface().getPhotoMode()),
+                MyApplicationInterface.PhotoMode.Standard);
+
+        new_size = getActivityValue(activity -> activity.getPreview().getCurrentPictureSize());
+
+        if( test_change_resolution ) {
+            assertEquals(change_to_size, new_size);
+        }
+        else {
+            assertEquals(std_size, new_size);
+        }
+
+        final List<CameraController.Size> all_picture_sizes2 =
+                new ArrayList<>(getActivityValue(activity -> activity.getPreview().getSupportedPictureSizes(false)));
+        final List<CameraController.Size> std_picture_sizes2 =
+                new ArrayList<>(getActivityValue(activity -> activity.getPreview().getSupportedPictureSizes(true)));
+
+        assertEquals(all_picture_sizes, all_picture_sizes2);
+        assertEquals(all_picture_sizes, std_picture_sizes2);
+        assertTrue(std_picture_sizes2.contains(new_size));
+
+        final String settings_size_f = settings_size;
+        if( test_change_resolution ) {
+            // set back, so we don't confuse later parts of the test
+            mActivityRule.getScenario().onActivity(activity -> {
+                SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+                SharedPreferences.Editor editor = settings.edit();
+                editor.putString(
+                        PreferenceKeys.getResolutionPreferenceKey(
+                                activity.getPreview().getCameraId(),
+                                activity.getApplicationInterface().getCameraIdSPhysicalPref()),
+                        settings_size_f);
+                editor.apply();
+            });
+            updateForSettings();
+        }
+    }
+
+    /* Ensures that we enforce a maximum resolution correctly in some photo modes.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testResolutionMaxMP() {
+        Log.d(TAG, "testResolutionMaxMP");
+
+        setToDefault();
+
+        CameraController.Size std_size = getActivityValue(activity -> activity.getPreview().getCurrentPictureSize());
+        assertNotNull(std_size);
+        Log.d(TAG, "std_size: " + std_size.width + " x " + std_size.height);
+
+        int max_mp = (std_size.width*std_size.height-100);
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.getApplicationInterface().test_max_mp = max_mp;
+            Log.d(TAG, "test_max_mp: " + activity.getApplicationInterface().test_max_mp);
+        });
+
+        if( getActivityValue(activity -> activity.supportsHDR()) ) {
+            subTestResolutionMaxMP("preference_photo_mode_hdr", MyApplicationInterface.PhotoMode.HDR, max_mp, false, true, true);
+            subTestResolutionMaxMP("preference_photo_mode_hdr", MyApplicationInterface.PhotoMode.HDR, max_mp, true, true, true);
+        }
+        if( getActivityValue(activity -> activity.supportsNoiseReduction()) ) {
+            subTestResolutionMaxMP("preference_photo_mode_noise_reduction", MyApplicationInterface.PhotoMode.NoiseReduction, max_mp, false, true, true);
+            subTestResolutionMaxMP("preference_photo_mode_noise_reduction", MyApplicationInterface.PhotoMode.NoiseReduction, max_mp, true, true, true);
+        }
+        if( getActivityValue(activity -> activity.supportsDRO()) ) {
+            subTestResolutionMaxMP("preference_photo_mode_dro", MyApplicationInterface.PhotoMode.DRO, max_mp, false, false, false);
+            subTestResolutionMaxMP("preference_photo_mode_dro", MyApplicationInterface.PhotoMode.DRO, max_mp, true, false, false);
+        }
+    }
+
+    /* Ensures that we handle correctly when the largest resolution doesn't support burst.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testResolutionBurst() {
+        Log.d(TAG, "testResolutionBurst");
+
+        if( !getActivityValue(activity -> activity.getPreview().usingCamera2API()) ) {
+            Log.d(TAG, "test requires camera2 api");
+            return;
+        }
+
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> activity.getPreview().test_burst_resolution = true);
+        pauseAndResume(); // needed for test_burst_resolution to take effect
+
+        CameraController.Size std_size = getActivityValue(activity -> activity.getPreview().getCurrentPictureSize());
+        // check the test_burst_resolution flag took effect:
+        assertFalse(std_size.supports_burst);
+
+        // now find the maximum mp that supports burst
+        final List<CameraController.Size> all_picture_sizes =
+                new ArrayList<>(getActivityValue(activity -> activity.getPreview().getSupportedPictureSizes(false)));
+
+        int max_mp = 0;
+        for(CameraController.Size size : all_picture_sizes) {
+            if( size.supports_burst ) {
+                int mp = size.width * size.height;
+                max_mp = Math.max(max_mp, mp);
+            }
+        }
+        Log.d(TAG, "max_mp: " + max_mp);
+        assertTrue(max_mp < std_size.width * std_size.height);
+
+        if( getActivityValue(activity -> activity.supportsHDR()) ) {
+            subTestResolutionMaxMP("preference_photo_mode_hdr", MyApplicationInterface.PhotoMode.HDR, max_mp, false, true, true);
+            subTestResolutionMaxMP("preference_photo_mode_hdr", MyApplicationInterface.PhotoMode.HDR, max_mp, true, true, true);
+        }
+        if( getActivityValue(activity -> activity.supportsNoiseReduction()) ) {
+            subTestResolutionMaxMP("preference_photo_mode_noise_reduction", MyApplicationInterface.PhotoMode.NoiseReduction, max_mp, false, true, true);
+            subTestResolutionMaxMP("preference_photo_mode_noise_reduction", MyApplicationInterface.PhotoMode.NoiseReduction, max_mp, true, true, true);
+        }
+        if( getActivityValue(activity -> activity.supportsDRO()) ) {
+            subTestResolutionMaxMP("preference_photo_mode_dro", MyApplicationInterface.PhotoMode.DRO, max_mp, false, false, false);
+            subTestResolutionMaxMP("preference_photo_mode_dro", MyApplicationInterface.PhotoMode.DRO, max_mp, true, false, false);
+        }
+        if( getActivityValue(activity -> activity.supportsFastBurst()) ) {
+            subTestResolutionMaxMP("preference_photo_mode_fast_burst", MyApplicationInterface.PhotoMode.FastBurst, max_mp, false, true, true);
+            subTestResolutionMaxMP("preference_photo_mode_fast_burst", MyApplicationInterface.PhotoMode.FastBurst, max_mp, true, true, true);
+        }
+    }
+
+    /* Various tests for auto-focus.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testAutoFocus() throws InterruptedException {
+        Log.d(TAG, "testAutoFocus");
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsFocus()) ) {
+            return;
+        }
+
+        int saved_count = 0; // set to 0 rather than count_cameraAutoFocus, as on Galaxy Nexus, it can happen that startup autofocus has already occurred by the time we reach here
+        Log.d(TAG, "saved_count: " + saved_count);
+        switchToFocusValue("focus_mode_auto");
+
+        assertFalse(getActivityValue(activity -> activity.getPreview().hasFocusArea()));
+        assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas()));
+        assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas()));
+
+        Thread.sleep(2000); // wait until autofocus startup (and for toasts to clear, for Android 10+ toast behaviour)
+        Log.d(TAG, "1 count_cameraAutoFocus: " + getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus) + " compare to saved_count: " + saved_count);
+        assertEquals(saved_count + 1, (int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+        assertFalse(getActivityValue(activity -> activity.getPreview().hasFocusArea()));
+        assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas()));
+        assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas()));
+
+        // touch to auto-focus with focus area
+        saved_count = getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus);
+        Log.d(TAG, "about to touch preview to auto-focus");
+        onView(withId(net.sourceforge.opencamera.R.id.preview)).perform(click());
+        Log.d(TAG, "done touch preview to auto-focus");
+        Log.d(TAG, "2 count_cameraAutoFocus: " + getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus) + " compare to saved_count: " + saved_count);
+        assertEquals(saved_count + 1, (int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+        assertTrue(getActivityValue(activity -> activity.getPreview().hasFocusArea()));
+        assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas()));
+        assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas().size()));
+        assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas()));
+        assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas().size()));
+
+        saved_count = getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus);
+        // test selecting same mode doesn't set off an autofocus or reset the focus area
+        switchToFocusValue("focus_mode_auto");
+        Log.d(TAG, "3 count_cameraAutoFocus: " + getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count);
+        assertTrue(getActivityValue(activity -> activity.getPreview().hasFocusArea()));
+        assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas()));
+        assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas().size()));
+        assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas()));
+        assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas().size()));
+
+        if( getActivityValue(activity -> activity.getPreview().getSupportedFocusValues().contains("focus_mode_macro")) ) {
+            saved_count = getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus);
+            // test switching mode sets off an autofocus, and resets the focus area
+            switchToFocusValue("focus_mode_macro");
+            Log.d(TAG, "4 count_cameraAutoFocus: " + getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+            assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count + 1);
+            assertFalse(getActivityValue(activity -> activity.getPreview().hasFocusArea()));
+            assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas()));
+            assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas()));
+        }
+
+        saved_count = getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus);
+        // switching to focus locked shouldn't set off an autofocus
+        switchToFocusValue("focus_mode_locked");
+        Log.d(TAG, "5 count_cameraAutoFocus: " + getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count);
+
+        saved_count = getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus);
+        // touch to focus should autofocus
+        Thread.sleep(2000);
+        onView(withId(net.sourceforge.opencamera.R.id.preview)).perform(click());
+        Log.d(TAG, "6 count_cameraAutoFocus: " + getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count + 1);
+
+        saved_count = getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus);
+        // switching to focus continuous shouldn't set off an autofocus
+        switchToFocusValue("focus_mode_continuous_picture");
+        Log.d(TAG, "7 count_cameraAutoFocus: " + getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+        assertFalse(getActivityValue(activity -> activity.getPreview().isFocusWaiting()));
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count);
+
+        // but touch to focus should
+        Thread.sleep(2000);
+        onView(withId(net.sourceforge.opencamera.R.id.preview)).perform(click());
+        Log.d(TAG, "8 count_cameraAutoFocus: " + getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count + 1);
+        assertTrue(getActivityValue(activity -> activity.getPreview().hasFocusArea()));
+        assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas()));
+        assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas().size()));
+        assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas()));
+        assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas().size()));
+
+        switchToFocusValue("focus_mode_locked"); // change to a mode that isn't auto (so that the first iteration of the next loop will set of an autofocus, due to changing the focus mode)
+        List<String> supported_focus_values = getActivityValue(activity -> activity.getPreview().getSupportedFocusValues());
+        assertNotNull(supported_focus_values);
+        assertTrue(supported_focus_values.size() > 1);
+
+        for(String supported_focus_value : supported_focus_values) {
+            Log.d(TAG, "supported_focus_value: " + supported_focus_value);
+            saved_count = getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus);
+            Log.d(TAG, "saved autofocus count: " + saved_count);
+
+            switchToFocusValue(supported_focus_value);
+
+            assertFalse(getActivityValue(activity -> activity.getPreview().hasFocusArea()));
+            assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas()));
+            assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas()));
+
+            // test that switching focus mode sets off an autofocus in focus auto or macro mode
+            String focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
+            Log.d(TAG, "changed focus_value to: "+ focus_value);
+            Log.d(TAG, "count_cameraAutoFocus: " + getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+
+            if( focus_value.equals("focus_mode_auto") || focus_value.equals("focus_mode_macro") ) {
+                assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count + 1);
+            }
+            else {
+                assertFalse(getActivityValue(activity -> activity.getPreview().isFocusWaiting()));
+                assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count);
+            }
+
+            // test that touch to auto-focus region only works in focus auto, macro or continuous mode, and that we set off an autofocus for focus auto and macro
+            // test that touch to set metering area works in any focus mode
+            saved_count = getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus);
+            Thread.sleep(2000);
+            onView(withId(net.sourceforge.opencamera.R.id.preview)).perform(click());
+            Log.d(TAG, "count_cameraAutoFocus: " + getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+
+            if( focus_value.equals("focus_mode_auto") || focus_value.equals("focus_mode_macro") || focus_value.equals("focus_mode_continuous_picture") || focus_value.equals("focus_mode_continuous_video") ) {
+                if( focus_value.equals("focus_mode_continuous_picture") || focus_value.equals("focus_mode_continuous_video") ) {
+                    assertFalse(getActivityValue(activity -> activity.getPreview().isFocusWaiting()));
+                    assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count);
+                }
+                else {
+                    assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count + 1);
+                }
+                assertTrue(getActivityValue(activity -> activity.getPreview().hasFocusArea()));
+                assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas()));
+                assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas().size()));
+                assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas()));
+                assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas().size()));
+            }
+            else {
+                assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count);
+                assertFalse(getActivityValue(activity -> activity.getPreview().hasFocusArea()));
+                assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas()));
+                assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas()));
+                assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas().size()));
+            }
+
+            // also check that focus mode is unchanged
+            assertEquals(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue()), focus_value);
+
+            if( focus_value.equals("focus_mode_auto") ) {
+                break;
+            }
+        }
+    }
+
+    /* Test doing touch to auto-focus region by swiping to all four corners works okay.
+     * Update: now only do one corner, due to complications with different orientations and devices.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testAutoFocusCorners() {
+        Log.d(TAG, "testAutoFocusCorners");
+        setToDefault();
+        {
+            // icons along top mode interferes with doing the touch at corners (e.g., on Galaxy Nexus)
+            mActivityRule.getScenario().onActivity(activity -> {
+                SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+                SharedPreferences.Editor editor = settings.edit();
+                editor.putString(PreferenceKeys.UIPlacementPreferenceKey, "ui_right");
+                editor.apply();
+            });
+            updateForSettings();
+        }
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsFocus()) ) {
+            return;
+        }
+
+        int [] gui_location = new int[2];
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.getPreview().getView().getLocationOnScreen(gui_location);
+        });
+        Log.d(TAG, "gui_location: " + Arrays.toString(gui_location));
+
+        final int step_dist_c = 2;
+        final float scale = getActivityValue(activity -> activity.getResources().getDisplayMetrics().density);
+        final int offset_dist_c = (int) (80 * scale + 0.5f); // convert dps to pixels
+        final int large_step_dist_c = (int) (80 * scale + 0.5f); // convert dps to pixels
+        final int step_count_c = 10;
+
+        int width = getActivityValue(activity -> activity.getPreview().getView().getWidth());
+        int height = getActivityValue(activity -> activity.getPreview().getView().getHeight());
+        Log.d(TAG, "preview size: " + width + " x " + height);
+
+        assertFalse(getActivityValue(activity -> activity.getPreview().hasFocusArea()));
+        assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas()));
+        assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas()));
+
+        Log.d(TAG, "top-left");
+        drag(net.sourceforge.opencamera.R.id.preview, gui_location[0] + offset_dist_c + step_dist_c, gui_location[0] + offset_dist_c, gui_location[1] + offset_dist_c + step_dist_c, gui_location[1] + offset_dist_c, step_count_c);
+        assertTrue(getActivityValue(activity -> activity.getPreview().hasFocusArea()));
+        assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas()));
+        assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas().size()));
+        assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas()));
+        assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas().size()));
+
+        mActivityRule.getScenario().onActivity(activity -> activity.getPreview().clearFocusAreas());
+        assertFalse(getActivityValue(activity -> activity.getPreview().hasFocusArea()));
+        assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas()));
+        assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas()));
+
+        // skip top-right, as in portrait orientation we'd conflict with settings button
+        /*Log.d(TAG, "top-right");
+        TouchUtils.drag(MainActivityTest.this, gui_location[0]+width-1-large_step_dist_c, gui_location[0]+width-1, gui_location[1]+large_step_dist_c, gui_location[1], step_count_c);
+        assertFalse(mPreview.hasFocusArea());
+        assertNull(mPreview.getCameraController().getFocusAreas());
+        assertNull(mPreview.getCameraController().getMeteringAreas());*/
+
+        // skip bottom right, conflicts with zoom on various devices
+        // but note in portrait mode, this is bottom-left that we need to skip
+        // update: and in portrait mode, that now conflicts with settings, so we just skip this too
+
+        /*if( mActivity.getSystemOrientation() == MainActivity.SystemOrientation.PORTRAIT ) {
+            Log.d(TAG, "bottom-right");
+            TouchUtils.drag(MainActivityTest.this, gui_location[0]+width-1-step_dist_c, gui_location[0]+width-1, gui_location[1]+height-1-step_dist_c, gui_location[1]+height-1, step_count_c);
+            assertTrue(mPreview.hasFocusArea());
+            assertNotNull(mPreview.getCameraController().getFocusAreas());
+            assertEquals(1, mPreview.getCameraController().getFocusAreas().size());
+            assertNotNull(mPreview.getCameraController().getMeteringAreas());
+            assertEquals(1, mPreview.getCameraController().getMeteringAreas().size());
+        }
+        else {
+            Log.d(TAG, "bottom-left");
+            TouchUtils.drag(MainActivityTest.this, gui_location[0]+step_dist_c, gui_location[0], gui_location[1]+height-1-step_dist_c, gui_location[1]+height-1, step_count_c);
+            assertTrue(mPreview.hasFocusArea());
+            assertNotNull(mPreview.getCameraController().getFocusAreas());
+            assertEquals(1, mPreview.getCameraController().getFocusAreas().size());
+            assertNotNull(mPreview.getCameraController().getMeteringAreas());
+            assertEquals(1, mPreview.getCameraController().getMeteringAreas().size());
+        }
+
+        mPreview.clearFocusAreas();
+        assertFalse(mPreview.hasFocusArea());
+        assertNull(mPreview.getCameraController().getFocusAreas());
+        assertNull(mPreview.getCameraController().getMeteringAreas());*/
+    }
+
     /** Tests behaviour of the MainActivity.OnApplyWindowInsetsListener() for edge-to-edge mode on
      *  Android 15.
      */
