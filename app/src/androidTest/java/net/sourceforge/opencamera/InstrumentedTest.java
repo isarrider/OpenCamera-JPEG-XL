@@ -298,7 +298,7 @@ public class InstrumentedTest {
     /** Replacement for TouchUtils.drag().
      */
     private void drag(int id, float fromX, float toX, float fromY, float toY, int stepCount) {
-        onView(withId(net.sourceforge.opencamera.R.id.preview)).perform(
+        onView(withId(id)).perform(
                 new GeneralSwipeAction(
                         Swipe.FAST,
                         view -> new float[]{ fromX, fromY },
