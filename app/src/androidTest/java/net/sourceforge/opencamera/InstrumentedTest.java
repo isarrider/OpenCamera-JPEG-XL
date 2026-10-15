@@ -33,6 +33,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.widget.RelativeLayout;
 import android.widget.SeekBar;
+import android.widget.TextView;
 
 import androidx.lifecycle.Lifecycle;
 import androidx.test.core.app.ActivityScenario;
@@ -50,6 +51,7 @@ import net.sourceforge.opencamera.preview.Preview;
 import net.sourceforge.opencamera.preview.VideoProfile;
 import net.sourceforge.opencamera.ui.DrawPreview;
 import net.sourceforge.opencamera.ui.HorizontalWheelView;
+import net.sourceforge.opencamera.ui.MainUI;
 import net.sourceforge.opencamera.ui.PopupView;
 
 import org.junit.After;
@@ -8207,6 +8209,571 @@ public class InstrumentedTest {
         assertEquals(popup_height, test_popup_height);
     }
 
+    /* Tests with ui_right vs ui_top layout.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testRightLayout() {
+        Log.d(TAG, "testRightLayout");
+
+        setToDefault();
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.UIPlacementPreferenceKey, "ui_right");
+            editor.apply();
+        });
+        updateForSettings();
+
+        openPopupMenu();
+
+        Point display_size = new Point();
+        mActivityRule.getScenario().onActivity(activity -> {
+            // call with exclude_insets==true, as in this test we're measuring things about the UI
+            activity.getApplicationInterface().getDisplaySize(display_size, true);
+            Log.d(TAG, "display_size: " + display_size.x + " x " + display_size.y);
+        });
+
+        final float scale = getActivityValue(activity -> activity.getResources().getDisplayMetrics().density);
+        int expected_gap = (int) (MainUI.privacy_indicator_gap_dp * scale + 0.5f); // convert dps to pixels;
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View settingsButton = activity.findViewById(net.sourceforge.opencamera.R.id.settings);
+            View galleryButton = activity.findViewById(net.sourceforge.opencamera.R.id.gallery);
+
+            Log.d(TAG, "settings right: " + settingsButton.getRight());
+            Log.d(TAG, "settings top: " + settingsButton.getTop());
+            Log.d(TAG, "gallery right: " + galleryButton.getRight());
+            Log.d(TAG, "gallery top: " + galleryButton.getTop());
+
+            if( activity.getSystemOrientation() == MainActivity.SystemOrientation.PORTRAIT ) {
+                assertTrue(settingsButton.getBottom() > (int)(0.8 * display_size.y));
+                assertEquals(display_size.x, settingsButton.getRight());
+                // position may be 1 coordinate different on some devices, e.g., Galaxy Nexus
+                // have 14 pixel gap on Pixel 6 Pro
+                assertEquals(display_size.y - 1 - expected_gap, galleryButton.getBottom(), 14.0 + 1.0e-5);
+                assertEquals(display_size.x - expected_gap, galleryButton.getRight());
+            }
+            else {
+                assertTrue(settingsButton.getRight() > (int)(0.8 * display_size.x));
+                assertEquals(0, settingsButton.getTop());
+                assertEquals(display_size.x - expected_gap, galleryButton.getRight());
+                assertEquals(expected_gap, galleryButton.getTop());
+            }
+        });
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.UIPlacementPreferenceKey, "ui_top");
+            editor.apply();
+        });
+        updateForSettings();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View settingsButton = activity.findViewById(net.sourceforge.opencamera.R.id.settings);
+            View galleryButton = activity.findViewById(net.sourceforge.opencamera.R.id.gallery);
+
+            Log.d(TAG, "settings right: " + settingsButton.getRight());
+            Log.d(TAG, "settings top: " + settingsButton.getTop());
+            Log.d(TAG, "gallery right: " + galleryButton.getRight());
+            Log.d(TAG, "gallery top: " + galleryButton.getTop());
+
+            if( activity.getSystemOrientation() == MainActivity.SystemOrientation.PORTRAIT ) {
+                assertTrue(settingsButton.getBottom() < (int)(0.2 * display_size.y));
+                assertEquals(display_size.x, settingsButton.getRight());
+                // position may be 1 coordinate different on some devices, e.g., Galaxy Nexus
+                // have 14 pixel gap on Pixel 6 Pro
+                assertEquals(display_size.y - 1 - expected_gap, galleryButton.getBottom(), 14.0 + 1.0e-5);
+                assertEquals(display_size.x - expected_gap, galleryButton.getRight());
+            }
+            else {
+                assertTrue(settingsButton.getRight() < (int)(0.2 * display_size.x));
+                assertEquals(0, settingsButton.getTop());
+                assertEquals(display_size.x - expected_gap, galleryButton.getRight());
+                assertEquals(expected_gap, galleryButton.getTop());
+            }
+        });
+
+        openPopupMenu();
+    }
+
+    /** Tests that changing resolutions doesn't close the popup.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testSwitchResolution() throws InterruptedException {
+        Log.d(TAG, "testSwitchResolution");
+
+        setToDefault();
+
+        CameraController.Size old_picture_size =
+                getActivityValue(activity -> activity.getPreview().getCameraController().getPictureSize());
+
+        // open popup
+        openPopupMenu();
+
+        TextView photoResolutionButton =
+                (TextView)getActivityValue(activity -> activity.getUIButton("PHOTO_RESOLUTIONS"));
+        assertNotNull(photoResolutionButton);
+
+        String exp_size_string = old_picture_size.width + " x " + old_picture_size.height +
+                " (" + Preview.getMPString(old_picture_size.width, old_picture_size.height) + ")";
+        Log.d(TAG, "size string: " + photoResolutionButton.getText());
+        assertEquals(exp_size_string, photoResolutionButton.getText());
+
+        // change photo resolution
+        View photoResolutionChangeButton =
+                getActivityValue(activity -> activity.getUIButton("PHOTO_RESOLUTIONS_PREV"));
+        assertNotNull(photoResolutionChangeButton);
+
+        getInstrumentation().waitForIdleSync();
+        mActivityRule.getScenario().onActivity(activity -> clickView(photoResolutionChangeButton));
+
+        // check
+        Thread.sleep(2000);
+
+        CameraController.Size new_picture_size =
+                getActivityValue(activity -> activity.getPreview().getCameraController().getPictureSize());
+
+        Log.d(TAG, "old picture size: " + old_picture_size.width + " x " + old_picture_size.height);
+        Log.d(TAG, "old new_picture_size size: " + new_picture_size.width + " x " + new_picture_size.height);
+
+        assertNotEquals(new_picture_size, old_picture_size);
+        assertTrue(getActivityValue(activity -> activity.popupIsOpen()));
+
+        exp_size_string = new_picture_size.width + " x " + new_picture_size.height +
+                " (" + Preview.getMPString(new_picture_size.width, new_picture_size.height) + ")";
+        Log.d(TAG, "size string: " + photoResolutionButton.getText());
+        assertEquals(photoResolutionButton.getText(), exp_size_string);
+
+        // switch to video mode
+        View switchVideoButton =
+                getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.switch_video));
+        mActivityRule.getScenario().onActivity(activity -> clickView(switchVideoButton));
+        waitUntilCameraOpened();
+        assertTrue(getActivityValue(activity -> activity.getPreview().isVideo()));
+
+        // open popup
+        openPopupMenu();
+
+        TextView videoResolutionButton =
+                (TextView)getActivityValue(activity -> activity.getUIButton("VIDEO_RESOLUTIONS"));
+        assertNotNull(videoResolutionButton);
+
+        CharSequence oldVideoResolutionString = videoResolutionButton.getText();
+
+        // change video resolution
+        View videoResolutionChangeButton =
+                getActivityValue(activity -> activity.getUIButton("VIDEO_RESOLUTIONS_PREV"));
+        assertNotNull(videoResolutionChangeButton);
+
+        mActivityRule.getScenario().onActivity(activity -> clickView(videoResolutionChangeButton));
+
+        // check
+        Thread.sleep(500);
+        assertTrue(getActivityValue(activity -> activity.popupIsOpen()));
+        assertNotEquals(videoResolutionButton.getText(), oldVideoResolutionString);
+    }
+
+    /* Test face detection, and that we don't get the focus/metering areas set.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testFaceDetection() throws InterruptedException {
+        Log.d(TAG, "testFaceDetection");
+        setToDefault();
+
+        // faceDetectionButton initial visibility
+        mActivityRule.getScenario().onActivity(activity -> {
+            View faceDetectionButton = activity.findViewById(net.sourceforge.opencamera.R.id.face_detection);
+            assertEquals(faceDetectionButton.getVisibility(), View.GONE);
+        });
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsFaceDetection()) ) {
+            Log.d(TAG, "face detection not supported");
+            return;
+        }
+
+        // enable face detection in preferences
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putBoolean(PreferenceKeys.FaceDetectionPreferenceKey, true);
+            editor.apply();
+        });
+        updateForSettings();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View faceDetectionButton = activity.findViewById(net.sourceforge.opencamera.R.id.face_detection);
+            assertEquals(faceDetectionButton.getVisibility(), View.GONE);
+        });
+
+        int saved_count;
+        Log.d(TAG, "0 count_cameraAutoFocus: " +
+                getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+
+        Thread.sleep(2000);
+
+        assertFalse(getActivityValue(activity -> activity.getPreview().hasFocusArea()));
+        assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas()));
+        assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas()));
+
+        // check face detection already started
+        assertFalse(getActivityValue(activity -> activity.getPreview().getCameraController().startFaceDetection()));
+
+        // touch to auto-focus with focus area
+        saved_count = getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus);
+        onView(withId(net.sourceforge.opencamera.R.id.preview)).perform(click());
+        Log.d(TAG, "2 count_cameraAutoFocus: " + getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count + 1); // for autofocus
+        assertFalse(getActivityValue(activity -> activity.getPreview().hasFocusArea()));
+        assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas()));
+        assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas()));
+
+        if( getActivityValue(activity -> activity.getPreview().getCameraControllerManager().getNumberOfCameras()) > 1 ) {
+            int cameraId = getActivityValue(activity -> activity.getPreview().getCameraId());
+            View switchCameraButton = getActivityValue(activity ->
+                    activity.findViewById(net.sourceforge.opencamera.R.id.switch_camera));
+
+            mActivityRule.getScenario().onActivity(activity -> clickView(switchCameraButton));
+            waitUntilCameraOpened();
+
+            // check face detection already started
+            assertFalse(getActivityValue(activity -> activity.getPreview().getCameraController().startFaceDetection()));
+
+            // return to back camera
+            switchToCamera(cameraId);
+        }
+
+        // test show face detection icon
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putBoolean(PreferenceKeys.ShowFaceDetectionPreferenceKey, true);
+            editor.apply();
+        });
+        updateForSettings();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View faceDetectionButton = activity.findViewById(net.sourceforge.opencamera.R.id.face_detection);
+            assertEquals(faceDetectionButton.getVisibility(), View.VISIBLE);
+            assertEquals(faceDetectionButton.getContentDescription(), activity.getResources().getString(net.sourceforge.opencamera.R.string.face_detection_disable));
+        });
+
+        // check face detection already started
+        assertFalse(getActivityValue(activity -> activity.getPreview().getCameraController().startFaceDetection()));
+
+        // restart and check still enabled
+        restart();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View faceDetectionButton = activity.findViewById(net.sourceforge.opencamera.R.id.face_detection);
+            assertEquals(faceDetectionButton.getVisibility(), View.VISIBLE);
+            assertEquals(faceDetectionButton.getContentDescription(), activity.getResources().getString(net.sourceforge.opencamera.R.string.face_detection_disable));
+
+            clickView(faceDetectionButton);
+        });
+        waitUntilCameraOpened();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            assertFalse( settings.getBoolean(PreferenceKeys.FaceDetectionPreferenceKey, false) );
+            View faceDetectionButton = activity.findViewById(net.sourceforge.opencamera.R.id.face_detection);
+            assertEquals(faceDetectionButton.getContentDescription(), activity.getResources().getString(net.sourceforge.opencamera.R.string.face_detection_enable));
+
+            // check face detection not already started
+            assertTrue( activity.getPreview().getCameraController().startFaceDetection() );
+
+            assertTrue( activity.getPreview().getCameraController() == null || activity.getPreview().getCameraController().count_camera_parameters_exception == 0 );
+        });
+    }
+
+    /*
+     * For each camera, test that visibility of flash and focus etc buttons matches the availability of those camera parameters.
+     * Added to guard against a bug where on Nexus 7, the flash and focus buttons were made visible by showGUI, even though they aren't supported by Nexus 7 front camera.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testFocusFlashAvailability() {
+        Log.d(TAG, "testFocusFlashAvailability");
+        setToDefault();
+
+        subTestFocusFlashAvailability();
+
+        if( getActivityValue(activity -> activity.getPreview().getCameraControllerManager().getNumberOfCameras()) > 1 ) {
+            int cameraId = getActivityValue(activity -> activity.getPreview().getCameraId());
+            Log.d(TAG, "cameraId? "+ cameraId);
+            mActivityRule.getScenario().onActivity(activity -> {
+                View switchCameraButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_camera);
+                //activity.clickedSwitchCamera(switchCameraButton);
+                clickView(switchCameraButton);
+            });
+            waitUntilCameraOpened();
+
+            int new_cameraId = getActivityValue(activity -> activity.getPreview().getCameraId());
+            Log.d(TAG, "cameraId? "+ cameraId);
+            Log.d(TAG, "new_cameraId? " + new_cameraId);
+            assertTrue(cameraId != new_cameraId);
+
+            subTestFocusFlashAvailability();
+        }
+    }
+
+    /* Start in photo mode with auto focus:
+     * - go to video mode
+     * - then switch to front camera
+     * - then switch back to photo mode
+     * - then go to back camera
+     * Check focus mode has returned to auto.
+     * This test is important when front camera doesn't support focus modes, but back camera does - we won't be able to reset to auto focus for the front camera, but need to do so when returning to back camera
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testFocusSwitchVideoSwitchCameras() {
+        Log.d(TAG, "testFocusSwitchVideoSwitchCameras");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+
+        setToDefault();
+
+        if( getActivityValue(activity -> activity.getPreview().getCameraControllerManager().getNumberOfCameras()) <= 1 ) {
+            return;
+        }
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsFocus()) ) {
+            return;
+        }
+
+        int cameraId = getActivityValue(activity -> activity.getPreview().getCameraId());
+
+        switchToFocusValue("focus_mode_auto");
+
+        View switchVideoButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.switch_video));
+
+        mActivityRule.getScenario().onActivity(activity -> clickView(switchVideoButton));
+        waitUntilCameraOpened();
+
+        String focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
+        Log.d(TAG, "video focus_value: " + focus_value);
+        assertEquals("focus_mode_continuous_video", focus_value);
+
+        View switchCameraButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.switch_camera));
+
+        mActivityRule.getScenario().onActivity(activity -> clickView(switchCameraButton));
+        waitUntilCameraOpened();
+
+        // camera becomes invalid when switching cameras
+        focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
+        Log.d(TAG, "front video focus_value: " + focus_value);
+        // don't care when focus mode is for front camera (focus may not be supported for front camera)
+
+        mActivityRule.getScenario().onActivity(activity -> clickView(switchVideoButton));
+        waitUntilCameraOpened();
+
+        focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
+        Log.d(TAG, "front focus_value: " + focus_value);
+        // don't care when focus mode is for front camera (focus may not be supported for front camera)
+
+        switchToCamera(cameraId);
+
+        focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
+        Log.d(TAG, "end focus_value: " + focus_value);
+        assertEquals("focus_mode_auto", focus_value);
+    }
+
+    /* Start in photo mode with non-default focus mode:
+     * - switch to front camera
+     * - switch to back camera
+     * Check focus mode is still what we set.
+     * This test is important when front camera doesn't support focus modes, but back camera does - need to remain in same focus mode for the back camera.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testFocusRemainMacroSwitchCamera() {
+        Log.d(TAG, "testFocusRemainMacroSwitchCamera");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+
+        setToDefault();
+
+        if( getActivityValue(activity -> activity.getPreview().getCameraControllerManager().getNumberOfCameras()) <= 1 ) {
+            return;
+        }
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsFocus()) ) {
+            return;
+        }
+
+        String non_default_focus_mode = getNonDefaultFocus();
+        switchToFocusValue(non_default_focus_mode);
+
+        View switchCameraButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.switch_camera));
+
+        // n.b., switch to front then to back
+        int cameraId = getActivityValue(activity -> activity.getPreview().getCameraId());
+
+        mActivityRule.getScenario().onActivity(activity -> clickView(switchCameraButton));
+        waitUntilCameraOpened();
+
+        switchToCamera(cameraId);
+
+        String focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
+        Log.d(TAG, "focus_value: " + focus_value);
+
+        assertEquals(focus_value, non_default_focus_mode);
+    }
+
+    /* Start in photo mode with focus auto:
+     * - switch to video mode
+     * - switch to non-default focus mode
+     * - switch to picture mode
+     * Check focus mode is now auto.
+     * As of 1.26, we now remember the focus mode for photos.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testFocusRemainMacroSwitchPhoto() {
+        Log.d(TAG, "testFocusRemainMacroSwitchPhoto");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsFocus()) ) {
+            return;
+        }
+
+        switchToFocusValue("focus_mode_auto");
+
+        View switchVideoButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.switch_video));
+
+        mActivityRule.getScenario().onActivity(activity -> clickView(switchVideoButton));
+        waitUntilCameraOpened();
+
+        String focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
+        Log.d(TAG, "focus_value after switching to video mode: " + focus_value);
+        assertEquals("focus_mode_continuous_video", focus_value);
+
+        String non_default_focus_mode = getNonDefaultFocus();
+        switchToFocusValue(non_default_focus_mode);
+
+        mActivityRule.getScenario().onActivity(activity -> clickView(switchVideoButton));
+        waitUntilCameraOpened();
+
+        focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
+        Log.d(TAG, "focus_value after switching to picture mode: " + focus_value);
+        assertEquals("focus_mode_auto", focus_value);
+    }
+
+    /* Start in photo mode with focus auto:
+     * - switch to non-default focus mode
+     * - switch to video mode
+     * - switch to picture mode
+     * Check focus mode is still what we set.
+     * As of 1.26, we now remember the focus mode for photos.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testFocusSaveMacroSwitchPhoto() {
+        Log.d(TAG, "testFocusSaveMacroSwitchPhoto");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsFocus()) ) {
+            return;
+        }
+
+        String non_default_focus_mode = getNonDefaultFocus();
+        switchToFocusValue(non_default_focus_mode);
+
+        View switchVideoButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.switch_video));
+
+        mActivityRule.getScenario().onActivity(activity -> clickView(switchVideoButton));
+        waitUntilCameraOpened();
+
+        String focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
+        Log.d(TAG, "focus_value after switching to video mode: " + focus_value);
+        assertEquals("focus_mode_continuous_video", focus_value);
+
+        mActivityRule.getScenario().onActivity(activity -> clickView(switchVideoButton));
+        waitUntilCameraOpened();
+
+        focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
+        Log.d(TAG, "focus_value after switching to picture mode: " + focus_value);
+        assertEquals(focus_value, non_default_focus_mode);
+    }
+
+    /* Start in photo mode with auto focus:
+     * - go to video mode
+     * - check in continuous focus mode
+     * - switch to auto focus mode
+     * - then pause and resume
+     * - then check still in video mode, still in auto focus mode
+     * - then repeat with restarting instead
+     * (Note the name is a bit misleading - it used to be that we reset to continuous mode, now we don't.)
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testFocusSwitchVideoResetContinuous() {
+        Log.d(TAG, "testFocusSwitchVideoResetContinuous");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsFocus()) ) {
+            return;
+        }
+
+        switchToFocusValue("focus_mode_auto");
+
+        View switchVideoButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.switch_video));
+
+        mActivityRule.getScenario().onActivity(activity -> clickView(switchVideoButton));
+        waitUntilCameraOpened();
+
+        String focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
+        assertEquals("focus_mode_continuous_video", focus_value);
+
+        switchToFocusValue("focus_mode_auto");
+
+        focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
+        assertEquals("focus_mode_auto", focus_value);
+
+        this.pauseAndResume();
+        assertTrue(getActivityValue(activity -> activity.getPreview().isVideo()));
+
+        focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
+        assertEquals("focus_mode_auto", focus_value);
+
+        // now with restart
+
+        switchToFocusValue("focus_mode_auto");
+
+        focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
+        assertEquals("focus_mode_auto", focus_value);
+
+        restart();
+        assertTrue(getActivityValue(activity -> activity.getPreview().isVideo()));
+
+        focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
+        assertEquals("focus_mode_auto", focus_value);
+    }
+
     /** Tests behaviour of the MainActivity.OnApplyWindowInsetsListener() for edge-to-edge mode on
      *  Android 15.
      */
@@ -9527,6 +10094,55 @@ public class InstrumentedTest {
         else {
             assertNull(button);
         }
+    }
+
+    private void subTestPopupButtonAvailability() {
+        List<String> supported_flash_values = getActivityValue(activity -> activity.getPreview().getSupportedFlashValues());
+        Log.d(TAG, "supported_flash_values: "+ supported_flash_values);
+        subTestPopupButtonAvailability("TEST_FLASH", "flash_off", supported_flash_values);
+        subTestPopupButtonAvailability("TEST_FLASH", "flash_auto", supported_flash_values);
+        subTestPopupButtonAvailability("TEST_FLASH", "flash_on", supported_flash_values);
+        subTestPopupButtonAvailability("TEST_FLASH", "flash_torch", supported_flash_values);
+        subTestPopupButtonAvailability("TEST_FLASH", "flash_red_eye", supported_flash_values);
+        List<String> supported_focus_values = getActivityValue(activity -> activity.getPreview().getSupportedFocusValues());
+        subTestPopupButtonAvailability("TEST_FOCUS", "focus_mode_auto", supported_focus_values);
+        subTestPopupButtonAvailability("TEST_FOCUS", "focus_mode_locked", supported_focus_values);
+        subTestPopupButtonAvailability("TEST_FOCUS", "focus_mode_infinity", supported_focus_values);
+        subTestPopupButtonAvailability("TEST_FOCUS", "focus_mode_macro", supported_focus_values);
+        subTestPopupButtonAvailability("TEST_FOCUS", "focus_mode_fixed", supported_focus_values);
+        subTestPopupButtonAvailability("TEST_FOCUS", "focus_mode_edof", supported_focus_values);
+        subTestPopupButtonAvailability("TEST_FOCUS", "focus_mode_continuous_picture", supported_focus_values);
+        subTestPopupButtonAvailability("TEST_FOCUS", "focus_mode_continuous_video", supported_focus_values);
+        List<String> supported_white_balances = getActivityValue(activity -> activity.getPreview().getSupportedWhiteBalances());
+        List<String> supported_scene_modes = getActivityValue(activity -> activity.getPreview().getSupportedSceneModes());
+        List<String> supported_color_effects = getActivityValue(activity -> activity.getPreview().getSupportedColorEffects());
+        subTestPopupButtonAvailability("TEST_WHITE_BALANCE", supported_white_balances != null);
+        subTestPopupButtonAvailability("TEST_SCENE_MODE", supported_scene_modes != null);
+        subTestPopupButtonAvailability("TEST_COLOR_EFFECT", supported_color_effects != null);
+    }
+
+    private void subTestFocusFlashAvailability() {
+        mActivityRule.getScenario().onActivity(activity -> {
+            View exposureButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure);
+            View exposureLockButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure_lock);
+            View popupButton = activity.findViewById(net.sourceforge.opencamera.R.id.popup);
+            boolean exposure_visible = exposureButton.getVisibility() == View.VISIBLE;
+            Log.d(TAG, "exposure_visible? "+ exposure_visible);
+            boolean exposure_lock_visible = exposureLockButton.getVisibility() == View.VISIBLE;
+            Log.d(TAG, "exposure_lock_visible? "+ exposure_lock_visible);
+            boolean popup_visible = popupButton.getVisibility() == View.VISIBLE;
+            Log.d(TAG, "popup_visible? "+ popup_visible);
+            boolean has_exposure = activity.getPreview().supportsExposures();
+            Log.d(TAG, "has_exposure? "+ has_exposure);
+            boolean has_exposure_lock = activity.getPreview().supportsExposureLock();
+            Log.d(TAG, "has_exposure_lock? "+ has_exposure_lock);
+            assertEquals(has_exposure, exposure_visible);
+            assertEquals(has_exposure_lock, exposure_lock_visible);
+            assertTrue(popup_visible);
+        });
+
+        openPopupMenu();
+        subTestPopupButtonAvailability();
     }
 
     private void subTestISOButtonAvailability() {

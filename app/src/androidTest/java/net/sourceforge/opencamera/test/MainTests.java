@@ -46,17 +46,17 @@ public class MainTests {
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testAutoFocusCorners"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPopup"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPopupLeftLayout"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testRightLayout"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testRightLayout"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPopupLayout")); // don't autotest for now, see comments for the test
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSwitchResolution"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFaceDetection"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFocusFlashAvailability"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSwitchResolution"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFaceDetection"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFocusFlashAvailability"));
         if( !TestUtils.test_camera2 ) {
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFocusSwitchVideoSwitchCameras"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFocusRemainMacroSwitchCamera"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFocusRemainMacroSwitchPhoto"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFocusSaveMacroSwitchPhoto"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFocusSwitchVideoResetContinuous"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFocusSwitchVideoSwitchCameras"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFocusRemainMacroSwitchCamera"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFocusRemainMacroSwitchPhoto"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFocusSaveMacroSwitchPhoto"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFocusSwitchVideoResetContinuous"));
         }
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testContinuousPictureFocus"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testContinuousPictureRepeatTouch"));

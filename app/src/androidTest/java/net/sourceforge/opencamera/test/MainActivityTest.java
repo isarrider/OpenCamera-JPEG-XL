@@ -1539,9 +1539,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertNull(mPreview.getCameraController().getMeteringAreas());
     }*/
 
+    // moved to InstrumentedTest
     /* Test face detection, and that we don't get the focus/metering areas set.
      */
-    public void testFaceDetection() throws InterruptedException {
+    /*public void testFaceDetection() throws InterruptedException {
         Log.d(TAG, "testFaceDetection");
         setToDefault();
 
@@ -1563,13 +1564,6 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         int saved_count;
         Log.d(TAG, "0 count_cameraAutoFocus: " + mPreview.count_cameraAutoFocus);
-        /*
-        // autofocus shouldn't be immediately, but after a delay
-        saved_count = mPreview.count_cameraAutoFocus;
-        Thread.sleep(1000);
-        Log.d(TAG, "1 count_cameraAutoFocus: " + mPreview.count_cameraAutoFocus);
-        assertTrue(mPreview.count_cameraAutoFocus == saved_count+1);
-        */
         Thread.sleep(2000);
         assertFalse(mPreview.hasFocusArea());
         assertNull(mPreview.getCameraController().getFocusAreas());
@@ -1626,7 +1620,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertTrue( mPreview.getCameraController().startFaceDetection() );
 
         assertTrue( mPreview.getCameraController() == null || mPreview.getCameraController().count_camera_parameters_exception == 0 );
-    }
+    }*/
 
     private void subTestPopupButtonAvailability(String test_key, String option, boolean expected) {
         Log.d(TAG, "test_key: "+ test_key);
@@ -1710,16 +1704,13 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestPopupButtonAvailability("TEST_COLOR_EFFECT", mPreview.getSupportedColorEffects() != null);
     }
 
-    private void subTestFocusFlashAvailability() {
+    // moved to InstrumentedTest
+    /*private void subTestFocusFlashAvailability() {
         //View focusModeButton = mActivity.findViewById(net.sourceforge.opencamera.R.id.focus_mode);
         //View flashButton = mActivity.findViewById(net.sourceforge.opencamera.R.id.flash);
         View exposureButton = mActivity.findViewById(net.sourceforge.opencamera.R.id.exposure);
         View exposureLockButton = mActivity.findViewById(net.sourceforge.opencamera.R.id.exposure_lock);
         View popupButton = mActivity.findViewById(net.sourceforge.opencamera.R.id.popup);
-        /*boolean focus_visible = focusModeButton.getVisibility() == View.VISIBLE;
-        Log.d(TAG, "focus_visible? "+ focus_visible);
-        boolean flash_visible = flashButton.getVisibility() == View.VISIBLE;
-        Log.d(TAG, "flash_visible? "+ flash_visible);*/
         boolean exposure_visible = exposureButton.getVisibility() == View.VISIBLE;
         Log.d(TAG, "exposure_visible? "+ exposure_visible);
         boolean exposure_lock_visible = exposureLockButton.getVisibility() == View.VISIBLE;
@@ -1742,13 +1733,14 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         openPopupMenu();
         subTestPopupButtonAvailability();
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /*
      * For each camera, test that visibility of flash and focus etc buttons matches the availability of those camera parameters.
      * Added to guard against a bug where on Nexus 7, the flash and focus buttons were made visible by showGUI, even though they aren't supported by Nexus 7 front camera.
      */
-    public void testFocusFlashAvailability() {
+    /*public void testFocusFlashAvailability() {
         Log.d(TAG, "testFocusFlashAvailability");
         setToDefault();
 
@@ -1767,9 +1759,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
             subTestFocusFlashAvailability();
         }
-    }
+    }*/
 
-    private void subTestPopupButtonContentDescription(int title_id, String test_key, boolean next, boolean expected) {
+    // moved to InstrumentedTest
+    /*private void subTestPopupButtonContentDescription(int title_id, String test_key, boolean next, boolean expected) {
         Log.d(TAG, "subTestPopupButtonContentDescription");
         String title = mActivity.getResources().getString(title_id);
         Log.d(TAG, "title: " + title);
@@ -1793,7 +1786,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         else {
             Log.d(TAG, "no button found");
         }
-    }
+    }*/
 
     // moved to InstrumentedTest
     /* Tests switching to/from video mode, for front and back cameras, and tests the focus mode changes as expected.
@@ -2436,6 +2429,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(1, n_new_files);
     }*/
 
+    // moved to InstrumentedTest
     /* Start in photo mode with auto focus:
      * - go to video mode
      * - then switch to front camera
@@ -2444,7 +2438,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
      * Check focus mode has returned to auto.
      * This test is important when front camera doesn't support focus modes, but back camera does - we won't be able to reset to auto focus for the front camera, but need to do so when returning to back camera
      */
-    public void testFocusSwitchVideoSwitchCameras() {
+    /*public void testFocusSwitchVideoSwitchCameras() {
         Log.d(TAG, "testFocusSwitchVideoSwitchCameras");
 
         setToDefault();
@@ -2487,15 +2481,16 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         focus_value = mPreview.getCameraController().getFocusValue();
         Log.d(TAG, "end focus_value: "+ focus_value);
         assertEquals("focus_mode_auto", focus_value);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Start in photo mode with non-default focus mode:
      * - switch to front camera
      * - switch to back camera
      * Check focus mode is still what we set.
      * This test is important when front camera doesn't support focus modes, but back camera does - need to remain in same focus mode for the back camera.
      */
-    public void testFocusRemainMacroSwitchCamera() {
+    /*public void testFocusRemainMacroSwitchCamera() {
         Log.d(TAG, "testFocusRemainMacroSwitchCamera");
 
         setToDefault();
@@ -2521,8 +2516,9 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         String focus_value = mPreview.getCameraController().getFocusValue();
         Log.d(TAG, "focus_value: "+ focus_value);
         assertEquals(focus_value, non_default_focus_mode);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Start in photo mode with focus auto:
      * - switch to video mode
      * - switch to non-default focus mode
@@ -2530,7 +2526,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
      * Check focus mode is now auto.
      * As of 1.26, we now remember the focus mode for photos.
      */
-    public void testFocusRemainMacroSwitchPhoto() {
+    /*public void testFocusRemainMacroSwitchPhoto() {
         Log.d(TAG, "testFocusRemainMacroSwitchPhoto");
 
         setToDefault();
@@ -2557,8 +2553,9 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         focus_value = mPreview.getCameraController().getFocusValue();
         Log.d(TAG, "focus_value after switching to picture mode: " + focus_value);
         assertEquals("focus_mode_auto", focus_value);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Start in photo mode with focus auto:
      * - switch to non-default focus mode
      * - switch to video mode
@@ -2566,7 +2563,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
      * Check focus mode is still what we set.
      * As of 1.26, we now remember the focus mode for photos.
      */
-    public void testFocusSaveMacroSwitchPhoto() {
+    /*public void testFocusSaveMacroSwitchPhoto() {
         Log.d(TAG, "testFocusSaveMacroSwitchPhoto");
 
         setToDefault();
@@ -2591,8 +2588,9 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         focus_value = mPreview.getCameraController().getFocusValue();
         Log.d(TAG, "focus_value after switching to picture mode: " + focus_value);
         assertEquals(focus_value, non_default_focus_mode);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Start in photo mode with auto focus:
      * - go to video mode
      * - check in continuous focus mode
@@ -2602,7 +2600,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
      * - then repeat with restarting instead
      * (Note the name is a bit misleading - it used to be that we reset to continuous mode, now we don't.)
      */
-    public void testFocusSwitchVideoResetContinuous() {
+    /*public void testFocusSwitchVideoResetContinuous() {
         Log.d(TAG, "testFocusSwitchVideoResetContinuous");
 
         setToDefault();
@@ -2640,7 +2638,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         focus_value = mPreview.getCameraController().getFocusValue();
         assertEquals("focus_mode_auto", focus_value);
-    }
+    }*/
 
     private void subTestISOButtonAvailability() {
         if( mPreview.isVideoRecording() ) {
@@ -8565,9 +8563,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(popup_height, test_popup_height);
     }*/
 
+    // moved to InstrumentedTest
     /* Tests with ui_right vs ui_top layout.
      */
-    public void testRightLayout() {
+    /*public void testRightLayout() {
         Log.d(TAG, "testRightLayout");
 
         setToDefault();
@@ -8641,7 +8640,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
 
         openPopupMenu();
-    }
+    }*/
 
     /* Tests layout bug with popup menu.
      * Note, in practice this doesn't seem to reproduce the problem, but keep the test anyway.
@@ -11149,14 +11148,14 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestImageQuality();
     }
 
+    // moved to InstrumentedTest
     /** Tests that changing resolutions doesn't close the popup.
      */
-    public void testSwitchResolution() throws InterruptedException {
+    /*public void testSwitchResolution() throws InterruptedException {
         Log.d(TAG, "testSwitchResolution");
 
         setToDefault();
 
-        View popupButton = mActivity.findViewById(net.sourceforge.opencamera.R.id.popup);
         CameraController.Size old_picture_size = mPreview.getCameraController().getPictureSize();
 
         // open popup
@@ -11164,8 +11163,6 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         TextView photoResolutionButton = (TextView)mActivity.getUIButton("PHOTO_RESOLUTIONS");
         assertNotNull(photoResolutionButton);
-        //String exp_size_string = old_picture_size.width + " x " + old_picture_size.height + " " + Preview.getMPString(old_picture_size.width, old_picture_size.height);
-        //String exp_size_string = old_picture_size.width + " x " + old_picture_size.height;
         String exp_size_string = old_picture_size.width + " x " + old_picture_size.height + " (" + Preview.getMPString(old_picture_size.width, old_picture_size.height) + ")";
         Log.d(TAG, "size string: " + photoResolutionButton.getText());
         assertEquals(exp_size_string, photoResolutionButton.getText());
@@ -11184,8 +11181,6 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertNotEquals(new_picture_size, old_picture_size);
         assertTrue( mActivity.popupIsOpen() );
 
-        //exp_size_string = new_picture_size.width + " x " + new_picture_size.height + " " + Preview.getMPString(new_picture_size.width, new_picture_size.height);
-        //exp_size_string = new_picture_size.width + " x " + new_picture_size.height;
         exp_size_string = new_picture_size.width + " x " + new_picture_size.height + " (" + Preview.getMPString(new_picture_size.width, new_picture_size.height) + ")";
         Log.d(TAG, "size string: " + photoResolutionButton.getText());
         assertEquals(photoResolutionButton.getText(), exp_size_string);
@@ -11213,7 +11208,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertTrue( mActivity.popupIsOpen() );
         assertNotEquals(videoResolutionButton.getText(), oldVideoResolutionString);
 
-    }
+    }*/
 
     /* Test for failing to open camera.
      */
