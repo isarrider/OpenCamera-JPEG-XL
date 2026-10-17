@@ -1418,9 +1418,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
     }*/
 
+    // moved to InstrumentedTest
     /* Test we do startup autofocus as expected depending on focus mode.
      */
-    public void testStartupAutoFocus() throws InterruptedException {
+    /*public void testStartupAutoFocus() throws InterruptedException {
         Log.d(TAG, "testStartupAutoFocus");
         setToDefault();
 
@@ -1487,7 +1488,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             Log.d(TAG, "6 count_cameraAutoFocus: " + mPreview.count_cameraAutoFocus + " compare to saved_count: " + saved_count);
             assertEquals(mPreview.count_cameraAutoFocus, saved_count);
         }
-    }
+    }*/
 
     // moved to InstrumentedTest
     /* Test doing touch to auto-focus region by swiping to all four corners works okay.
@@ -1948,10 +1949,11 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
     }*/
 
+    // moved to InstrumentedTest
     /* Tests continuous picture focus, including switching to video and back.
      * Tends to fail on Galaxy Nexus, where the continuous picture focusing doesn't happen too often.
      */
-    public void testContinuousPictureFocus() throws InterruptedException {
+    /*public void testContinuousPictureFocus() throws InterruptedException {
         Log.d(TAG, "testContinuousPictureFocus");
 
         setToDefault();
@@ -1999,7 +2001,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         Log.d(TAG, "count_cameraContinuousFocusMoving compare saved: "+ saved_count_cameraContinuousFocusMoving + " to new: " + new_count_cameraContinuousFocusMoving);
         assertEquals(0, mPreview.getCameraController().test_af_state_null_focus);
         assertTrue( new_count_cameraContinuousFocusMoving > saved_count_cameraContinuousFocusMoving );
-    }
+    }*/
 
     /* Tests everything works okay if starting in continuous video focus mode when in photo mode, including opening popup, and switching to video and back.
      * This shouldn't be possible normal, but could happen if a user is upgrading from version 1.28 or earlier, to version 1.29 or later.
@@ -2251,11 +2253,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(1, n_new_files);
     }*/
 
+    // moved to InstrumentedTest
     /* Test for continuous picture photo mode.
      * Touch repeatedly with 1s delays for 8 times, make sure continuous focus mode hasn't resumed.
      * Then wait 5s, and check continuous focus mode has resumed.
      */
-    public void testContinuousPictureRepeatTouch() throws InterruptedException {
+    /*public void testContinuousPictureRepeatTouch() throws InterruptedException {
         Log.d(TAG, "testContinuousPictureRepeatTouch");
 
         setToDefault();
@@ -2301,12 +2304,13 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(focus_value, mPreview.getCameraController().getFocusValue());
         Log.d(TAG, "2 count_cameraAutoFocus: " + mPreview.count_cameraAutoFocus);
         assertEquals(mPreview.count_cameraAutoFocus, saved_count);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Test for continuous picture photo mode.
      * Touch, then after 1s switch to focus auto in UI, wait 8s, ensure still in autofocus mode.
      */
-    public void testContinuousPictureSwitchAuto() throws InterruptedException {
+    /*public void testContinuousPictureSwitchAuto() throws InterruptedException {
         Log.d(TAG, "testContinuousPictureSwitchAuto");
 
         setToDefault();
@@ -2362,7 +2366,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals("focus_mode_auto", mPreview.getCameraController().getFocusValue());
         new_count_cameraContinuousFocusMoving = mPreview.count_cameraContinuousFocusMoving;
         assertEquals(new_count_cameraContinuousFocusMoving, saved_count_cameraContinuousFocusMoving);
-    }
+    }*/
 
     // moved to InstrumentedTest
     /* Test for taking HDR photo then going to background[, also tests notifications].
@@ -9209,9 +9213,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
     }*/
 
+    // moved to InstrumentedTest
     /* Tests that saving quality (i.e., resolution) settings can be done per-camera. Also checks that the supported picture sizes is as expected.
      */
-    public void testSaveQuality() {
+    /*public void testSaveQuality() {
         Log.d(TAG, "testSaveQuality");
 
         setToDefault();
@@ -9296,7 +9301,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         new_size = mPreview.getCameraController().getPictureSize();
         Log.d(TAG, "size is now " + new_size.width + " x " + new_size.height);
         assertEquals(size, new_size);
-    }
+    }*/
 
     private void testExif(String file, Uri uri, boolean expect_device_tags, boolean expect_datetime, boolean expect_gps) throws IOException {
         TestUtils.testExif(getActivity(), file, uri, expect_device_tags, expect_datetime, expect_gps);
@@ -9993,9 +9998,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         mActivity.waitUntilImageQueueEmpty();
     }
 
+    // moved to InstrumentedTest
     /* Tests zoom.
      */
-    public void testZoom() throws InterruptedException {
+    /*public void testZoom() throws InterruptedException {
         Log.d(TAG, "testZoom");
         setToDefault();
 
@@ -10192,9 +10198,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         Log.d(TAG, "compare actual zoom " + mPreview.getCameraController().getZoom() + " to zoom " + zoom);
         assertEquals(mPreview.getCameraController().getZoom(), 0);
         assertEquals(max_zoom - zoomSeekBar.getProgress(), mPreview.getCameraController().getZoom());
-    }
+    }*/
 
-    public void testZoomIdle() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*public void testZoomIdle() throws InterruptedException {
         Log.d(TAG, "testZoomIdle");
         setToDefault();
 
@@ -10220,7 +10227,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //assertTrue(mPreview.getCameraController().getZoom() == max_zoom);
         assertEquals(mPreview.getCameraController().getZoom(), init_zoom);
         assertEquals(max_zoom - zoomSeekBar.getProgress(), mPreview.getCameraController().getZoom());
-    }
+    }*/
 
     public void testZoomSwitchCamera() throws InterruptedException {
         Log.d(TAG, "testZoomSwitchCamera");

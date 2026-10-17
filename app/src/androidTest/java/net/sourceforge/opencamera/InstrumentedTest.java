@@ -8774,6 +8774,630 @@ public class InstrumentedTest {
         assertEquals("focus_mode_auto", focus_value);
     }
 
+    /* Tests continuous picture focus, including switching to video and back.
+     * Tends to fail on Galaxy Nexus, where the continuous picture focusing doesn't happen too often.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testContinuousPictureFocus() throws InterruptedException {
+        Log.d(TAG, "testContinuousPictureFocus");
+
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsFocus()) ) {
+            return;
+        }
+
+        // first switch to auto-focus (if we're already in continuous picture mode, we might have already done the continuous focus moving - although also see note below)
+        switchToFocusValue("focus_mode_auto");
+        pauseAndResume();
+        switchToFocusValue("focus_mode_continuous_picture");
+
+        // check continuous focus is working
+        int saved_count_cameraContinuousFocusMoving = getActivityValue(activity -> activity.getPreview().count_cameraContinuousFocusMoving);
+
+        Thread.sleep(2000); // n.b., Galaxy S10e seems to need longer delay than other devices for continuous focus to occur
+
+        int new_count_cameraContinuousFocusMoving = getActivityValue(activity -> activity.getPreview().count_cameraContinuousFocusMoving);
+
+        Log.d(TAG, "count_cameraContinuousFocusMoving compare saved: " + saved_count_cameraContinuousFocusMoving + " to new: " + new_count_cameraContinuousFocusMoving);
+
+        assertEquals(0, (int)getActivityValue(activity -> activity.getPreview().getCameraController().test_af_state_null_focus));
+
+        // allow for new_count_cameraContinuousFocusMoving > 0 as some devices like OnePlus Pad won't repeat the continuous focus (even when changing focus modes), unless necessary due to scene changing
+        assertTrue(new_count_cameraContinuousFocusMoving > saved_count_cameraContinuousFocusMoving || new_count_cameraContinuousFocusMoving > 0);
+
+        // switch to video
+        mActivityRule.getScenario().onActivity(activity -> {
+            View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+            clickView(switchVideoButton);
+        });
+
+        waitUntilCameraOpened();
+
+        String focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
+
+        Log.d(TAG, "video focus_value: " + focus_value);
+        assertEquals("focus_mode_continuous_video", focus_value);
+
+        saved_count_cameraContinuousFocusMoving = getActivityValue(activity -> activity.getPreview().count_cameraContinuousFocusMoving);
+
+        // switch to photo
+        mActivityRule.getScenario().onActivity(activity -> {
+            View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+            clickView(switchVideoButton);
+        });
+
+        Log.d(TAG, "count_cameraContinuousFocusMoving after clicking to switch to video: " + getActivityValue(activity -> activity.getPreview().count_cameraContinuousFocusMoving));
+
+        waitUntilCameraOpened();
+
+        Log.d(TAG, "count_cameraContinuousFocusMoving after waiting for camera to open: " + getActivityValue(activity -> activity.getPreview().count_cameraContinuousFocusMoving));
+
+        focus_value = getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue());
+
+        Log.d(TAG, "video focus_value: " + focus_value);
+        assertEquals("focus_mode_continuous_picture", focus_value);
+
+        // check continuous focus is working
+        Thread.sleep(3000);
+
+        new_count_cameraContinuousFocusMoving = getActivityValue(activity -> activity.getPreview().count_cameraContinuousFocusMoving);
+
+        Log.d(TAG, "count_cameraContinuousFocusMoving compare saved: " + saved_count_cameraContinuousFocusMoving + " to new: " + new_count_cameraContinuousFocusMoving);
+
+        assertEquals(0, (int)getActivityValue(activity -> activity.getPreview().getCameraController().test_af_state_null_focus));
+        assertTrue(new_count_cameraContinuousFocusMoving > saved_count_cameraContinuousFocusMoving);
+    }
+
+    /* Test for continuous picture photo mode.
+     * Touch repeatedly with 1s delays for 8 times, make sure continuous focus mode hasn't resumed.
+     * Then wait 5s, and check continuous focus mode has resumed.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testContinuousPictureRepeatTouch() throws InterruptedException {
+        Log.d(TAG, "testContinuousPictureRepeatTouch");
+
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsFocus()) ) {
+            return;
+        }
+
+        switchToFocusValue("focus_mode_continuous_picture");
+
+        String focus_value = "focus_mode_continuous_picture";
+        String focus_value_ui = "focus_mode_continuous_picture";
+
+        Thread.sleep(1000);
+        assertEquals(getActivityValue(activity -> activity.getPreview().getCurrentFocusValue()), focus_value_ui);
+        assertEquals(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue()), focus_value);
+
+        for(int i=0;i<8;i++) {
+            Log.d(TAG, "about to click preview for autofocus: " + i);
+            int saved_count = getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus);
+            Thread.sleep(1000); // needed for Galaxy S10e for the touch to register
+            onView(withId(net.sourceforge.opencamera.R.id.preview)).perform(click());
+            getInstrumentation().waitForIdleSync();
+            Log.d(TAG, "1 count_cameraAutoFocus: " + getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+            assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count + 1);
+            int saved_count_cameraContinuousFocusMoving = getActivityValue(activity -> activity.getPreview().count_cameraContinuousFocusMoving);
+            Thread.sleep(1000);
+
+            assertEquals("focus_mode_continuous_picture", getActivityValue(activity -> activity.getPreview().getCurrentFocusValue()));
+            assertEquals("focus_mode_auto", getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue()));
+            assertEquals(getActivityValue(activity -> activity.getPreview().getCurrentFocusValue()), focus_value_ui);
+            if( focus_value.equals("focus_mode_continuous_picture") )
+                assertEquals("focus_mode_auto", getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue())); // continuous focus mode switches to auto focus on touch
+            else
+                assertEquals(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue()), focus_value);
+            int new_count_cameraContinuousFocusMoving = getActivityValue(activity -> activity.getPreview().count_cameraContinuousFocusMoving);
+            assertEquals(new_count_cameraContinuousFocusMoving, saved_count_cameraContinuousFocusMoving);
+        }
+
+        int saved_count = getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus);
+        Thread.sleep(6000);
+        assertEquals(focus_value_ui, getActivityValue(activity -> activity.getPreview().getCurrentFocusValue()));
+        assertEquals(focus_value, getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue()));
+        Log.d(TAG, "2 count_cameraAutoFocus: " + getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count);
+    }
+
+    /* Test for continuous picture photo mode.
+     * Touch, then after 1s switch to focus auto in UI, wait 8s, ensure still in autofocus mode.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testContinuousPictureSwitchAuto() throws InterruptedException {
+        Log.d(TAG, "testContinuousPictureSwitchAuto");
+
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsFocus()) ) {
+            return;
+        }
+
+        switchToFocusValue("focus_mode_continuous_picture");
+
+        String focus_value = "focus_mode_continuous_picture";
+        String focus_value_ui = "focus_mode_continuous_picture";
+
+        Thread.sleep(1000);
+        assertEquals(getActivityValue(activity -> activity.getPreview().getCurrentFocusValue()), focus_value_ui);
+        assertEquals(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue()), focus_value);
+
+        Log.d(TAG, "about to click preview for autofocus");
+        int saved_count = getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus);
+        Thread.sleep(2000); // needed for Galaxy S10e for the touch to register
+        onView(withId(net.sourceforge.opencamera.R.id.preview)).perform(click());
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "1 count_cameraAutoFocus: " + getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus));
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count + 1);
+        int saved_count_cameraContinuousFocusMoving = getActivityValue(activity -> activity.getPreview().count_cameraContinuousFocusMoving);
+        Thread.sleep(1000);
+
+        assertEquals(getActivityValue(activity -> activity.getPreview().getCurrentFocusValue()), focus_value_ui);
+        if( focus_value.equals("focus_mode_continuous_picture") )
+            assertEquals("focus_mode_auto", getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue())); // continuous focus mode switches to auto focus on touch
+        else
+            assertEquals(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue()), focus_value);
+        int new_count_cameraContinuousFocusMoving = getActivityValue(activity -> activity.getPreview().count_cameraContinuousFocusMoving);
+        assertEquals(new_count_cameraContinuousFocusMoving, saved_count_cameraContinuousFocusMoving);
+
+        Thread.sleep(1000);
+        assertEquals(getActivityValue(activity -> activity.getPreview().getCurrentFocusValue()), focus_value_ui);
+        if( focus_value.equals("focus_mode_continuous_picture") )
+            assertEquals("focus_mode_auto", getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue())); // continuous focus mode switches to auto focus on touch
+        else
+            assertEquals(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue()), focus_value);
+        new_count_cameraContinuousFocusMoving = getActivityValue(activity -> activity.getPreview().count_cameraContinuousFocusMoving);
+        assertEquals(new_count_cameraContinuousFocusMoving, saved_count_cameraContinuousFocusMoving);
+
+        switchToFocusValue("focus_mode_auto");
+        assertEquals("focus_mode_auto", getActivityValue(activity -> activity.getPreview().getCurrentFocusValue()));
+        assertEquals("focus_mode_auto", getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue()));
+        new_count_cameraContinuousFocusMoving = getActivityValue(activity -> activity.getPreview().count_cameraContinuousFocusMoving);
+        assertEquals(new_count_cameraContinuousFocusMoving, saved_count_cameraContinuousFocusMoving);
+
+        Thread.sleep(8000);
+        assertEquals("focus_mode_auto", getActivityValue(activity -> activity.getPreview().getCurrentFocusValue()));
+        assertEquals("focus_mode_auto", getActivityValue(activity -> activity.getPreview().getCameraController().getFocusValue()));
+        new_count_cameraContinuousFocusMoving = getActivityValue(activity -> activity.getPreview().count_cameraContinuousFocusMoving);
+        assertEquals(new_count_cameraContinuousFocusMoving, saved_count_cameraContinuousFocusMoving);
+    }
+
+    /* Test we do startup autofocus as expected depending on focus mode.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testStartupAutoFocus() throws InterruptedException {
+        Log.d(TAG, "testStartupAutoFocus");
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsFocus()) ) {
+            return;
+        }
+        //int saved_count = mPreview.count_cameraAutoFocus;
+        int saved_count = 0; // set to 0 rather than count_cameraAutoFocus, as on Galaxy Nexus, it can happen that startup autofocus has already occurred by the time we reach here
+        Log.d(TAG, "saved_count: " + saved_count);
+        switchToFocusValue("focus_mode_auto");
+
+        Thread.sleep(1000);
+        Log.d(TAG, "1 count_cameraAutoFocus: " + getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus) + " compare to saved_count: " + saved_count);
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count + 1);
+
+        restart();
+        //saved_count = mPreview.count_cameraAutoFocus;
+        saved_count = 0;
+        Log.d(TAG, "saved_count: " + saved_count);
+        Thread.sleep(1000);
+        Log.d(TAG, "2 count_cameraAutoFocus: " + getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus) + " compare to saved_count: " + saved_count);
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count + 1);
+
+        if( getActivityValue(activity -> activity.getPreview().getSupportedFocusValues().contains("focus_mode_infinity")) ) {
+            switchToFocusValue("focus_mode_infinity");
+            restart();
+            //saved_count = mPreview.count_cameraAutoFocus;
+            saved_count = 0;
+            Log.d(TAG, "saved_count: " + saved_count);
+            Thread.sleep(1000);
+            Log.d(TAG, "3 count_cameraAutoFocus: " + getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus) + " compare to saved_count: " + saved_count);
+            assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count);
+        }
+
+        if( getActivityValue(activity -> activity.getPreview().getSupportedFocusValues().contains("focus_mode_macro")) ) {
+            switchToFocusValue("focus_mode_macro");
+            restart();
+            //saved_count = mPreview.count_cameraAutoFocus;
+            saved_count = 0;
+            Log.d(TAG, "saved_count: " + saved_count);
+            Thread.sleep(1000);
+            Log.d(TAG, "4 count_cameraAutoFocus: " + getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus) + " compare to saved_count: " + saved_count);
+            assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count + 1);
+        }
+
+        if( getActivityValue(activity -> activity.getPreview().getSupportedFocusValues().contains("focus_mode_locked")) ) {
+            switchToFocusValue("focus_mode_locked");
+            restart();
+            //saved_count = mPreview.count_cameraAutoFocus;
+            saved_count = 0;
+            Log.d(TAG, "saved_count: " + saved_count);
+            Thread.sleep(1000);
+            Log.d(TAG, "5 count_cameraAutoFocus: " + getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus) + " compare to saved_count: " + saved_count);
+            assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count + 1);
+        }
+
+        if( getActivityValue(activity -> activity.getPreview().getSupportedFocusValues().contains("focus_mode_continuous_picture")) ) {
+            switchToFocusValue("focus_mode_continuous_picture");
+            restart();
+            //saved_count = mPreview.count_cameraAutoFocus;
+            saved_count = 0;
+            Log.d(TAG, "saved_count: " + saved_count);
+            Thread.sleep(1000);
+            Log.d(TAG, "6 count_cameraAutoFocus: " + getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus) + " compare to saved_count: " + saved_count);
+            assertEquals((int)getActivityValue(activity -> activity.getPreview().count_cameraAutoFocus), saved_count);
+        }
+    }
+
+    /* Tests that saving quality (i.e., resolution) settings can be done per-camera. Also checks that the supported picture sizes is as expected.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testSaveQuality() {
+        Log.d(TAG, "testSaveQuality");
+
+        setToDefault();
+
+        if( getActivityValue(activity -> activity.getPreview().getCameraControllerManager().getNumberOfCameras()) <= 1 )  {
+            return;
+        }
+
+        List<CameraController.Size> picture_sizes = getActivityValue(activity -> activity.getPreview().getSupportedPictureSizes(true));
+
+        // change back camera to the last size
+        CameraController.Size size = picture_sizes.get(picture_sizes.size()-1);
+        {
+            Log.d(TAG, "set size to " + size.width + " x " + size.height);
+            mActivityRule.getScenario().onActivity(activity -> {
+                SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+                SharedPreferences.Editor editor = settings.edit();
+                editor.putString(PreferenceKeys.getResolutionPreferenceKey(activity.getPreview().getCameraId(), activity.getApplicationInterface().getCameraIdSPhysicalPref()), size.width + " " + size.height);
+                editor.apply();
+            });
+        }
+
+        // need to resume activity for it to take effect (for camera to be reopened)
+        pauseAndResume();
+        CameraController.Size new_size = getActivityValue(activity -> activity.getPreview().getCameraController().getPictureSize());
+        Log.d(TAG, "size is now " + new_size.width + " x " + new_size.height);
+        assertEquals(size, new_size);
+
+        // switch camera to front
+        int cameraId = getActivityValue(activity -> activity.getPreview().getCameraId());
+        mActivityRule.getScenario().onActivity(activity -> {
+            View switchCameraButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_camera);
+            clickView(switchCameraButton);
+        });
+        waitUntilCameraOpened();
+        int new_cameraId = getActivityValue(activity -> activity.getPreview().getCameraId());
+        assertTrue(cameraId != new_cameraId);
+
+        List<CameraController.Size> front_picture_sizes = getActivityValue(activity -> activity.getPreview().getSupportedPictureSizes(true));
+
+        // change front camera to the last size
+        CameraController.Size front_size1 = front_picture_sizes.get(front_picture_sizes.size()-1);
+        {
+            Log.d(TAG, "set front_size to " + front_size1.width + " x " + front_size1.height);
+            mActivityRule.getScenario().onActivity(activity -> {
+                SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+                SharedPreferences.Editor editor = settings.edit();
+                editor.putString(PreferenceKeys.getResolutionPreferenceKey(activity.getPreview().getCameraId(), activity.getApplicationInterface().getCameraIdSPhysicalPref()), front_size1.width + " " + front_size1.height);
+                editor.apply();
+            });
+        }
+
+        // need to resume activity for it to take effect (for camera to be reopened)
+        pauseAndResume();
+        // check still on front camera
+        Log.d(TAG, "camera id " + getActivityValue(activity -> activity.getPreview().getCameraId()));
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().getCameraId()), new_cameraId);
+        CameraController.Size front_new_size = getActivityValue(activity -> activity.getPreview().getCameraController().getPictureSize());
+        Log.d(TAG, "front size is now " + front_new_size.width + " x " + front_new_size.height);
+        assertEquals(front_size1, front_new_size);
+
+        // change front camera to the first size
+        CameraController.Size front_size2 = front_picture_sizes.get(0);
+        {
+            Log.d(TAG, "set front_size2 to " + front_size2.width + " x " + front_size2.height);
+            mActivityRule.getScenario().onActivity(activity -> {
+                SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+                SharedPreferences.Editor editor = settings.edit();
+                editor.putString(PreferenceKeys.getResolutionPreferenceKey(activity.getPreview().getCameraId(), activity.getApplicationInterface().getCameraIdSPhysicalPref()), front_size2.width + " " + front_size2.height);
+                editor.apply();
+            });
+        }
+
+        // need to resume activity for it to take effect (for camera to be reopened)
+        pauseAndResume();
+        front_new_size = getActivityValue(activity -> activity.getPreview().getCameraController().getPictureSize());
+        Log.d(TAG, "front size is now " + front_new_size.width + " x " + front_new_size.height);
+        assertEquals(front_size2, front_new_size);
+
+        // return to back camera
+        switchToCamera(cameraId);
+
+        // now back camera size should still be what it was
+        {
+            mActivityRule.getScenario().onActivity(activity -> {
+                SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+                String settings_size = settings.getString(PreferenceKeys.getResolutionPreferenceKey(activity.getPreview().getCameraId(), activity.getApplicationInterface().getCameraIdSPhysicalPref()), "");
+                Log.d(TAG, "settings key is " + PreferenceKeys.getResolutionPreferenceKey(activity.getPreview().getCameraId(), activity.getApplicationInterface().getCameraIdSPhysicalPref()));
+                Log.d(TAG, "settings size is " + settings_size);
+            });
+        }
+        new_size = getActivityValue(activity -> activity.getPreview().getCameraController().getPictureSize());
+        Log.d(TAG, "size is now " + new_size.width + " x " + new_size.height);
+        assertEquals(size, new_size);
+    }
+
+    /* Tests zoom.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testZoom() throws InterruptedException {
+        Log.d(TAG, "testZoom");
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsZoom()) ) {
+            Log.d(TAG, "zoom not supported");
+            return;
+        }
+
+        final SeekBar zoomSeekBar = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.zoom_seekbar));
+        assertEquals(zoomSeekBar.getVisibility(), View.VISIBLE);
+        int max_zoom = getActivityValue(activity -> activity.getPreview().getMaxZoom());
+        assertEquals(zoomSeekBar.getMax(), max_zoom);
+        Log.d(TAG, "zoomSeekBar progress = " + zoomSeekBar.getProgress());
+        Log.d(TAG, "actual zoom = " + getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()));
+        assertEquals(max_zoom - zoomSeekBar.getProgress(), (int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()));
+
+        // test we can find 1x zoom (which won't be the first entry for devices that exposure ultra-wide
+        // cameras via the zoom)
+        boolean found_1xzoom = false;
+        for(int i=0;i<max_zoom && !found_1xzoom;i++) {
+            int f_i = i;
+            if( getActivityValue(activity -> activity.getPreview().getZoomRatio(f_i)) == 1.0f ) {
+                found_1xzoom = true;
+            }
+        }
+        assertTrue(found_1xzoom);
+
+        assertTrue(getActivityValue(activity -> activity.getPreview().getMinZoomRatio()) <= 1.0f);
+        assertTrue(getActivityValue(activity -> activity.getPreview().getMaxZoomRatio()) > 1.0f);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            // check zoom values are non-decreasing
+            for(int i=0;i<max_zoom-1;i++) {
+                float zoom0 = activity.getPreview().getZoomRatio(i);
+                float zoom1 = activity.getPreview().getZoomRatio(i+1);
+                Log.d(TAG, "check zoom: " + zoom0 + " -> " + zoom1);
+                assertTrue(zoom1 >= zoom0);
+            }
+        });
+
+        if( getActivityValue(activity -> activity.getPreview().supportsFocus()) ) {
+            assertFalse(getActivityValue(activity -> activity.getPreview().hasFocusArea()));
+            assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas()));
+            assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas()));
+
+            // touch to auto-focus with focus area
+            Thread.sleep(2000); // needed for Galaxy S10e for the touch to register
+            onView(withId(net.sourceforge.opencamera.R.id.preview)).perform(click());
+            assertTrue(getActivityValue(activity -> activity.getPreview().hasFocusArea()));
+            assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas()));
+            assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas().size()));
+            assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas()));
+            assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas().size()));
+        }
+
+        int zoom = getActivityValue(activity -> activity.getPreview().getCameraController().getZoom());
+
+        // now test multitouch zoom
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.getPreview().scaleZoom(2.0f);
+        });
+        getInstrumentation().waitForIdleSync();
+        Thread.sleep(500); // need to wait for zoom transition (for Camera2 API)
+        Log.d(TAG, "compare actual zoom " + getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()) + " to zoom " + zoom);
+        assertTrue(getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()) > zoom);
+        assertEquals(max_zoom - zoomSeekBar.getProgress(), (int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()));
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.getPreview().scaleZoom(0.5f);
+        });
+        getInstrumentation().waitForIdleSync();
+        Thread.sleep(500); // need to wait for zoom transition (for Camera2 API)
+        Log.d(TAG, "compare actual zoom " + getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()) + " to zoom " + zoom);
+        assertEquals((float)getActivityValue(activity -> activity.getPreview().getZoomRatio(activity.getPreview().getCameraController().getZoom())),
+                getActivityValue(activity -> activity.getPreview().getZoomRatio(zoom)), 1.0e-5f);
+        assertEquals(max_zoom - zoomSeekBar.getProgress(), (int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()));
+
+        // test to max/min
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.getPreview().scaleZoom(10000.0f);
+        });
+        getInstrumentation().waitForIdleSync();
+        Thread.sleep(500); // need to wait for zoom transition (for Camera2 API)
+        Log.d(TAG, "compare actual zoom " + getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()) + " to max_zoom " + max_zoom);
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()), max_zoom);
+        assertEquals(max_zoom - zoomSeekBar.getProgress(), (int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()));
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.getPreview().scaleZoom(1.0f/10000.0f);
+        });
+        getInstrumentation().waitForIdleSync();
+        Thread.sleep(500); // need to wait for zoom transition (for Camera2 API)
+        Log.d(TAG, "compare actual zoom " + getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()) + " to zero");
+        assertEquals(0, (int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()));
+        assertEquals(max_zoom - zoomSeekBar.getProgress(), (int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()));
+
+        // use seekbar to zoom
+        Log.d(TAG, "zoom to max");
+        Log.d(TAG, "progress was: " + zoomSeekBar.getProgress());
+        mActivityRule.getScenario().onActivity(activity -> zoomSeekBar.setProgress(0));
+        getInstrumentation().waitForIdleSync();
+        Thread.sleep(500); // need to wait for zoom transition (for Camera2 API)
+        Log.d(TAG, "compare actual zoom " + getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()) + " to max_zoom " + max_zoom);
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()), max_zoom);
+        assertEquals(max_zoom - zoomSeekBar.getProgress(), (int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()));
+        if(getActivityValue(activity -> activity.getPreview().supportsFocus()) ) {
+            // check that focus areas cleared
+            assertFalse(getActivityValue(activity -> activity.getPreview().hasFocusArea()));
+            assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas()));
+            assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas()));
+        }
+
+        Log.d(TAG, "zoom to min");
+        Log.d(TAG, "progress was: " + zoomSeekBar.getProgress());
+        mActivityRule.getScenario().onActivity(activity -> zoomSeekBar.setProgress(zoomSeekBar.getMax()));
+        getInstrumentation().waitForIdleSync();
+        Thread.sleep(500); // need to wait for zoom transition (for Camera2 API)
+        Log.d(TAG, "compare actual zoom " + getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()) + " to zoom " + zoom);
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()), 0);
+        assertEquals(max_zoom - zoomSeekBar.getProgress(), (int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()));
+
+        // use volume keys to zoom in/out
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.VolumeKeysPreferenceKey, "volume_zoom");
+            editor.apply();
+        });
+
+        Log.d(TAG, "zoom in with volume keys");
+        getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_VOLUME_UP);
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "compare actual zoom " + getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()) + " to zoom " + zoom);
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()), 1);
+        assertEquals(max_zoom - zoomSeekBar.getProgress(), (int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()));
+
+        Log.d(TAG, "zoom out with volume keys");
+        getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_VOLUME_DOWN);
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "compare actual zoom " + getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()) + " to zoom " + zoom);
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()), 0);
+        assertEquals(max_zoom - zoomSeekBar.getProgress(), (int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()));
+
+        // now test with -/+ control
+
+        Log.d(TAG, "zoom in");
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.zoomIn();
+        });
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "compare actual zoom " + getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()) + " to zoom " + zoom);
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()), 1);
+        assertEquals(max_zoom - zoomSeekBar.getProgress(), (int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()));
+        if( getActivityValue(activity -> activity.getPreview().supportsFocus()) ) {
+            // check that focus areas cleared
+            assertFalse(getActivityValue(activity -> activity.getPreview().hasFocusArea()));
+            assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas()));
+            assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas()));
+
+            // touch to auto-focus with focus area
+            onView(withId(net.sourceforge.opencamera.R.id.preview)).perform(click());
+            assertTrue(getActivityValue(activity -> activity.getPreview().hasFocusArea()));
+            assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas()));
+            assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas().size()));
+            assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas()));
+            assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas().size()));
+        }
+
+        Log.d(TAG, "zoom out");
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.zoomOut();
+        });
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "compare actual zoom " + getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()) + " to zoom " + zoom);
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()), 0);
+        assertEquals(max_zoom - zoomSeekBar.getProgress(), (int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()));
+        if( getActivityValue(activity -> activity.getPreview().supportsFocus()) ) {
+            // check that focus areas cleared
+            assertFalse(getActivityValue(activity -> activity.getPreview().hasFocusArea()));
+            assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas()));
+            assertNull(getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas()));
+
+            // touch to auto-focus with focus area
+            onView(withId(net.sourceforge.opencamera.R.id.preview)).perform(click());
+            assertTrue(getActivityValue(activity -> activity.getPreview().hasFocusArea()));
+            assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas()));
+            assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().getCameraController().getFocusAreas().size()));
+            assertNotNull(getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas()));
+            assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().getCameraController().getMeteringAreas().size()));
+        }
+
+        // now test with slider invisible
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putBoolean(PreferenceKeys.ShowZoomSliderControlsPreferenceKey, false);
+            editor.apply();
+        });
+        updateForSettings();
+
+        assertEquals(zoomSeekBar.getVisibility(), View.INVISIBLE);
+
+        Log.d(TAG, "zoom in");
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.zoomIn();
+        });
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "compare actual zoom " + getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()) + " to zoom " + zoom);
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()), 1);
+        assertEquals(max_zoom - zoomSeekBar.getProgress(), (int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()));
+
+        Log.d(TAG, "zoom out");
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.zoomOut();
+        });
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "compare actual zoom " + getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()) + " to zoom " + zoom);
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()), 0);
+        assertEquals(max_zoom - zoomSeekBar.getProgress(), (int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()));
+    }
+
+    @Category(MainTests.class)
+    @Test
+    public void testZoomIdle() throws InterruptedException {
+        Log.d(TAG, "testZoomIdle");
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsZoom()) ) {
+            Log.d(TAG, "zoom not supported");
+            return;
+        }
+
+        final SeekBar zoomSeekBar = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.zoom_seekbar));
+        assertEquals(zoomSeekBar.getVisibility(), View.VISIBLE);
+        int init_zoom = getActivityValue(activity -> activity.getPreview().getCameraController().getZoom());
+        int max_zoom = getActivityValue(activity -> activity.getPreview().getMaxZoom());
+        mActivityRule.getScenario().onActivity(activity -> zoomSeekBar.setProgress(0));
+        getInstrumentation().waitForIdleSync();
+        Thread.sleep(500); // need to wait for zoom transition (for Camera2 API)
+        Log.d(TAG, "compare actual zoom " + getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()) + " to zoom " + max_zoom);
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()), max_zoom);
+        assertEquals(max_zoom - zoomSeekBar.getProgress(), (int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()));
+
+        pauseAndResume();
+        Log.d(TAG, "after pause and resume: compare actual zoom " + getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()) + " to zoom " + max_zoom);
+        // as of Open Camera v1.43, zoom is reset when pause/resuming
+        //assertTrue(mPreview.getCameraController().getZoom() == max_zoom);
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()), init_zoom);
+        assertEquals(max_zoom - zoomSeekBar.getProgress(), (int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()));
+    }
+
     /** Tests behaviour of the MainActivity.OnApplyWindowInsetsListener() for edge-to-edge mode on
      *  Android 15.
      */

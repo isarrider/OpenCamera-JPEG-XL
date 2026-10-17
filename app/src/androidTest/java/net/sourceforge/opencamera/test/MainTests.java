@@ -58,14 +58,14 @@ public class MainTests {
             //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFocusSaveMacroSwitchPhoto"));
             //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFocusSwitchVideoResetContinuous"));
         }
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testContinuousPictureFocus"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testContinuousPictureRepeatTouch"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testContinuousPictureSwitchAuto"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testContinuousPictureFocus"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testContinuousPictureRepeatTouch"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testContinuousPictureSwitchAuto"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testContinuousVideoFocusForPhoto")); // no longer autotest, as only relevant for old versions
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testStartupAutoFocus"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSaveQuality"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testZoom"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testZoomIdle"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testStartupAutoFocus"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSaveQuality"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testZoom"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testZoomIdle"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testZoomSwitchCamera"));
         if( !TestUtils.test_camera2 ) {
             suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSwitchCameraIdle"));
