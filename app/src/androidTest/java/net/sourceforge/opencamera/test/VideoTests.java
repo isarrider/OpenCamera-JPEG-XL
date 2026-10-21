@@ -9,16 +9,16 @@ public class VideoTests {
     // Tests related to video recording; note that tests to do with video mode that don't record are still part of MainTests
     public static Test suite() {
         TestSuite suite = new TestSuite(MainTests.class.getName());
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideo"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideo"));
         // put these tests first as they require various permissions be allowed, that can only be set by user action:
         if( !TestUtils.test_camera2 ) {
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoAudioControl"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoAudioControl"));
         }
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSAF"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSAF"));
         if( !TestUtils.test_camera2 ) {
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSubtitles"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSubtitlesSAF"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSubtitlesGPSSAF"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSubtitles"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSubtitlesSAF"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSubtitlesGPSSAF"));
         }
         if( TestUtils.test_camera2 ) {
             // tests for video log profile (but these don't actually record video)
@@ -50,7 +50,7 @@ public class VideoTests {
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoPauseRemote"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoPauseKeyEvents"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoPauseStop"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSnapshot"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSnapshot"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSnapshotTimer"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSnapshotPausePreview"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSnapshotMax"));

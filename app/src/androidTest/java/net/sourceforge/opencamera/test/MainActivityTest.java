@@ -6085,7 +6085,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         return n_new_files;
     }
 
-    public void testTakeVideo() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*public void testTakeVideo() throws InterruptedException {
         Log.d(TAG, "testTakeVideo");
 
         setToDefault();
@@ -6093,9 +6094,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int n_new_files = subTestTakeVideo(false, false, false, false, null, 5000, false, 0);
 
         assertEquals(1, n_new_files);
-    }
+    }*/
 
-    public void testTakeVideoAudioControl() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*public void testTakeVideoAudioControl() throws InterruptedException {
         Log.d(TAG, "testTakeVideoAudioControl");
 
         setToDefault();
@@ -6106,10 +6108,11 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         updateForSettings();
 
         subTestTakeVideo(false, false, false, false, null, 5000, false, 0);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     // If this test fails, make sure we've manually selected that folder (as permission can't be given through the test framework).
-    public void testTakeVideoSAF() throws InterruptedException {
+    /*public void testTakeVideoSAF() throws InterruptedException {
         Log.d(TAG, "testTakeVideoSAF");
 
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
@@ -6128,11 +6131,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int n_new_files = subTestTakeVideo(false, false, false, false, null, 5000, false, 0);
 
         assertEquals(1, n_new_files);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests video subtitles option.
      */
-    public void testTakeVideoSubtitles() throws InterruptedException {
+    /*public void testTakeVideoSubtitles() throws InterruptedException {
         Log.d(TAG, "testTakeVideoSubtitles");
 
         setToDefault();
@@ -6147,11 +6151,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestTakeVideo(false, false, false, false, null, 5000, false,
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ? 0 : 1 // boo, Android 11 doesn't allow video subtitles to be saved with mediastore API!
         );
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests video subtitles option, when using Storage Access Framework.
      */
-    public void testTakeVideoSubtitlesSAF() throws InterruptedException {
+    /*public void testTakeVideoSubtitlesSAF() throws InterruptedException {
         Log.d(TAG, "testTakeVideoSubtitlesSAF");
 
         setToDefault();
@@ -6166,12 +6171,13 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
 
         subTestTakeVideo(false, false, false, false, null, 5000, false, 1);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests video subtitles option, including GPS - also tests losing the connection.
      *  Also test with Storage Access Framework, so this can run on Android 11+.
      */
-    public void testTakeVideoSubtitlesGPSSAF() throws InterruptedException {
+    /*public void testTakeVideoSubtitlesGPSSAF() throws InterruptedException {
         Log.d(TAG, "testTakeVideoSubtitlesGPSSAF");
 
         setToDefault();
@@ -6225,7 +6231,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
                 return 2;
             }
         }, 5000, false, 1);
-    }
+    }*/
 
     /** Test pausing and resuming video.
      */
@@ -6722,9 +6728,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         mActivity.waitUntilImageQueueEmpty();
     }
 
+    // moved to InstrumentedTest
     /** Test taking photo while recording video.
      */
-    public void testTakeVideoSnapshot() throws InterruptedException {
+    /*public void testTakeVideoSnapshot() throws InterruptedException {
         Log.d(TAG, "testTakeVideoSnapshot");
 
         setToDefault();
@@ -6735,7 +6742,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
 
         subTestTakeVideoSnapshot();
-    }
+    }*/
 
     /** Test taking photo while recording video, with timer.
      */

@@ -14093,9 +14093,10 @@ public class InstrumentedTest {
         return n_new_files;
     }
 
-    /*@Category(VideoTests.class)
+    // named "aaa_" to run test earlier as it requires various permissions be allowed, that can only be set by user action
+    @Category(VideoTests.class)
     @Test
-    public void testTakeVideo() throws InterruptedException {
+    public void aaa_testTakeVideo() throws InterruptedException {
         Log.d(TAG, "testTakeVideo");
 
         setToDefault();
@@ -14103,7 +14104,177 @@ public class InstrumentedTest {
         int n_new_files = subTestTakeVideo(false, false, false, false, null, 5000, false, 0);
 
         assertEquals(1, n_new_files);
-    }*/
+    }
+
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoAudioControl() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoAudioControl");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.AudioControlPreferenceKey, "noise");
+            editor.apply();
+        });
+        updateForSettings();
+
+        subTestTakeVideo(false, false, false, false, null, 5000, false, 0);
+    }
+
+    // If this test fails, make sure we've manually selected that folder (as permission can't be given through the test framework).
+    // named "aaa_" to run test earlier as it requires various permissions be allowed, that can only be set by user action
+    @Category(VideoTests.class)
+    @Test
+    public void aaa_testTakeVideoSAF() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoSAF");
+
+        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
+            Log.d(TAG, "SAF requires Android Lollipop or better");
+            return;
+        }
+
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putBoolean(PreferenceKeys.UsingSAFPreferenceKey, true);
+            editor.putString(PreferenceKeys.SaveLocationSAFPreferenceKey, "content://com.android.externalstorage.documents/tree/primary%3ADCIM%2FOpenCamera");
+            editor.apply();
+        });
+        updateForSettings();
+
+        int n_new_files = subTestTakeVideo(false, false, false, false, null, 5000, false, 0);
+
+        assertEquals(1, n_new_files);
+    }
+
+    /** Tests video subtitles option.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoSubtitles() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoSubtitles");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+
+        setToDefault();
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.VideoSubtitlePref, "preference_video_subtitle_yes");
+            editor.apply();
+        });
+        updateForSettings();
+
+        subTestTakeVideo(false, false, false, false, null, 5000, false,
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ? 0 : 1 // boo, Android 11 doesn't allow video subtitles to be saved with mediastore API!
+        );
+    }
+
+    /** Tests video subtitles option, when using Storage Access Framework.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoSubtitlesSAF() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoSubtitlesSAF");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+
+        setToDefault();
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.VideoSubtitlePref, "preference_video_subtitle_yes");
+            editor.putBoolean(PreferenceKeys.UsingSAFPreferenceKey, true);
+            editor.putString(PreferenceKeys.SaveLocationSAFPreferenceKey, "content://com.android.externalstorage.documents/tree/primary%3ADCIM%2FOpenCamera");
+            editor.apply();
+        });
+        updateForSettings();
+
+        subTestTakeVideo(false, false, false, false, null, 5000, false, 1);
+    }
+
+    /** Tests video subtitles option, including GPS - also tests losing the connection.
+     *  Also test with Storage Access Framework, so this can run on Android 11+.
+     */
+    // named "aaa_" to run test earlier as it requires various permissions be allowed, that can only be set by user action
+    @Category(VideoTests.class)
+    @Test
+    public void aaa_testTakeVideoSubtitlesGPSSAF() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoSubtitlesGPSSAF");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+
+        setToDefault();
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.VideoSubtitlePref, "preference_video_subtitle_yes");
+            editor.putBoolean(PreferenceKeys.LocationPreferenceKey, true);
+            editor.putBoolean(PreferenceKeys.UsingSAFPreferenceKey, true);
+            editor.putString(PreferenceKeys.SaveLocationSAFPreferenceKey, "content://com.android.externalstorage.documents/tree/primary%3ADCIM%2FOpenCamera");
+            editor.apply();
+        });
+        updateForSettings();
+
+        subTestTakeVideo(false, false, false, false, new TestUtils.VideoTestCallback() {
+            @Override
+            public int doTest() {
+                // wait for location
+                long start_t = System.currentTimeMillis();
+                while( !getActivityValue(mActivityRule.getScenario(), activity -> activity.getLocationSupplier().testHasReceivedLocation()) ) {
+                    getInstrumentation().waitForIdleSync();
+                    if( System.currentTimeMillis() - start_t > 20000 ) {
+                        // need to allow long time for testing devices without mobile network; will likely fail altogether if don't even have wifi
+                        fail();
+                    }
+                }
+                getInstrumentation().waitForIdleSync();
+                mActivityRule.getScenario().onActivity(activity -> {
+                    assertNotNull(activity.getLocationSupplier().getLocation());
+                });
+
+                Log.d(TAG, "have location");
+                try {
+                    Thread.sleep(2000);
+                }
+                catch(InterruptedException e) {
+                    Log.e(TAG, "InterruptedException from sleep", e);
+                    fail();
+                }
+
+                // now test losing gps
+                Log.d(TAG, "test losing location");
+                mActivityRule.getScenario().onActivity(activity -> {
+                    activity.getLocationSupplier().setForceNoLocation(true);
+                });
+
+                try {
+                    Thread.sleep(2000);
+                }
+                catch(InterruptedException e) {
+                    Log.e(TAG, "InterruptedException from sleep", e);
+                    fail();
+                }
+
+                return 2;
+            }
+        }, 5000, false, 1);
+    }
 
     /** Test for bug fix made on 20221112, to do with Pixel 6 Pro and video resolution larger than
      *  FullHD but smaller than 4K. Problem that we selected 60fps because that's supported at
@@ -14242,7 +14413,7 @@ public class InstrumentedTest {
 
     /** Test taking photo while recording video.
      */
-    /*@Category(VideoTests.class)
+    @Category(VideoTests.class)
     @Test
     public void testTakeVideoSnapshot() throws InterruptedException {
         Log.d(TAG, "testTakeVideoSnapshot");
@@ -14255,7 +14426,7 @@ public class InstrumentedTest {
         }
 
         subTestTakeVideoSnapshot();
-    }*/
+    }
 
     /** Test taking photo while recording video, when JPEG_R is set.
      */
