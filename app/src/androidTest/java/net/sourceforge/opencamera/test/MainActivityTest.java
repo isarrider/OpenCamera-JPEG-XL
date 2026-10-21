@@ -1248,9 +1248,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
     }*/
 
+    // moved to InstrumentedTest
     /* Tests camera error handling.
      */
-    public void testOnError() {
+    /*public void testOnError() {
         Log.d(TAG, "testOnError");
         setToDefault();
 
@@ -1262,7 +1263,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
         this.getInstrumentation().waitForIdleSync();
         assertNull(mPreview.getCameraController());
-    }
+    }*/
 
     // moved to InstrumentedTest
     /* Various tests for auto-focus.
@@ -2678,9 +2679,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
     }
 
+    // moved to InstrumentedTest
     /* Tests enabling and disabling the preview bitmap.
      */
-    public void testPreviewBitmap() throws InterruptedException {
+    /*public void testPreviewBitmap() throws InterruptedException {
         Log.d(TAG, "testPreviewBitmap");
 
         if( !mActivity.supportsPreviewBitmaps() ) {
@@ -2747,7 +2749,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         Thread.sleep(500);
         assertFalse(mPreview.isPreviewBitmapEnabled());
         assertFalse(mPreview.refreshPreviewBitmapTaskIsRunning());
-    }
+    }*/
 
     // moved to InstrumentedTest
     /*public void testTakePhotoExposureCompensation() throws InterruptedException {
@@ -3203,9 +3205,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(white_balance_wheel.getVisibility(), View.VISIBLE);
     }
 
+    // moved to InstrumentedTest
     /** Tests that the audio control icon is visible or not as expect (guards against bug fixed in 1.30)
      */
-    public void testAudioControlIcon() {
+    /*public void testAudioControlIcon() {
         Log.d(TAG, "testAudioControlIcon");
 
         setToDefault();
@@ -3234,25 +3237,26 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         Log.d(TAG, "visibility is now: " + audioControlButton.getVisibility());
         assertEquals(audioControlButton.getVisibility(), View.GONE);
 
-        /*editor.putString(PreferenceKeys.AudioControlPreferenceKey, "voice");
-        editor.apply();
-        updateForSettings();
-        assertEquals(audioControlButton.getVisibility(), View.VISIBLE);*/
+        //editor.putString(PreferenceKeys.AudioControlPreferenceKey, "voice");
+        //editor.apply();
+        //updateForSettings();
+        //assertEquals(audioControlButton.getVisibility(), View.VISIBLE);
 
         editor.putString(PreferenceKeys.AudioControlPreferenceKey, "none");
         editor.apply();
         updateForSettings();
         Log.d(TAG, "visibility is now: " + audioControlButton.getVisibility());
         assertEquals(audioControlButton.getVisibility(), View.GONE);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Test for on-screen icon. Cycles through cameras and checks that the visibility of
      *  the icons matches whether available for that camera - currently tests for flash and RAW.
      *  For multi-camera devices, this tests the behaviour with
      *  PreferenceKeys.MultiCamButtonPreferenceKey devices, so the switch camera icon still cycles
      *  through all cameras.
      */
-    public void testIconsAgainstCameras()  {
+    /*public void testIconsAgainstCameras()  {
         Log.d(TAG, "testIconsAgainstCameras");
         setToDefault();
 
@@ -3291,7 +3295,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         assertEquals(View.GONE, cycleFlashButton.getVisibility());
         assertEquals(View.GONE, cycleRawButton.getVisibility());
-    }
+    }*/
 
     private void waitForTakePhoto() {
         Log.d(TAG, "wait until finished taking photo");
@@ -4905,12 +4909,13 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(takePhotoVideoButton.getVisibility(), View.GONE);
     }*/
 
+    // moved to InstrumentedTest
     /** Tests the use of the FLAG_LAYOUT_NO_LIMITS flag introduced in 1.48.
      *  In 1.49 this was replaced with View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION.
      *  In 1.54 this was replaced with WindowCompat.setDecorFitsSystemWindows().
      *  In 1.54, on Android 15+ we now support always running in edge-to-edge mode (MainActivity.edge_to_edge_mode).
      */
-    public void testLayoutNoLimits() throws InterruptedException {
+    /*public void testLayoutNoLimits() throws InterruptedException {
         Log.d(TAG, "testLayoutNoLimits");
 
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
@@ -5099,13 +5104,14 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         // need to reset as statics retain their value between tests!
         MainActivity.test_preview_want_no_limits = false;
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests the use of the FLAG_LAYOUT_NO_LIMITS flag introduced in 1.48, with the mode set from startup.
      *  In 1.49 this was replaced with View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION.
      *  In 1.54 this was replaced with WindowCompat.setDecorFitsSystemWindows().
      */
-    public void testLayoutNoLimitsStartup() throws InterruptedException {
+    /*public void testLayoutNoLimitsStartup() throws InterruptedException {
         Log.d(TAG, "testLayoutNoLimitsStartup");
 
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
@@ -5145,7 +5151,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         // need to reset as statics retain their value between tests!
         MainActivity.test_preview_want_no_limits = false;
-    }
+    }*/
 
     // moved to InstrumentedTest
     /*private void subTestTakePhotoPreviewPaused(boolean immersive_mode, boolean is_raw) throws InterruptedException {
@@ -7490,9 +7496,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(exposureButton.getVisibility(), View.VISIBLE);
     }
 
+    // moved to InstrumentedTest
     /** Tests that video resolutions are stored separately for high speed fps, for Camera2.
      */
-    public void testVideoFPSHighSpeed() {
+    /*public void testVideoFPSHighSpeed() {
         Log.d(TAG, "testVideoFPSHighSpeed");
 
         setToDefault();
@@ -7614,7 +7621,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         Log.d(TAG, "video_height: " + video_height);
         assertEquals(high_speed_quality, quality);
         assertTrue(video_width == high_speed_video_width && video_height == high_speed_video_height);
-    }
+    }*/
 
     /** Will likely be unreliable on OnePlus 3T, Galaxy S10e.
      */
@@ -10229,7 +10236,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(max_zoom - zoomSeekBar.getProgress(), mPreview.getCameraController().getZoom());
     }*/
 
-    public void testZoomSwitchCamera() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*public void testZoomSwitchCamera() throws InterruptedException {
         Log.d(TAG, "testZoomSwitchCamera");
         setToDefault();
 
@@ -10268,11 +10276,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //assertTrue(mPreview.getCameraController().getZoom() == max_zoom);
         assertEquals(mPreview.getZoomRatio(mPreview.getCameraController().getZoom()), init_zoom_ratio);
         assertEquals(max_zoom - zoomSeekBar.getProgress(), mPreview.getCameraController().getZoom());
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Switch to front camera, pause and resume, check still on the front camera.
      */
-    public void testSwitchCameraIdle() {
+    /*public void testSwitchCameraIdle() {
         Log.d(TAG, "testSwitchCameraIdle");
         setToDefault();
 
@@ -10293,11 +10302,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int new2_cameraId = mPreview.getCameraId();
         assertEquals(new2_cameraId, new_cameraId);
 
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests touching the screen before camera has opened.
      */
-    public void testTouchFocusQuick() {
+    /*public void testTouchFocusQuick() {
         Log.d(TAG, "testTouchFocusQuick");
         setToDefault();
 
@@ -10306,11 +10316,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         for(int i=0;i<10;i++) {
             TouchUtils.clickView(MainActivityTest.this, mPreview.getView());
         }
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests trying to switch camera repeatedly, without waiting for camera to open.
      */
-    public void testSwitchCameraRepeat() {
+    /*public void testSwitchCameraRepeat() {
         Log.d(TAG, "testSwitchCameraRepeat");
         setToDefault();
 
@@ -10326,14 +10337,15 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         waitUntilCameraOpened();
         // n.b., don't check the new camera Id, as it's ill-defined which camera will be open
         // the main point of this test is to check we don't crash due to opening camera on background thread
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Tests repeatedly switching camera, waiting for camera to reopen each time.
      * Guards against a bug fixed in 1.44 where we would crash due to memory leak in
      * OrientationEventListener.enable() (from Preview.cameraOpened()) when called too many times.
      * Note, takes a while (over 1m) to run, test may look like it's hung whilst running!
      */
-    public void testSwitchCameraRepeat2() {
+    /*public void testSwitchCameraRepeat2() {
         Log.d(TAG, "testSwitchCameraRepeat2");
         setToDefault();
 
@@ -10354,22 +10366,24 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             assertTrue(new_cameraId != cameraId);
             cameraId = new_cameraId;
         }
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Tests going to gallery.
      */
-    public void testGallery() {
+    /*public void testGallery() {
         Log.d(TAG, "testGallery");
         setToDefault();
 
         View galleryButton = mActivity.findViewById(net.sourceforge.opencamera.R.id.gallery);
         clickView(galleryButton);
 
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Tests going to settings, and back.
      */
-    public void testSettings() throws InterruptedException {
+    /*public void testSettings() throws InterruptedException {
         Log.d(TAG, "testSettings");
         setToDefault();
 
@@ -10394,11 +10408,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         // check preview starts up
         waitUntilPreviewStarted();
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Tests going to settings and opening the privacy policy window.
      */
-    public void testSettingsPrivacyPolicy() throws InterruptedException {
+    /*public void testSettingsPrivacyPolicy() throws InterruptedException {
         Log.d(TAG, "testSettingsPrivacyPolicy");
         setToDefault();
 
@@ -10418,11 +10433,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
         getInstrumentation().waitForIdleSync();
         Thread.sleep(1000);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Tests save and load settings.
      */
-    public void testSettingsSaveLoad() throws InterruptedException {
+    /*public void testSettingsSaveLoad() throws InterruptedException {
         Log.d(TAG, "testSettingsSaveLoad");
         setToDefault();
 
@@ -10457,10 +10473,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         // wait - n.b., loadSettings() won't restart due to being test code
         Thread.sleep(3000);
-        /*mActivity = getActivity();
-        Log.d(TAG, "mActivity is now: " + mActivity);
-        mPreview = mActivity.getPreview();
-        Log.d(TAG, "mPreview is now: " + mPreview);*/
+        //mActivity = getActivity();
+        //Log.d(TAG, "mActivity is now: " + mActivity);
+        //mPreview = mActivity.getPreview();
+        //Log.d(TAG, "mPreview is now: " + mPreview);
 
         // now check setting is as expected
         settings = PreferenceManager.getDefaultSharedPreferences(mActivity);
@@ -10474,7 +10490,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         new_string = settings.getString(PreferenceKeys.TextStampPreferenceKey, "");
         Log.d(TAG, "new_string: " + new_string);
         assertEquals(test_string, new_string);
-    }
+    }*/
 
     // moved to InstrumentedTest
     /*private void subTestCreateSaveFolder(boolean use_saf, String save_folder, boolean delete_folder) {
@@ -10849,7 +10865,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertTrue(fragment.getCurrentFolder().exists());
     }
 
-    private void subTestSaveFolderHistory(final boolean use_saf) {
+    // moved to InstrumentedTest
+    /*private void subTestSaveFolderHistory(final boolean use_saf) {
         // clearFolderHistory has code that must be run on UI thread
         mActivity.runOnUiThread(new Runnable() {
             public void run() {
@@ -10950,16 +10967,18 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         save_location_history = use_saf ? mActivity.getSaveLocationHandler().getSaveLocationHistorySAF() : mActivity.getSaveLocationHandler().getSaveLocationHistory();
         assertEquals(1, save_location_history.size());
         assertEquals(save_location_history.get(0), current_folder);
-    }
+    }*/
 
-    public void testSaveFolderHistory() {
+    // moved to InstrumentedTest
+    /*public void testSaveFolderHistory() {
         Log.d(TAG, "testSaveFolderHistory");
         setToDefault();
 
         subTestSaveFolderHistory(false);
-    }
+    }*/
 
-    public void testSaveFolderHistorySAF() {
+    // moved to InstrumentedTest
+    /*public void testSaveFolderHistorySAF() {
         Log.d(TAG, "testSaveFolderHistorySAF");
         setToDefault();
 
@@ -10981,9 +11000,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
 
         subTestSaveFolderHistory(true);
-    }
+    }*/
 
-    public void testPreviewRotation() {
+    // moved to InstrumentedTest
+    /*public void testPreviewRotation() {
         Log.d(TAG, "testPreviewRotation");
 
         setToDefault();
@@ -11000,9 +11020,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int new_display_orientation =  mActivity.getApplicationInterface().getDisplayRotation(true);
         Log.d(TAG, "new_display_orientation = " + new_display_orientation);
         assertEquals(new_display_orientation, ((display_orientation + 2) % 4));
-    }
+    }*/
 
-    private void subTestSceneMode() {
+    // moved to InstrumentedTest
+    /*private void subTestSceneMode() {
         Log.d(TAG, "subTestSceneMode");
 
         setToDefault();
@@ -11052,9 +11073,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         new_scene_mode = mPreview.getCameraController().getSceneMode();
         Log.d(TAG, "scene_mode is now: " + new_scene_mode);
         assertEquals(new_scene_mode, CameraController.SCENE_MODE_DEFAULT);
-    }
+    }*/
 
-    private void subTestColorEffect() {
+    // moved to InstrumentedTest
+    /*private void subTestColorEffect() {
         Log.d(TAG, "subTestColorEffect");
 
         setToDefault();
@@ -11088,9 +11110,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         String new_color_effect = mPreview.getCameraController().getColorEffect();
         Log.d(TAG, "color_effect is now: " + new_color_effect);
         assertEquals(new_color_effect, color_effect);
-    }
+    }*/
 
-    private void subTestWhiteBalance() {
+    // moved to InstrumentedTest
+    /*private void subTestWhiteBalance() {
         Log.d(TAG, "subTestWhiteBalance");
 
         setToDefault();
@@ -11124,9 +11147,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         String new_white_balance = mPreview.getCameraController().getWhiteBalance();
         Log.d(TAG, "white_balance is now: " + new_white_balance);
         assertEquals(new_white_balance, white_balance);
-    }
+    }*/
 
-    private void subTestImageQuality() {
+    // moved to InstrumentedTest
+    /*private void subTestImageQuality() {
         Log.d(TAG, "subTestImageQuality");
 
         setToDefault();
@@ -11140,20 +11164,21 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int quality = mPreview.getCameraController().getJpegQuality();
         Log.d(TAG, "quality is: " + quality);
         assertEquals(100, quality);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Note this test fails on Android emulator with old camera API, because we get a
      *  RuntimeException from setParameters when trying to set white balance (we catch the
      *  exception, but the test fails because the white balance hasn't been changed to the expected
      *  value).
      */
-    public void testCameraModes() {
+    /*public void testCameraModes() {
         Log.d(TAG, "testCameraModes");
         subTestSceneMode();
         subTestColorEffect();
         subTestWhiteBalance();
         subTestImageQuality();
-    }
+    }*/
 
     // moved to InstrumentedTest
     /** Tests that changing resolutions doesn't close the popup.
@@ -11217,9 +11242,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
     }*/
 
+    // moved to InstrumentedTest
     /* Test for failing to open camera.
      */
-    public void testFailOpenCamera() throws InterruptedException {
+    /*public void testFailOpenCamera() throws InterruptedException {
         Log.d(TAG, "testFailOpenCamera");
 
         setToDefault();
@@ -11260,7 +11286,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         editor.putString(PreferenceKeys.VolumeKeysPreferenceKey, "volume_exposure");
         editor.apply();
         this.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_VOLUME_UP);
-    }
+    }*/
 
     // moved to InstrumentedTest
     /*public void testTakePhotoDRO() throws InterruptedException {
@@ -12443,7 +12469,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
     }
 
-    public void testGPSString() {
+    // moved to InstrumentedTest
+    /*public void testGPSString() {
         Log.d(TAG, "testGPSString");
         setToDefault();
 
@@ -12471,7 +12498,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(mActivity.getTextFormatter().getGPSString("preference_stamp_gpsformat_default", "preference_units_distance_m", false, null, true, Math.toRadians(74)), "74°");
         assertEquals(mActivity.getTextFormatter().getGPSString("preference_stamp_gpsformat_dms", "preference_units_distance_m", false, null, true, Math.toRadians(74)), "74°");
         assertEquals(mActivity.getTextFormatter().getGPSString("preference_stamp_gpsformat_default", "preference_units_distance_ft", true, location2, true, Math.toRadians(74)), "-29.3, 47.6173, 349.4ft, 74°");
-    }
+    }*/
 
     /* Tests launching with ACTION_VIDEO_CAPTURE intent, along with EXTRA_SIZE_LIMIT and
      * EXTRA_VIDEO_QUALITY.

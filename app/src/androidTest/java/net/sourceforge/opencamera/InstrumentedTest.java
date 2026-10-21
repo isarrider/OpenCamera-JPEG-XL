@@ -21,6 +21,7 @@ import android.graphics.Insets;
 import android.graphics.Point;
 import android.hardware.camera2.CameraExtensionCharacteristics;
 import android.hardware.camera2.CaptureRequest;
+import android.location.Location;
 import android.media.CamcorderProfile;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
@@ -31,6 +32,7 @@ import android.provider.MediaStore;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.RelativeLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -9396,6 +9398,1373 @@ public class InstrumentedTest {
         //assertTrue(mPreview.getCameraController().getZoom() == max_zoom);
         assertEquals((int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()), init_zoom);
         assertEquals(max_zoom - zoomSeekBar.getProgress(), (int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()));
+    }
+
+    @Category(MainTests.class)
+    @Test
+    public void testZoomSwitchCamera() throws InterruptedException {
+        Log.d(TAG, "testZoomSwitchCamera");
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsZoom()) ) {
+            Log.d(TAG, "zoom not supported");
+            return;
+        }
+        else if( getActivityValue(activity -> activity.getPreview().getCameraControllerManager().getNumberOfCameras()) <= 1 ) {
+            return;
+        }
+
+        final SeekBar zoomSeekBar = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.zoom_seekbar));
+        assertEquals(zoomSeekBar.getVisibility(), View.VISIBLE);
+        int init_zoom = getActivityValue(activity -> activity.getPreview().getCameraController().getZoom());
+        float init_zoom_ratio = getActivityValue(activity -> activity.getPreview().getZoomRatio(init_zoom));
+        int max_zoom = getActivityValue(activity -> activity.getPreview().getMaxZoom());
+        mActivityRule.getScenario().onActivity(activity -> zoomSeekBar.setProgress(0));
+        getInstrumentation().waitForIdleSync();
+        Thread.sleep(500); // need to wait for zoom transition (for Camera2 API)
+        Log.d(TAG, "compare actual zoom " + getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()) + " to zoom " + max_zoom);
+        assertEquals((int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()), max_zoom);
+        assertEquals(max_zoom - zoomSeekBar.getProgress(), (int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()));
+
+        int cameraId = getActivityValue(activity -> activity.getPreview().getCameraId());
+        mActivityRule.getScenario().onActivity(activity -> {
+            View switchCameraButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_camera);
+            clickView(switchCameraButton);
+        });
+        waitUntilCameraOpened();
+        int new_cameraId = getActivityValue(activity -> activity.getPreview().getCameraId());
+        Log.d(TAG, "cameraId: " + cameraId);
+        Log.d(TAG, "new_cameraId: " + new_cameraId);
+        assertTrue(cameraId != new_cameraId);
+
+        max_zoom = getActivityValue(activity -> activity.getPreview().getMaxZoom());
+        Log.d(TAG, "after pause and resume: compare actual zoom " + getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()) + " to zoom " + max_zoom);
+        // as of Open Camera v1.43, zoom is reset when pause/resuming
+        //assertTrue(mPreview.getCameraController().getZoom() == max_zoom);
+        assertEquals((float)getActivityValue(activity -> activity.getPreview().getZoomRatio(activity.getPreview().getCameraController().getZoom())), init_zoom_ratio, 1.0e-5f);
+        assertEquals(max_zoom - zoomSeekBar.getProgress(), (int)getActivityValue(activity -> activity.getPreview().getCameraController().getZoom()));
+    }
+
+    /** Switch to front camera, pause and resume, check still on the front camera.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testSwitchCameraIdle() {
+        Log.d(TAG, "testSwitchCameraIdle");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+        setToDefault();
+
+        if( getActivityValue(activity -> activity.getPreview().getCameraControllerManager().getNumberOfCameras()) <= 1 ) {
+            return;
+        }
+
+        int cameraId = getActivityValue(activity -> activity.getPreview().getCameraId());
+        mActivityRule.getScenario().onActivity(activity -> {
+            View switchCameraButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_camera);
+            clickView(switchCameraButton);
+        });
+        waitUntilCameraOpened();
+
+        int new_cameraId = getActivityValue(activity -> activity.getPreview().getCameraId());
+        assertTrue(cameraId != new_cameraId);
+
+        pauseAndResume();
+
+        int new2_cameraId = getActivityValue(activity -> activity.getPreview().getCameraId());
+        assertEquals(new2_cameraId, new_cameraId);
+    }
+
+    /** Tests trying to switch camera repeatedly, without waiting for camera to open.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testSwitchCameraRepeat() {
+        Log.d(TAG, "testSwitchCameraRepeat");
+        setToDefault();
+
+        if( getActivityValue(activity -> activity.getPreview().getCameraControllerManager().getNumberOfCameras()) <= 1 ) {
+            return;
+        }
+
+        for(int i=0;i<=100;i++) {
+            mActivityRule.getScenario().onActivity(activity -> {
+                View switchCameraButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_camera);
+                clickView(switchCameraButton);
+            });
+        }
+        waitUntilCameraOpened();
+        // n.b., don't check the new camera Id, as it's ill-defined which camera will be open
+        // the main point of this test is to check we don't crash due to opening camera on background thread
+    }
+
+    /** Tests touching the screen before camera has opened.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testTouchFocusQuick() {
+        Log.d(TAG, "testTouchFocusQuick");
+        setToDefault();
+
+        pauseAndResume(false); // don't wait for camera to be reopened, as we want to test touch focus whilst it's opening
+
+        for(int i=0;i<10;i++) {
+            onView(withId(net.sourceforge.opencamera.R.id.preview)).perform(click());
+        }
+    }
+
+    @Category(MainTests.class)
+    @Test
+    public void testGallery() {
+        Log.d(TAG, "testGallery");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View galleryButton = activity.findViewById(net.sourceforge.opencamera.R.id.gallery);
+            clickView(galleryButton);
+        });
+
+    }
+
+    /* Tests going to settings, and back.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testSettings() throws InterruptedException {
+        Log.d(TAG, "testSettings");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+        setToDefault();
+
+        restart(false); // so we test going to settings even without waiting for preview to start (for Camera2 API)
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertFalse(activity.isCameraInBackground());
+            View settingsButton = activity.findViewById(net.sourceforge.opencamera.R.id.settings);
+            clickView(settingsButton);
+        });
+        getInstrumentation().waitForIdleSync();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertTrue(activity.isCameraInBackground());
+        });
+
+        Thread.sleep(500);
+        mActivityRule.getScenario().onActivity(activity -> {
+            Log.d(TAG, "on back pressed...");
+            activity.onBackPressed();
+        });
+        // need to wait for UI code to finish before leaving
+        getInstrumentation().waitForIdleSync();
+        Thread.sleep(500);
+
+        // check preview starts up
+        waitUntilPreviewStarted();
+    }
+
+    /* Tests save and load settings.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testSettingsSaveLoad() throws InterruptedException {
+        Log.d(TAG, "testSettingsSaveLoad");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+        setToDefault();
+
+        final String test_string = "Test stamp!£$ <&"; // intentionally include characters that need escaping in xml
+
+        // set a non-default setting
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.TextStampPreferenceKey, test_string);
+            editor.apply();
+        });
+        updateForSettings();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.getSettingsManager().saveSettings("test_testSettingsSaveLoad.xml");
+        });
+        assertNotNull(getActivityValue(activity -> activity.test_save_settings_file));
+
+        // now modify the aforementioned setting
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.TextStampPreferenceKey, "");
+            editor.apply();
+        });
+        updateForSettings();
+        SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(getActivityValue(activity -> activity));
+        String new_string = settings.getString(PreferenceKeys.TextStampPreferenceKey, "");
+        assertEquals("", new_string);
+
+        // now load settings
+        assertTrue(getActivityValue(activity -> activity.getSettingsManager().loadSettings(activity.test_save_settings_file)));
+
+        // wait - n.b., loadSettings() won't restart due to being test code
+        Thread.sleep(3000);
+        /*mActivity = getActivity();
+        Log.d(TAG, "mActivity is now: " + mActivity);
+        mPreview = mActivity.getPreview();
+        Log.d(TAG, "mPreview is now: " + mPreview);*/
+
+        // now check setting is as expected
+        settings = PreferenceManager.getDefaultSharedPreferences(getActivityValue(activity -> activity));
+        new_string = settings.getString(PreferenceKeys.TextStampPreferenceKey, "");
+        Log.d(TAG, "new_string: " + new_string);
+        assertEquals(test_string, new_string);
+
+        // check again after a restart
+        restart();
+        settings = PreferenceManager.getDefaultSharedPreferences(getActivityValue(activity -> activity));
+        new_string = settings.getString(PreferenceKeys.TextStampPreferenceKey, "");
+        Log.d(TAG, "new_string: " + new_string);
+        assertEquals(test_string, new_string);
+    }
+
+    private void subTestSaveFolderHistory(final boolean use_saf) {
+        // clearFolderHistory has code that must be run on UI thread
+        mActivityRule.getScenario().onActivity(activity -> {
+            Log.d(TAG, "clearFolderHistory");
+            if( use_saf )
+                activity.getSaveLocationHandler().clearFolderHistorySAF();
+            else
+                activity.getSaveLocationHandler().clearFolderHistory();
+        });
+        // need to wait for UI code to finish before leaving
+        getInstrumentation().waitForIdleSync();
+        SaveLocationHistory save_location_history = use_saf ? getActivityValue(activity -> activity.getSaveLocationHandler().getSaveLocationHistorySAF()) : getActivityValue(activity -> activity.getSaveLocationHandler().getSaveLocationHistory());
+        Log.d(TAG, "save_location_history size: " + save_location_history.size());
+        assertEquals(1, save_location_history.size());
+        String current_folder;
+        {
+            current_folder = getActivityValue(activity -> {
+                SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+                return use_saf ? settings.getString(PreferenceKeys.SaveLocationSAFPreferenceKey, "") : settings.getString(PreferenceKeys.SaveLocationPreferenceKey, "OpenCamera");
+            });
+            Log.d(TAG, "current_folder: " + current_folder);
+            Log.d(TAG, "save_location_history entry: " + save_location_history.get(0));
+            assertEquals(save_location_history.get(0), current_folder);
+        }
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(use_saf ? PreferenceKeys.SaveLocationSAFPreferenceKey : PreferenceKeys.SaveLocationPreferenceKey, "new_folder_history_entry");
+            editor.apply();
+        });
+        updateForSettings();
+        mActivityRule.getScenario().onActivity(activity -> {
+            if( use_saf ) {
+                // need to call this directly, as we don't call mActivity.onActivityResult
+                activity.getSaveLocationHandler().updateFolderHistorySAF("new_folder_history_entry");
+            }
+            else {
+                activity.getSaveLocationHandler().usedFolderPicker();
+            }
+        });
+        save_location_history = use_saf ? getActivityValue(activity -> activity.getSaveLocationHandler().getSaveLocationHistorySAF()) : getActivityValue(activity -> activity.getSaveLocationHandler().getSaveLocationHistory());
+        Log.d(TAG, "save_location_history size: " + save_location_history.size());
+        for(int i=0;i<save_location_history.size();i++) {
+            Log.d(TAG, save_location_history.get(i));
+        }
+        assertEquals(2, save_location_history.size());
+        assertEquals(save_location_history.get(0), current_folder);
+        assertEquals("new_folder_history_entry", save_location_history.get(1));
+
+        restart();
+
+        save_location_history = use_saf ? getActivityValue(activity -> activity.getSaveLocationHandler().getSaveLocationHistorySAF()) : getActivityValue(activity -> activity.getSaveLocationHandler().getSaveLocationHistory());
+        Log.d(TAG, "save_location_history size: " + save_location_history.size());
+        for(int i=0;i<save_location_history.size();i++) {
+            Log.d(TAG, save_location_history.get(i));
+        }
+        assertEquals(2, save_location_history.size());
+        Log.d(TAG, "current_folder: " + current_folder);
+        assertEquals(save_location_history.get(0), current_folder);
+        assertEquals("new_folder_history_entry", save_location_history.get(1));
+
+        {
+            mActivityRule.getScenario().onActivity(activity -> {
+                SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+                SharedPreferences.Editor editor = settings.edit();
+                editor.putString(use_saf ? PreferenceKeys.SaveLocationSAFPreferenceKey : PreferenceKeys.SaveLocationPreferenceKey, current_folder);
+                editor.apply();
+            });
+            // now (for non-SAF) call testUsedFolderPicker() instead of updateForSettings(), to simulate using the recent folder picker
+            // clearFolderHistory has code that must be run on UI thread
+            final String current_folder_f = current_folder;
+            mActivityRule.getScenario().onActivity(activity -> {
+                if( use_saf ) {
+                    // need to call this directly, as we don't call mActivity.onActivityResult
+                    activity.getSaveLocationHandler().updateFolderHistorySAF(current_folder_f);
+                }
+                else {
+                    activity.getSaveLocationHandler().usedFolderPicker();
+                }
+            });
+            // need to wait for UI code to finish before leaving
+            getInstrumentation().waitForIdleSync();
+        }
+        save_location_history = use_saf ? getActivityValue(activity -> activity.getSaveLocationHandler().getSaveLocationHistorySAF()) : getActivityValue(activity -> activity.getSaveLocationHandler().getSaveLocationHistory());
+        assertEquals(2, save_location_history.size());
+        assertEquals("new_folder_history_entry", save_location_history.get(0));
+        assertEquals(save_location_history.get(1), current_folder);
+
+        // clearFolderHistory has code that must be run on UI thread
+        mActivityRule.getScenario().onActivity(activity -> {
+            if( use_saf )
+                activity.getSaveLocationHandler().clearFolderHistorySAF();
+            else
+                activity.getSaveLocationHandler().clearFolderHistory();
+        });
+        // need to wait for UI code to finish before leaving
+        getInstrumentation().waitForIdleSync();
+        save_location_history = use_saf ? getActivityValue(activity -> activity.getSaveLocationHandler().getSaveLocationHistorySAF()) : getActivityValue(activity -> activity.getSaveLocationHandler().getSaveLocationHistory());
+        assertEquals(1, save_location_history.size());
+        assertEquals(save_location_history.get(0), current_folder);
+    }
+
+    @Category(MainTests.class)
+    @Test
+    public void testSaveFolderHistory() {
+        Log.d(TAG, "testSaveFolderHistory");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+        setToDefault();
+
+        subTestSaveFolderHistory(false);
+    }
+
+    @Category(MainTests.class)
+    @Test
+    public void testSaveFolderHistorySAF() {
+        Log.d(TAG, "testSaveFolderHistorySAF");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+        setToDefault();
+
+        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
+            Log.d(TAG, "SAF requires Android Lollipop or better");
+            return;
+        }
+
+        String save_folder = "content://com.android.externalstorage.documents/tree/primary%3ADCIM/OpenCamera";
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putBoolean(PreferenceKeys.UsingSAFPreferenceKey, true);
+            editor.putString(PreferenceKeys.SaveLocationSAFPreferenceKey, save_folder);
+            editor.apply();
+        });
+        updateForSettings();
+        mActivityRule.getScenario().onActivity(activity -> {
+            // need to call this directly, as we don't call mActivity.onActivityResult
+            activity.getSaveLocationHandler().updateFolderHistorySAF(save_folder);
+        });
+
+        subTestSaveFolderHistory(true);
+    }
+
+    /* Tests going to settings and opening the privacy policy window.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testSettingsPrivacyPolicy() throws InterruptedException {
+        Log.d(TAG, "testSettingsPrivacyPolicy");
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertFalse(activity.isCameraInBackground());
+            View settingsButton = activity.findViewById(net.sourceforge.opencamera.R.id.settings);
+            clickView(settingsButton);
+        });
+        getInstrumentation().waitForIdleSync();
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertTrue(activity.isCameraInBackground());
+        });
+        Thread.sleep(500);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            MyPreferenceFragment fragment = activity.getPreferenceFragment();
+            assertNotNull(fragment);
+            fragment.clickedPrivacyPolicy();
+        });
+        getInstrumentation().waitForIdleSync();
+        Thread.sleep(1000);
+    }
+
+    @Category(MainTests.class)
+    @Test
+    public void testPreviewRotation() {
+        Log.d(TAG, "testPreviewRotation");
+
+        setToDefault();
+
+        int display_orientation = getActivityValue(activity -> activity.getApplicationInterface().getDisplayRotation(true));
+        Log.d(TAG, "display_orientation = " + display_orientation);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.RotatePreviewPreferenceKey, "180");
+            editor.apply();
+        });
+        updateForSettings();
+
+        int new_display_orientation = getActivityValue(activity -> activity.getApplicationInterface().getDisplayRotation(true));
+        Log.d(TAG, "new_display_orientation = " + new_display_orientation);
+        assertEquals(new_display_orientation, ((display_orientation + 2) % 4));
+    }
+
+    /** Tests the use of the FLAG_LAYOUT_NO_LIMITS flag introduced in 1.48.
+     *  In 1.49 this was replaced with View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION.
+     *  In 1.54 this was replaced with WindowCompat.setDecorFitsSystemWindows().
+     *  In 1.54, on Android 15+ we now support always running in edge-to-edge mode (MainActivity.edge_to_edge_mode).
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testLayoutNoLimits() throws InterruptedException {
+        Log.d(TAG, "testLayoutNoLimits");
+
+        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
+            // we don't support FLAG_LAYOUT_NO_LIMITS
+            return;
+        }
+
+        MainActivity.test_preview_want_no_limits = true;
+        MainActivity.test_preview_want_no_limits_value = false;
+        // need to restart for test_preview_want_no_limits static to take effect
+        restart();
+
+        setToDefault();
+
+        boolean edge_to_edge_mode = getActivityValue(activity -> activity.getEdgeToEdgeMode());
+
+        Thread.sleep(1000);
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertEquals(0, activity.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+            assertFalse(activity.test_set_show_under_navigation);
+            assertEquals(0, activity.getWindow().getDecorView().getSystemUiVisibility() & View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+            assertEquals(activity.getNavigationGap(), activity.getMainUI().test_navigation_gap);
+            assertEquals(activity.getNavigationGapLandscape(), activity.getMainUI().test_navigation_gap_landscape);
+            assertEquals(activity.getNavigationGapReverseLandscape(), activity.getMainUI().test_navigation_gap_reversed_landscape);
+        });
+        int initial_navigation_gap = getActivityValue(activity -> activity.getMainUI().test_navigation_gap);
+        if( !edge_to_edge_mode ) {
+            mActivityRule.getScenario().onActivity(activity -> {
+                assertEquals(0, activity.getMainUI().test_navigation_gap);
+            });
+        }
+        int initial_navigation_gap_landscape = getActivityValue(activity -> activity.getMainUI().test_navigation_gap_landscape);
+        int initial_navigation_gap_reversed_landscape = getActivityValue(activity -> activity.getMainUI().test_navigation_gap_reversed_landscape);
+        if( edge_to_edge_mode ) {
+            // exactly one navigation gap should be non-zero
+            int count = 0;
+            if( initial_navigation_gap > 0 )
+                count++;
+            if( initial_navigation_gap_landscape > 0 )
+                count++;
+            if( initial_navigation_gap_reversed_landscape > 0 )
+                count++;
+            assertEquals(1, count);
+        }
+        else {
+            assertEquals(0, initial_navigation_gap_landscape);
+            assertEquals(0, initial_navigation_gap_reversed_landscape);
+        }
+
+        // test changing resolution
+        MainActivity.test_preview_want_no_limits_value = true;
+        updateForSettings();
+        Thread.sleep(1000);
+        //final boolean supports_no_limits = mActivity.getNavigationGap() != 0;
+        final boolean supports_no_limits = false;
+        // on Android 11+, WindowCompat.setDecorFitsSystemWindows() uses Window.setDecorFitsSystemWindows() instead of SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION, and
+        // doesn't seem possible to read back that value, so instead on Android 11+ we rely on mActivity.test_set_show_under_navigation)
+        final boolean supports_hide_navigation = Build.VERSION.SDK_INT < Build.VERSION_CODES.R && getActivityValue(activity -> activity.getNavigationGap()) != 0;
+        Log.d(TAG, "supports_no_limits: " + supports_no_limits);
+        Log.d(TAG, "supports_hide_navigation: " + supports_hide_navigation);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertEquals(supports_no_limits ? WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS : 0, activity.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+            if( edge_to_edge_mode ) {
+                assertFalse(activity.test_set_show_under_navigation);
+            }
+            else {
+                assertTrue(activity.test_set_show_under_navigation);
+            }
+            assertEquals(supports_hide_navigation ? View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION : 0, activity.getWindow().getDecorView().getSystemUiVisibility() & View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+            assertEquals(activity.getNavigationGap(), activity.getMainUI().test_navigation_gap);
+            assertEquals(activity.getNavigationGapLandscape(), activity.getMainUI().test_navigation_gap_landscape);
+            assertEquals(activity.getNavigationGapReverseLandscape(), activity.getMainUI().test_navigation_gap_reversed_landscape);
+            if( edge_to_edge_mode ) {
+                assertEquals(initial_navigation_gap, activity.getMainUI().test_navigation_gap);
+            }
+            assertEquals(initial_navigation_gap_landscape, activity.getMainUI().test_navigation_gap_landscape);
+            assertEquals(initial_navigation_gap_reversed_landscape, activity.getMainUI().test_navigation_gap_reversed_landscape);
+        });
+        MainActivity.test_preview_want_no_limits_value = false;
+        updateForSettings();
+        Thread.sleep(1000);
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertEquals(0, activity.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+            assertFalse(activity.test_set_show_under_navigation);
+            assertEquals(0, activity.getWindow().getDecorView().getSystemUiVisibility() & View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+            if( edge_to_edge_mode ) {
+                assertEquals(initial_navigation_gap, activity.getMainUI().test_navigation_gap);
+            }
+            else {
+                assertEquals(0, activity.getMainUI().test_navigation_gap);
+            }
+            assertEquals(initial_navigation_gap_landscape, activity.getMainUI().test_navigation_gap_landscape);
+            assertEquals(initial_navigation_gap_reversed_landscape, activity.getMainUI().test_navigation_gap_reversed_landscape);
+        });
+
+        if( getActivityValue(activity -> activity.getPreview().getCameraControllerManager().getNumberOfCameras()) > 1 ) {
+            // test switching camera
+            MainActivity.test_preview_want_no_limits_value = true;
+            switchToCamera(1);
+            Thread.sleep(1000);
+            mActivityRule.getScenario().onActivity(activity -> {
+                assertEquals(supports_no_limits ? WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS : 0, activity.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+                if( edge_to_edge_mode ) {
+                    assertFalse(activity.test_set_show_under_navigation);
+                }
+                else {
+                    assertTrue(activity.test_set_show_under_navigation);
+                }
+                assertEquals(supports_hide_navigation ? View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION : 0, activity.getWindow().getDecorView().getSystemUiVisibility() & View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+                assertEquals(activity.getNavigationGap(), activity.getMainUI().test_navigation_gap);
+                assertEquals(activity.getNavigationGapLandscape(), activity.getMainUI().test_navigation_gap_landscape);
+                assertEquals(activity.getNavigationGapReverseLandscape(), activity.getMainUI().test_navigation_gap_reversed_landscape);
+                if( edge_to_edge_mode ) {
+                    assertEquals(initial_navigation_gap, activity.getMainUI().test_navigation_gap);
+                }
+                assertEquals(initial_navigation_gap_landscape, activity.getMainUI().test_navigation_gap_landscape);
+                assertEquals(initial_navigation_gap_reversed_landscape, activity.getMainUI().test_navigation_gap_reversed_landscape);
+            });
+            MainActivity.test_preview_want_no_limits_value = false;
+            switchToCamera(0);
+            Thread.sleep(1000);
+            mActivityRule.getScenario().onActivity(activity -> {
+                assertEquals(0, activity.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+                assertFalse(activity.test_set_show_under_navigation);
+                assertEquals(0, activity.getWindow().getDecorView().getSystemUiVisibility() & View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+                if( edge_to_edge_mode ) {
+                    assertEquals(initial_navigation_gap, activity.getMainUI().test_navigation_gap);
+                }
+                else {
+                    assertEquals(0, activity.getMainUI().test_navigation_gap);
+                }
+                assertEquals(initial_navigation_gap_landscape, activity.getMainUI().test_navigation_gap_landscape);
+                assertEquals(initial_navigation_gap_reversed_landscape, activity.getMainUI().test_navigation_gap_reversed_landscape);
+            });
+        }
+
+        // test switching to video and back
+        MainActivity.test_preview_want_no_limits_value = true;
+        mActivityRule.getScenario().onActivity(activity -> {
+            View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+            clickView(switchVideoButton);
+        });
+        waitUntilCameraOpened();
+        assertTrue(getActivityValue(activity -> activity.getPreview().isVideo()));
+        Thread.sleep(1000);
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertEquals(supports_no_limits ? WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS : 0, activity.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+            if( edge_to_edge_mode ) {
+                assertFalse(activity.test_set_show_under_navigation);
+            }
+            else {
+                assertTrue(activity.test_set_show_under_navigation);
+            }
+            assertEquals(supports_hide_navigation ? View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION : 0, activity.getWindow().getDecorView().getSystemUiVisibility() & View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+            assertEquals(activity.getNavigationGap(), activity.getMainUI().test_navigation_gap);
+            assertEquals(activity.getNavigationGapLandscape(), activity.getMainUI().test_navigation_gap_landscape);
+            assertEquals(activity.getNavigationGapReverseLandscape(), activity.getMainUI().test_navigation_gap_reversed_landscape);
+            if( edge_to_edge_mode ) {
+                assertEquals(initial_navigation_gap, activity.getMainUI().test_navigation_gap);
+            }
+            assertEquals(initial_navigation_gap_landscape, activity.getMainUI().test_navigation_gap_landscape);
+            assertEquals(initial_navigation_gap_reversed_landscape, activity.getMainUI().test_navigation_gap_reversed_landscape);
+        });
+        MainActivity.test_preview_want_no_limits_value = false;
+        mActivityRule.getScenario().onActivity(activity -> {
+            View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+            clickView(switchVideoButton);
+        });
+        waitUntilCameraOpened();
+        assertFalse(getActivityValue(activity -> activity.getPreview().isVideo()));
+        Thread.sleep(1000);
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertEquals(0, activity.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+            assertFalse(activity.test_set_show_under_navigation);
+            assertEquals(0, activity.getWindow().getDecorView().getSystemUiVisibility() & View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+            if( edge_to_edge_mode ) {
+                assertEquals(initial_navigation_gap, activity.getMainUI().test_navigation_gap);
+            }
+            else {
+                assertEquals(0, activity.getMainUI().test_navigation_gap);
+            }
+            assertEquals(initial_navigation_gap_landscape, activity.getMainUI().test_navigation_gap_landscape);
+            assertEquals(initial_navigation_gap_reversed_landscape, activity.getMainUI().test_navigation_gap_reversed_landscape);
+        });
+
+        // test after restart
+        MainActivity.test_preview_want_no_limits_value = true;
+        restart();
+        Thread.sleep(1000);
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertEquals(supports_no_limits ? WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS : 0, activity.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+            if( edge_to_edge_mode ) {
+                assertFalse(activity.test_set_show_under_navigation);
+            }
+            else {
+                assertTrue(activity.test_set_show_under_navigation);
+            }
+            assertEquals(supports_hide_navigation ? View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION : 0, activity.getWindow().getDecorView().getSystemUiVisibility() & View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+            assertEquals(activity.getNavigationGap(), activity.getMainUI().test_navigation_gap);
+            assertEquals(activity.getNavigationGapLandscape(), activity.getMainUI().test_navigation_gap_landscape);
+            assertEquals(activity.getNavigationGapReverseLandscape(), activity.getMainUI().test_navigation_gap_reversed_landscape);
+            if( edge_to_edge_mode ) {
+                assertEquals(initial_navigation_gap, activity.getMainUI().test_navigation_gap);
+            }
+            assertEquals(initial_navigation_gap_landscape, activity.getMainUI().test_navigation_gap_landscape);
+            assertEquals(initial_navigation_gap_reversed_landscape, activity.getMainUI().test_navigation_gap_reversed_landscape);
+        });
+
+        // need to reset as statics retain their value between tests!
+        MainActivity.test_preview_want_no_limits = false;
+    }
+
+    /** Tests the use of the FLAG_LAYOUT_NO_LIMITS flag introduced in 1.48, with the mode set from startup.
+     *  In 1.49 this was replaced with View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION.
+     *  In 1.54 this was replaced with WindowCompat.setDecorFitsSystemWindows().
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testLayoutNoLimitsStartup() throws InterruptedException {
+        Log.d(TAG, "testLayoutNoLimitsStartup");
+
+        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
+            // we don't support FLAG_LAYOUT_NO_LIMITS
+            return;
+        }
+
+        MainActivity.test_preview_want_no_limits = true;
+        MainActivity.test_preview_want_no_limits_value = true;
+        // need to restart for test_preview_want_no_limits static to take effect
+        restart();
+
+        setToDefault();
+
+        boolean edge_to_edge_mode = getActivityValue(activity -> activity.getEdgeToEdgeMode());
+
+        Thread.sleep(1000);
+        //boolean supports_no_limits = mActivity.getNavigationGap() != 0;
+        final boolean supports_no_limits = false;
+        // on Android 11+, WindowCompat.setDecorFitsSystemWindows() uses Window.setDecorFitsSystemWindows() instead of SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION, and
+        // doesn't seem possible to read back that value, so instead on Android 11+ we rely on mActivity.test_set_show_under_navigation)
+        final boolean supports_hide_navigation = Build.VERSION.SDK_INT < Build.VERSION_CODES.R && getActivityValue(activity -> activity.getNavigationGap()) != 0;
+        Log.d(TAG, "supports_no_limits: " + supports_no_limits);
+        Log.d(TAG, "supports_hide_navigation: " + supports_hide_navigation);
+
+        Log.d(TAG, "check FLAG_LAYOUT_NO_LIMITS");
+        Log.d(TAG, "test_navigation_gap: " + getActivityValue(activity -> activity.getMainUI().test_navigation_gap));
+        assertEquals(supports_no_limits ? WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS : 0,
+                getActivityValue(activity -> activity.getWindow().getAttributes().flags) & WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+        if (edge_to_edge_mode) {
+            assertFalse(getActivityValue(activity -> activity.test_set_show_under_navigation));
+        }
+        else {
+            assertTrue(getActivityValue(activity -> activity.test_set_show_under_navigation));
+        }
+        assertEquals(supports_hide_navigation ? View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION : 0, getActivityValue(activity -> activity.getWindow().getDecorView().getSystemUiVisibility()) & View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        assertEquals((int)getActivityValue(activity -> activity.getNavigationGap()), (int)getActivityValue(activity -> activity.getMainUI().test_navigation_gap));
+
+        // need to reset as statics retain their value between tests!
+        MainActivity.test_preview_want_no_limits = false;
+    }
+
+    private void subTestSceneMode() {
+        Log.d(TAG, "subTestSceneMode");
+
+        setToDefault();
+
+        List<String> scene_modes = getActivityValue(activity -> activity.getPreview().getSupportedSceneModes());
+        if( scene_modes == null ) {
+            return;
+        }
+        Log.d(TAG, "scene mode: " + getActivityValue(activity -> activity.getPreview().getCameraController().getSceneMode()));
+        assertTrue( getActivityValue(activity -> activity.getPreview().getCameraController().getSceneMode()) == null || getActivityValue(activity -> activity.getPreview().getCameraController().getSceneMode()).equals(CameraController.SCENE_MODE_DEFAULT) );
+
+        String scene_mode = null;
+        // find a scene mode that isn't default
+        for(String this_scene_mode : scene_modes) {
+            if( !this_scene_mode.equals(CameraController.SCENE_MODE_DEFAULT) ) {
+                scene_mode = this_scene_mode;
+                break;
+            }
+        }
+        if( scene_mode == null ) {
+            return;
+        }
+        Log.d(TAG, "change to scene_mode: " + scene_mode);
+
+        final String scene_mode_f = scene_mode;
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.SceneModePreferenceKey, scene_mode_f);
+            editor.apply();
+        });
+        updateForSettings();
+
+        String new_scene_mode = getActivityValue(activity -> activity.getPreview().getCameraController().getSceneMode());
+        Log.d(TAG, "scene_mode is now: " + new_scene_mode);
+        assertEquals(new_scene_mode, scene_mode);
+
+        // Now set back to default - important as on some devices, non-default scene modes may override e.g. what
+        // white balance mode can be set.
+        // This was needed to fix the test testCameraModes() on Galaxy Nexus, which started failing in
+        // April 2018 for v1.43. Earlier versions (e.g., 1.42) still had the problem despite previously
+        // testing fine, so something must have changed on the device?
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.SceneModePreferenceKey, CameraController.SCENE_MODE_DEFAULT);
+            editor.apply();
+        });
+        updateForSettings();
+
+        new_scene_mode = getActivityValue(activity -> activity.getPreview().getCameraController().getSceneMode());
+        Log.d(TAG, "scene_mode is now: " + new_scene_mode);
+        assertEquals(new_scene_mode, CameraController.SCENE_MODE_DEFAULT);
+    }
+
+    private void subTestColorEffect() {
+        Log.d(TAG, "subTestColorEffect");
+
+        setToDefault();
+
+        List<String> color_effects = getActivityValue(activity -> activity.getPreview().getSupportedColorEffects());
+        if( color_effects == null ) {
+            return;
+        }
+        Log.d(TAG, "color effect: " + getActivityValue(activity -> activity.getPreview().getCameraController().getColorEffect()));
+        assertTrue( getActivityValue(activity -> activity.getPreview().getCameraController().getColorEffect()) == null || getActivityValue(activity -> activity.getPreview().getCameraController().getColorEffect()).equals(CameraController.COLOR_EFFECT_DEFAULT) );
+
+        String color_effect = null;
+        // find a color effect that isn't default
+        for(String this_color_effect : color_effects) {
+            if( !this_color_effect.equals(CameraController.COLOR_EFFECT_DEFAULT) ) {
+                color_effect = this_color_effect;
+                break;
+            }
+        }
+        if( color_effect == null ) {
+            return;
+        }
+        Log.d(TAG, "change to color_effect: " + color_effect);
+
+        final String color_effect_f = color_effect;
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.ColorEffectPreferenceKey, color_effect_f);
+            editor.apply();
+        });
+        updateForSettings();
+
+        String new_color_effect = getActivityValue(activity -> activity.getPreview().getCameraController().getColorEffect());
+        Log.d(TAG, "color_effect is now: " + new_color_effect);
+        assertEquals(new_color_effect, color_effect);
+    }
+
+    private void subTestWhiteBalance() {
+        Log.d(TAG, "subTestWhiteBalance");
+
+        setToDefault();
+
+        List<String> white_balances = getActivityValue(activity -> activity.getPreview().getSupportedWhiteBalances());
+        if( white_balances == null ) {
+            return;
+        }
+        Log.d(TAG, "white balance: " + getActivityValue(activity -> activity.getPreview().getCameraController().getWhiteBalance()));
+        assertTrue( getActivityValue(activity -> activity.getPreview().getCameraController().getWhiteBalance()) == null || getActivityValue(activity -> activity.getPreview().getCameraController().getWhiteBalance()).equals(CameraController.WHITE_BALANCE_DEFAULT) );
+
+        String white_balance = null;
+        // find a white balance that isn't default
+        for(String this_white_balances : white_balances) {
+            if( !this_white_balances.equals(CameraController.WHITE_BALANCE_DEFAULT) ) {
+                white_balance = this_white_balances;
+                break;
+            }
+        }
+        if( white_balance == null ) {
+            return;
+        }
+        Log.d(TAG, "change to white_balance: " + white_balance);
+
+        final String white_balance_f = white_balance;
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.WhiteBalancePreferenceKey, white_balance_f);
+            editor.apply();
+        });
+        updateForSettings();
+
+        String new_white_balance = getActivityValue(activity -> activity.getPreview().getCameraController().getWhiteBalance());
+        Log.d(TAG, "white_balance is now: " + new_white_balance);
+        assertEquals(new_white_balance, white_balance);
+    }
+
+    private void subTestImageQuality() {
+        Log.d(TAG, "subTestImageQuality");
+
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.QualityPreferenceKey, "100");
+            editor.apply();
+        });
+        updateForSettings();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            int quality = activity.getPreview().getCameraController().getJpegQuality();
+            Log.d(TAG, "quality is: " + quality);
+            assertEquals(100, quality);
+        });
+    }
+
+    /** Note this test fails on Android emulator with old camera API, because we get a
+     *  RuntimeException from setParameters when trying to set white balance (we catch the
+     *  exception, but the test fails because the white balance hasn't been changed to the expected
+     *  value).
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testCameraModes() {
+        Log.d(TAG, "testCameraModes");
+        subTestSceneMode();
+        subTestColorEffect();
+        subTestWhiteBalance();
+        subTestImageQuality();
+    }
+
+    /* Test for failing to open camera.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testFailOpenCamera() throws InterruptedException {
+        Log.d(TAG, "testFailOpenCamera");
+
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertNotNull(activity.getPreview().getCameraControllerManager());
+            assertNotNull(activity.getPreview().getCameraController());
+            activity.getPreview().test_fail_open_camera = true;
+        });
+
+        // can't test on startup, as camera is created when we create activity, so instead test by switching camera
+        if( getActivityValue(activity -> activity.getPreview().getCameraControllerManager().getNumberOfCameras()) > 1 ) {
+            Log.d(TAG, "switch camera");
+            mActivityRule.getScenario().onActivity(activity -> {
+                View switchCameraButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_camera);
+                clickView(switchCameraButton);
+            });
+            waitUntilCameraOpened(false);
+            mActivityRule.getScenario().onActivity(activity -> {
+                assertNotNull(activity.getPreview().getCameraControllerManager());
+                assertNull(activity.getPreview().getCameraController());
+            });
+            getInstrumentation().waitForIdleSync();
+
+            mActivityRule.getScenario().onActivity(activity -> {
+                assertFalse( activity.popupIsOpen() );
+                View popupButton = activity.findViewById(net.sourceforge.opencamera.R.id.popup);
+                Log.d(TAG, "about to click popup");
+                clickView(popupButton);
+                Log.d(TAG, "done clicking popup");
+            });
+            Thread.sleep(500);
+            mActivityRule.getScenario().onActivity(activity -> {
+                // if camera isn't opened, popup shouldn't open
+                assertFalse( activity.popupIsOpen() );
+
+                View settingsButton = activity.findViewById(net.sourceforge.opencamera.R.id.settings);
+                Log.d(TAG, "about to click settings");
+                clickView(settingsButton);
+                Log.d(TAG, "done clicking settings");
+            });
+            getInstrumentation().waitForIdleSync();
+            Log.d(TAG, "after idle sync");
+        }
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.VolumeKeysPreferenceKey, "volume_exposure");
+            editor.apply();
+        });
+        getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_VOLUME_UP);
+    }
+
+    /** Tests that the audio control icon is visible or not as expect (guards against bug fixed in 1.30)
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testAudioControlIcon() {
+        Log.d(TAG, "testAudioControlIcon");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View audioControlButton = activity.findViewById(net.sourceforge.opencamera.R.id.audio_control);
+            assertEquals(audioControlButton.getVisibility(), View.GONE);
+
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.AudioControlPreferenceKey, "noise");
+            editor.apply();
+        });
+
+        updateForSettings();
+        mActivityRule.getScenario().onActivity(activity -> {
+            View audioControlButton = activity.findViewById(net.sourceforge.opencamera.R.id.audio_control);
+            assertEquals(audioControlButton.getVisibility(), View.VISIBLE);
+        });
+
+        restart();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View audioControlButton = activity.findViewById(net.sourceforge.opencamera.R.id.audio_control);
+            assertEquals(audioControlButton.getVisibility(), View.VISIBLE);
+
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.AudioControlPreferenceKey, "none");
+            editor.apply();
+        });
+
+        updateForSettings();
+        mActivityRule.getScenario().onActivity(activity -> {
+            View audioControlButton = activity.findViewById(net.sourceforge.opencamera.R.id.audio_control);
+            Log.d(TAG, "visibility is now: " + audioControlButton.getVisibility());
+            assertEquals(audioControlButton.getVisibility(), View.GONE);
+        });
+
+        /*editor.putString(PreferenceKeys.AudioControlPreferenceKey, "voice");
+        editor.apply();
+        updateForSettings();
+        assertEquals(audioControlButton.getVisibility(), View.VISIBLE);*/
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.AudioControlPreferenceKey, "none");
+            editor.apply();
+        });
+        updateForSettings();
+        mActivityRule.getScenario().onActivity(activity -> {
+            View audioControlButton = activity.findViewById(net.sourceforge.opencamera.R.id.audio_control);
+            Log.d(TAG, "visibility is now: " + audioControlButton.getVisibility());
+            assertEquals(audioControlButton.getVisibility(), View.GONE);
+        });
+    }
+
+    /** Test for on-screen icon. Cycles through cameras and checks that the visibility of
+     *  the icons matches whether available for that camera - currently tests for flash and RAW.
+     *  For multi-camera devices, this tests the behaviour with
+     *  PreferenceKeys.MultiCamButtonPreferenceKey devices, so the switch camera icon still cycles
+     *  through all cameras.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testIconsAgainstCameras()  {
+        Log.d(TAG, "testIconsAgainstCameras");
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putBoolean(PreferenceKeys.ShowCycleFlashPreferenceKey, true);
+            editor.putBoolean(PreferenceKeys.ShowCycleRawPreferenceKey, true);
+            if( activity.isMultiCamEnabled() ) {
+                editor.putBoolean(PreferenceKeys.MultiCamButtonPreferenceKey, false);
+            }
+            editor.apply();
+        });
+        updateForSettings();
+
+        int n_cameras = getActivityValue(activity -> activity.getPreview().getCameraControllerManager().getNumberOfCameras());
+        for(int i=0;i<n_cameras;i++) {
+            mActivityRule.getScenario().onActivity(activity -> {
+                View cycleFlashButton = activity.findViewById(net.sourceforge.opencamera.R.id.cycle_flash);
+                View cycleRawButton = activity.findViewById(net.sourceforge.opencamera.R.id.cycle_raw);
+
+                assertEquals(activity.getPreview().supportsFlash() ? View.VISIBLE : View.GONE, cycleFlashButton.getVisibility());
+                assertEquals(activity.getPreview().supportsRaw() ? View.VISIBLE : View.GONE, cycleRawButton.getVisibility());
+
+                View switchCameraButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_camera);
+                clickView(switchCameraButton);
+            });
+            waitUntilCameraOpened();
+        }
+
+        // switch to video mode
+        mActivityRule.getScenario().onActivity(activity -> {
+            View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+            clickView(switchVideoButton);
+        });
+        waitUntilCameraOpened();
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertTrue(activity.getPreview().isVideo());
+            assertTrue(activity.getPreview().isPreviewStarted());
+
+            // test flash and RAW icons now gone
+            View cycleFlashButton = activity.findViewById(net.sourceforge.opencamera.R.id.cycle_flash);
+            View cycleRawButton = activity.findViewById(net.sourceforge.opencamera.R.id.cycle_raw);
+
+            assertEquals(View.GONE, cycleFlashButton.getVisibility());
+            assertEquals(View.GONE, cycleRawButton.getVisibility());
+        });
+    }
+
+    /* Tests camera error handling.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testOnError() {
+        Log.d(TAG, "testOnError");
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            Log.d(TAG, "onError...");
+            activity.getPreview().getCameraController().onError();
+        });
+        getInstrumentation().waitForIdleSync();
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertNull(activity.getPreview().getCameraController());
+        });
+    }
+
+    @Category(MainTests.class)
+    @Test
+    public void testGPSString() {
+        Log.d(TAG, "testGPSString");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            Location location1 = new Location("");
+            location1.setLatitude(0.0);
+            location1.setLongitude(0.0);
+            assertEquals(activity.getTextFormatter().getGPSString("preference_stamp_gpsformat_none", "preference_units_distance_m", true, location1, true, Math.toRadians(180)), "");
+            assertEquals(activity.getTextFormatter().getGPSString("preference_stamp_gpsformat_default", "preference_units_distance_m", true, location1, true, Math.toRadians(180)), "0, 0, 180°");
+            assertEquals(activity.getTextFormatter().getGPSString("preference_stamp_gpsformat_dms", "preference_units_distance_m", true, location1, true, Math.toRadians(180)), "0°0'0\", 0°0'0\", 180°");
+            assertEquals(activity.getTextFormatter().getGPSString("preference_stamp_gpsformat_default", "preference_units_distance_m", true, location1, false, Math.toRadians(180)), "0, 0");
+            assertEquals(activity.getTextFormatter().getGPSString("preference_stamp_gpsformat_dms", "preference_units_distance_m", true, location1, false, Math.toRadians(180)), "0°0'0\", 0°0'0\"");
+            assertEquals(activity.getTextFormatter().getGPSString("preference_stamp_gpsformat_default", "preference_units_distance_m", false, null, true, Math.toRadians(180)), "180°");
+            assertEquals(activity.getTextFormatter().getGPSString("preference_stamp_gpsformat_dms", "preference_units_distance_m", false, null, true, Math.toRadians(180)), "180°");
+            assertEquals(activity.getTextFormatter().getGPSString("preference_stamp_gpsformat_default", "preference_units_distance_ft", true, location1, true, Math.toRadians(180)), "0, 0, 180°");
+
+            Location location2 = new Location("");
+            location2.setLatitude(-29.3);
+            location2.setLongitude(47.6173);
+            location2.setAltitude(106.5);
+            assertEquals(activity.getTextFormatter().getGPSString("preference_stamp_gpsformat_none", "preference_units_distance_m", true, location2, true, Math.toRadians(74)), "");
+            assertEquals(activity.getTextFormatter().getGPSString("preference_stamp_gpsformat_default", "preference_units_distance_m", true, location2, true, Math.toRadians(74)), "-29.3, 47.6173, 106.5m, 74°");
+            assertEquals(activity.getTextFormatter().getGPSString("preference_stamp_gpsformat_dms", "preference_units_distance_m", true, location2, true, Math.toRadians(74)), "-29°18'0\", 47°37'2\", 106.5m, 74°");
+            assertEquals(activity.getTextFormatter().getGPSString("preference_stamp_gpsformat_default", "preference_units_distance_m", true, location2, false, Math.toRadians(74)), "-29.3, 47.6173, 106.5m");
+            assertEquals(activity.getTextFormatter().getGPSString("preference_stamp_gpsformat_dms", "preference_units_distance_m", true, location2, false, Math.toRadians(74)), "-29°18'0\", 47°37'2\", 106.5m");
+            assertEquals(activity.getTextFormatter().getGPSString("preference_stamp_gpsformat_default", "preference_units_distance_m", false, null, true, Math.toRadians(74)), "74°");
+            assertEquals(activity.getTextFormatter().getGPSString("preference_stamp_gpsformat_dms", "preference_units_distance_m", false, null, true, Math.toRadians(74)), "74°");
+            assertEquals(activity.getTextFormatter().getGPSString("preference_stamp_gpsformat_default", "preference_units_distance_ft", true, location2, true, Math.toRadians(74)), "-29.3, 47.6173, 349.4ft, 74°");
+        });
+    }
+
+    /* Tests enabling and disabling the preview bitmap.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testPreviewBitmap() throws InterruptedException {
+        Log.d(TAG, "testPreviewBitmap");
+
+        if( !getActivityValue(MainActivity::supportsPreviewBitmaps) ) {
+            Log.d(TAG, "preview bitmaps not supported");
+            return;
+        }
+
+        setToDefault();
+        Thread.sleep(1000);
+
+        long [] delays = {20, 50, 100, 1000};
+        int [] n_iters = {50, 30, 30, 3};
+        if( TestUtils.isEmulator() ) {
+            // this takes much longer to run on emulator, due to taking ~15s for the first waitForIdleSync() in the loop
+            n_iters = new int[]{1, 1, 1, 1};
+        }
+        assertEquals(delays.length, n_iters.length);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertFalse(activity.getPreview().isPreviewBitmapEnabled());
+            assertFalse(activity.getPreview().refreshPreviewBitmapTaskIsRunning());
+        });
+
+        for(int i=0;i<delays.length;i++) {
+            Log.d(TAG, ">>> i = " + i + " delay: " + delays[i]);
+            for(int j=0;j<n_iters[i];j++) {
+                Log.d(TAG, "    >>> j = " + j + " / " + n_iters[i]);
+                mActivityRule.getScenario().onActivity(activity -> {
+                    SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+                    SharedPreferences.Editor editor = settings.edit();
+                    editor.putString(PreferenceKeys.HistogramPreferenceKey, "preference_histogram_rgb");
+                    editor.apply();
+
+                    activity.getApplicationInterface().getDrawPreview().updateSettings();
+                });
+                Log.d(TAG, "    wait for idle sync");
+                getInstrumentation().waitForIdleSync();
+                Log.d(TAG, "    about to sleep for: " + delays[i]);
+                Thread.sleep(delays[i]);
+                Log.d(TAG, "    done sleep");
+                if (delays[i] >= 1000) {
+                    mActivityRule.getScenario().onActivity(activity -> {
+                        assertTrue(activity.getPreview().isPreviewBitmapEnabled());
+                    });
+                }
+
+                mActivityRule.getScenario().onActivity(activity -> {
+                    SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+                    SharedPreferences.Editor editor = settings.edit();
+                    editor.putString(PreferenceKeys.HistogramPreferenceKey, "preference_histogram_off");
+                    editor.apply();
+
+                    activity.getApplicationInterface().getDrawPreview().updateSettings();
+                });
+                Log.d(TAG, "    wait for idle sync again");
+                getInstrumentation().waitForIdleSync();
+                Thread.sleep(delays[i]);
+                Log.d(TAG, "    done wait for idle sync");
+                if (delays[i] >= 1000) {
+                    mActivityRule.getScenario().onActivity(activity -> {
+                        assertFalse(activity.getPreview().isPreviewBitmapEnabled());
+                        assertFalse(activity.getPreview().refreshPreviewBitmapTaskIsRunning());
+                    });
+                }
+            }
+        }
+
+        Thread.sleep(500);
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertFalse(activity.getPreview().isPreviewBitmapEnabled());
+            assertFalse(activity.getPreview().refreshPreviewBitmapTaskIsRunning());
+        });
+    }
+
+    /* Tests repeatedly switching camera, waiting for camera to reopen each time.
+     * Guards against a bug fixed in 1.44 where we would crash due to memory leak in
+     * OrientationEventListener.enable() (from Preview.cameraOpened()) when called too many times.
+     * Note, takes a while (over 1m) to run, test may look like it's hung whilst running!
+     */
+    // named "zzz_" to run test last just in case, due to being an intensive test.
+    @Category(MainTests.class)
+    @Test
+    public void zzz_testSwitchCameraRepeat2() {
+        Log.d(TAG, "testSwitchCameraRepeat2");
+        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.O ) {
+            // intensive test, can crash when run as suite on older devices (Nexus 6, Nexus 7) with Camera2 at least
+            return;
+        }
+        setToDefault();
+
+        if( getActivityValue(activity -> activity.getPreview().getCameraControllerManager().getNumberOfCameras()) <= 1 ) {
+            return;
+        }
+
+        int cameraId = getActivityValue(activity -> activity.getPreview().getCameraId());
+
+        for(int i=0;i<130;i++) {
+            Log.d(TAG, "i = " + i);
+
+            mActivityRule.getScenario().onActivity(activity -> {
+                View switchCameraButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_camera);
+                clickView(switchCameraButton);
+            });
+            waitUntilCameraOpened();
+
+            int new_cameraId = getActivityValue(activity -> activity.getPreview().getCameraId());
+            assertTrue(new_cameraId != cameraId);
+            cameraId = new_cameraId;
+        }
+    }
+
+    /** Tests that video resolutions are stored separately for high speed fps, for Camera2.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testVideoFPSHighSpeed() {
+        Log.d(TAG, "testVideoFPSHighSpeed");
+
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().usingCamera2API()) ) {
+            return;
+        }
+
+        int fps_value = 120;
+        if( getActivityValue(activity -> activity.getPreview().getVideoQualityHander().videoSupportsFrameRate(fps_value)) ) {
+            Log.d(TAG, "fps supported at normal speed: " + fps_value);
+            return;
+        }
+        else if( !getActivityValue(activity -> activity.getPreview().getVideoQualityHander().videoSupportsFrameRateHighSpeed(fps_value)) ) {
+            Log.d(TAG, "fps is NOT supported: " + fps_value);
+            return;
+        }
+
+        assertTrue( getActivityValue(activity -> activity.getPreview().fpsIsHighSpeed(String.valueOf(fps_value))) );
+
+        // switch to video mode
+        mActivityRule.getScenario().onActivity(activity -> {
+            View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+            clickView(switchVideoButton);
+        });
+        waitUntilCameraOpened();
+        assertTrue(getActivityValue(activity -> activity.getPreview().isVideo()));
+
+        // get initial video resolution, for non-high-speed
+        String saved_quality = getActivityValue(activity -> activity.getApplicationInterface().getVideoQualityPref());
+        VideoProfile profile = getActivityValue(activity -> activity.getPreview().getVideoProfile());
+        int saved_video_width = profile.videoFrameWidth;
+        int saved_video_height = profile.videoFrameHeight;
+        Log.d(TAG, "saved_quality: " + saved_quality);
+        Log.d(TAG, "saved_video_width: " + saved_video_width);
+        Log.d(TAG, "saved_video_height: " + saved_video_height);
+
+        // switch to high speed fps
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.getVideoFPSPreferenceKey(activity.getPreview().getCameraId(), activity.getApplicationInterface().getCameraIdSPhysicalPref()), String.valueOf(fps_value));
+            editor.apply();
+        });
+        updateForSettings();
+
+        Log.d(TAG, "test video with fps: " + fps_value);
+
+        // change video resolution
+        List<String> video_sizes = getActivityValue(activity -> activity.getPreview().getSupportedVideoQuality(activity.getApplicationInterface().getVideoFPSPref()));
+        int video_size_index = -1;
+        for(int i=0;i<video_sizes.size();i++) {
+            String video_size = video_sizes.get(i);
+            if( video_size.equals(getActivityValue(activity -> activity.getPreview().getVideoQualityHander().getCurrentVideoQuality())) ) {
+                Log.d(TAG, "video_size: " + video_size);
+                video_size_index = i;
+                break;
+            }
+        }
+        Log.d(TAG, "video_size_index: " + video_size_index);
+        assertTrue(video_size_index != -1);
+        // should have defaulted to largest resolution, or FullHD
+        assertTrue(video_size_index <= 1);
+        assertTrue( video_sizes.get(video_size_index).equals(""+CamcorderProfile.QUALITY_HIGH) || video_sizes.get(video_size_index).equals(""+CamcorderProfile.QUALITY_1080P) );
+        // make sure we can switch to a lower quality video size index
+        assertTrue(video_sizes.size() > video_size_index+1);
+        video_size_index++;
+        String quality = video_sizes.get(video_size_index);
+        String quality_f = quality;
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.getVideoQualityPreferenceKey(activity.getPreview().getCameraId(), activity.getApplicationInterface().getCameraIdSPhysicalPref(), activity.getApplicationInterface().fpsIsHighSpeed()), quality_f);
+            editor.apply();
+        });
+        updateForSettings();
+
+        quality = getActivityValue(activity -> activity.getApplicationInterface().getVideoQualityPref());
+        profile = getActivityValue(activity -> activity.getPreview().getVideoProfile());
+        int video_width = profile.videoFrameWidth;
+        int video_height = profile.videoFrameHeight;
+        Log.d(TAG, "quality: " + quality);
+        Log.d(TAG, "video_width: " + video_width);
+        Log.d(TAG, "video_height: " + video_height);
+        assertNotEquals(saved_quality, quality);
+        assertFalse(video_width == saved_video_width && video_height == saved_video_height);
+        String high_speed_quality = quality;
+        int high_speed_video_width = video_width;
+        int high_speed_video_height = video_height;
+
+        // switch to normal fps
+        Log.d(TAG, "switch to normal fps");
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.getVideoFPSPreferenceKey(activity.getPreview().getCameraId(), activity.getApplicationInterface().getCameraIdSPhysicalPref()), "30");
+            editor.apply();
+        });
+        updateForSettings();
+
+        quality = getActivityValue(activity -> activity.getApplicationInterface().getVideoQualityPref());
+        profile = getActivityValue(activity -> activity.getPreview().getVideoProfile());
+        video_width = profile.videoFrameWidth;
+        video_height = profile.videoFrameHeight;
+        Log.d(TAG, "quality: " + quality);
+        Log.d(TAG, "video_width: " + video_width);
+        Log.d(TAG, "video_height: " + video_height);
+        assertEquals(saved_quality, quality);
+        assertTrue(video_width == saved_video_width && video_height == saved_video_height);
+
+        // switch to high speed fps again
+        Log.d(TAG, "switch to high speed fps again");
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.getVideoFPSPreferenceKey(activity.getPreview().getCameraId(), activity.getApplicationInterface().getCameraIdSPhysicalPref()), String.valueOf(fps_value));
+            editor.apply();
+        });
+        updateForSettings();
+
+        // check resolution reverts to high speed
+        quality = getActivityValue(activity -> activity.getApplicationInterface().getVideoQualityPref());
+        profile = getActivityValue(activity -> activity.getPreview().getVideoProfile());
+        video_width = profile.videoFrameWidth;
+        video_height = profile.videoFrameHeight;
+        Log.d(TAG, "quality: " + quality);
+        Log.d(TAG, "video_width: " + video_width);
+        Log.d(TAG, "video_height: " + video_height);
+        assertEquals(high_speed_quality, quality);
+        assertTrue(video_width == high_speed_video_width && video_height == high_speed_video_height);
     }
 
     /** Tests behaviour of the MainActivity.OnApplyWindowInsetsListener() for edge-to-edge mode on

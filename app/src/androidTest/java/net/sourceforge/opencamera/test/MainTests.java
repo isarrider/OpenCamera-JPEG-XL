@@ -66,43 +66,43 @@ public class MainTests {
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSaveQuality"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testZoom"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testZoomIdle"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testZoomSwitchCamera"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testZoomSwitchCamera"));
         if( !TestUtils.test_camera2 ) {
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSwitchCameraIdle"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSwitchCameraIdle"));
         }
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSwitchCameraRepeat"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTouchFocusQuick"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSwitchCameraRepeat"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTouchFocusQuick"));
         if( !TestUtils.test_camera2 ) {
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testGallery"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSettings"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSettingsSaveLoad"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testGallery"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSettings"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSettingsSaveLoad"));
             suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFolderChooserNew"));
             suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFolderChooserInvalid"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSaveFolderHistory"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSaveFolderHistorySAF"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSaveFolderHistory"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSaveFolderHistorySAF"));
         }
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSettingsPrivacyPolicy"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPreviewRotation"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLayoutNoLimits"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLayoutNoLimitsStartup"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testCameraModes"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFailOpenCamera"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSettingsPrivacyPolicy"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPreviewRotation"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLayoutNoLimits"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLayoutNoLimitsStartup"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testCameraModes"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFailOpenCamera"));
         if( !TestUtils.test_camera2 ) {
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testAudioControlIcon"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testAudioControlIcon"));
         }
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testIconsAgainstCameras"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testOnError"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testIconsAgainstCameras"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testOnError"));
         if( !TestUtils.test_camera2 ) {
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testGPSString"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testGPSString"));
         }
         if( TestUtils.test_camera2 ) {
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPreviewBitmap"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testVideoFPSHighSpeed"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testPreviewBitmap"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testVideoFPSHighSpeed"));
         }
         if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ) {
             // intensive test, can crash when run as suite on older devices (Nexus 6, Nexus 7) with Camera2 at least
             // also run this test last, just in case
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSwitchCameraRepeat2"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSwitchCameraRepeat2"));
         }
         return suite;
     }
