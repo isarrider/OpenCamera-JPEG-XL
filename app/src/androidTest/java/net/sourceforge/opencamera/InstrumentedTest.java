@@ -21,6 +21,7 @@ import android.graphics.Insets;
 import android.graphics.Point;
 import android.hardware.camera2.CameraExtensionCharacteristics;
 import android.hardware.camera2.CaptureRequest;
+import android.hardware.camera2.params.TonemapCurve;
 import android.location.Location;
 import android.media.CamcorderProfile;
 import android.media.MediaScannerConnection;
@@ -49,6 +50,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import net.sourceforge.opencamera.cameracontroller.CameraController;
 import net.sourceforge.opencamera.cameracontroller.CameraController2;
+import net.sourceforge.opencamera.preview.ApplicationInterface;
 import net.sourceforge.opencamera.preview.Preview;
 import net.sourceforge.opencamera.preview.VideoProfile;
 import net.sourceforge.opencamera.ui.DrawPreview;
@@ -14276,6 +14278,674 @@ public class InstrumentedTest {
         }, 5000, false, 1);
     }
 
+    /* Tests launching with ACTION_VIDEO_CAPTURE intent, along with EXTRA_SIZE_LIMIT and
+     * EXTRA_VIDEO_QUALITY.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testIntentVideo() {
+        Log.d(TAG, "testIntentVideo");
+
+        setToDefault();
+
+        List<String> video_quality = getActivityValue(activity -> activity.getPreview().getVideoQualityHander().getSupportedVideoQuality());
+
+        AtomicReference<Long> max_filesize_ref = new AtomicReference<>();
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertFalse( activity.getApplicationInterface().isVideoPref() );
+            assertEquals( 0, activity.getApplicationInterface().getVideoMaxDurationPref() );
+            // n.b., will fail if not enough storage space on device!:
+            MyApplicationInterface.VideoMaxFileSize videomaxfilesize;
+            try {
+                videomaxfilesize = activity.getApplicationInterface().getVideoMaxFileSizePref();
+            } catch (ApplicationInterface.NoFreeStorageException e) {
+                throw new RuntimeException(e);
+            }
+            long max_filesize = videomaxfilesize.max_filesize;
+            max_filesize_ref.set(max_filesize);
+            assertTrue( max_filesize > 100000000);
+            assertTrue(videomaxfilesize.auto_restart);
+        });
+
+        Intent this_intent = new Intent(ApplicationProvider.getApplicationContext(), MainActivity.class);
+        TestUtils.setDefaultIntent(this_intent);
+        this_intent.setAction(MediaStore.ACTION_VIDEO_CAPTURE);
+        this_intent.putExtra(MediaStore.EXTRA_SIZE_LIMIT, 50123456L);
+        this_intent.putExtra(MediaStore.EXTRA_VIDEO_QUALITY, 0);
+        // to call Open Camera via a new intent, this means we need to call it again, which will create a new
+        // ActivityScenario
+        try(ActivityScenario<MainActivity> scenario = ActivityScenario.launchActivityForResult(this_intent)) {
+            waitUntilCameraOpened(scenario, true);
+
+            scenario.onActivity(activity -> {
+                assertTrue( activity.getApplicationInterface().isVideoPref() );
+                assertEquals( 0, activity.getApplicationInterface().getVideoMaxDurationPref() );
+                MyApplicationInterface.VideoMaxFileSize videomaxfilesize;
+                try {
+                    videomaxfilesize = activity.getApplicationInterface().getVideoMaxFileSizePref();
+                } catch (ApplicationInterface.NoFreeStorageException e) {
+                    throw new RuntimeException(e);
+                }
+                assertEquals( 50123456, videomaxfilesize.max_filesize );
+                assertFalse(videomaxfilesize.auto_restart);
+                assertEquals(video_quality.get(video_quality.size()-1), activity.getApplicationInterface().getVideoQualityPref());
+            });
+        }
+
+        this_intent = new Intent(ApplicationProvider.getApplicationContext(), MainActivity.class);
+        TestUtils.setDefaultIntent(this_intent);
+        this_intent.setAction(MediaStore.ACTION_VIDEO_CAPTURE);
+        this_intent.putExtra(MediaStore.EXTRA_VIDEO_QUALITY, 1);
+        try(ActivityScenario<MainActivity> scenario = ActivityScenario.launchActivityForResult(this_intent)) {
+            waitUntilCameraOpened(scenario, true);
+
+            scenario.onActivity(activity -> {
+                assertTrue( activity.getApplicationInterface().isVideoPref() );
+                assertEquals( 0, activity.getApplicationInterface().getVideoMaxDurationPref() );
+                MyApplicationInterface.VideoMaxFileSize videomaxfilesize;
+                try {
+                    videomaxfilesize = activity.getApplicationInterface().getVideoMaxFileSizePref();
+                } catch (ApplicationInterface.NoFreeStorageException e) {
+                    throw new RuntimeException(e);
+                }
+                assertTrue( videomaxfilesize.max_filesize > 100000000);
+                assertTrue( Math.abs(max_filesize_ref.get() - videomaxfilesize.max_filesize) < 5000000 ); // remaining storage may vary whilst test is running!
+                assertTrue(videomaxfilesize.auto_restart);
+
+                assertEquals(video_quality.get(0), activity.getApplicationInterface().getVideoQualityPref());
+            });
+        }
+    }
+
+    /* Tests launching with ACTION_VIDEO_CAPTURE intent, along with EXTRA_DURATION_LIMIT. The test
+     * then tests we actually record video with the duration limit set.
+     * Fails on Android emulator, for some reason EXTRA_DURATION_LIMIT makes the video stop due to
+     * hitting max duration immediately.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testIntentVideoDurationLimit() throws InterruptedException {
+        Log.d(TAG, "testIntentVideo");
+
+        setToDefault();
+
+        AtomicReference<Long> max_filesize_ref = new AtomicReference<>();
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertFalse( activity.getApplicationInterface().isVideoPref() );
+            assertEquals( 0, activity.getApplicationInterface().getVideoMaxDurationPref() );
+            // n.b., will fail if not enough storage space on device!:
+            MyApplicationInterface.VideoMaxFileSize videomaxfilesize;
+            try {
+                videomaxfilesize = activity.getApplicationInterface().getVideoMaxFileSizePref();
+            } catch (ApplicationInterface.NoFreeStorageException e) {
+                throw new RuntimeException(e);
+            }
+            long max_filesize = videomaxfilesize.max_filesize;
+            max_filesize_ref.set(max_filesize);
+            assertTrue( max_filesize > 100000000);
+            assertTrue(videomaxfilesize.auto_restart);
+        });
+
+        int n_files;
+        Intent this_intent = new Intent(ApplicationProvider.getApplicationContext(), MainActivity.class);
+        TestUtils.setDefaultIntent(this_intent);
+        this_intent.setAction(MediaStore.ACTION_VIDEO_CAPTURE);
+        this_intent.putExtra(MediaStore.EXTRA_DURATION_LIMIT, 5);
+        // to call Open Camera via a new intent, this means we need to call it again, which will create a new
+        // ActivityScenario
+        try(ActivityScenario<MainActivity> scenario = ActivityScenario.launchActivityForResult(this_intent)) {
+            waitUntilCameraOpened(scenario, true);
+
+            scenario.onActivity(activity -> {
+                assertTrue( activity.getApplicationInterface().isVideoPref() );
+                assertEquals( 5000, activity.getApplicationInterface().getVideoMaxDurationPref() );
+                // note that max_filesize may vary if device filesize has changed whilst test is running
+                try {
+                    assertEquals(max_filesize_ref.get(), activity.getApplicationInterface().getVideoMaxFileSizePref().max_filesize, 5*1048576 );
+                } catch (ApplicationInterface.NoFreeStorageException e) {
+                    throw new RuntimeException(e);
+                }
+            });
+
+            // count initial files in folder
+            n_files = getNFiles();
+            Log.d(TAG, "n_files at start: " + n_files);
+
+            scenario.onActivity(activity -> {
+                View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+                Log.d(TAG, "about to click take video");
+                clickView(takePhotoButton);
+                Log.d(TAG, "done clicking take video");
+            });
+            getInstrumentation().waitForIdleSync();
+            Log.d(TAG, "after idle sync");
+
+            scenario.onActivity(activity -> {
+                assertTrue( activity.getPreview().isVideoRecording() );
+            });
+
+            Thread.sleep(4000);
+            Log.d(TAG, "check still taking video");
+            scenario.onActivity(activity -> {
+                assertTrue( activity.getPreview().isVideoRecording() );
+            });
+
+            int n_new_files = getNFiles() - n_files;
+            Log.d(TAG, "n_new_files: " + n_new_files);
+            scenario.onActivity(activity -> {
+                // note, if using scoped storage without SAF (i.e., mediastore API), then the video file won't show up until after we've finished recording (IS_PENDING is set to 0)
+                assertEquals(MainActivity.useScopedStorage() && !activity.getStorageUtils().isUsingSAF() ? 0 : 1, n_new_files);
+            });
+
+            Thread.sleep(3000);
+
+            // activity should have called finish() after stopping video (due to max duration),
+            // due to being called from ACTION_VIDEO_CAPTURE
+            assertEquals(Lifecycle.State.DESTROYED, scenario.getState());
+            /*Log.d(TAG, "check stopped taking video");
+            scenario.onActivity(activity -> {
+                assertFalse( activity.getPreview().isVideoRecording() );
+            });*/
+        }
+
+        // since activity finished, we need to relaunch to count the number of files
+        try(ActivityScenario<MainActivity> scenario = ActivityScenario.launchActivityForResult(this_intent)) {
+            waitUntilCameraOpened(scenario, true);
+
+            int n_new_files2 = getNFiles() - n_files;
+            Log.d(TAG, "n_new_files2: " + n_new_files2);
+            assertEquals(1, n_new_files2);
+        }
+    }
+
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoStabilization() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoStabilization");
+
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsVideoStabilization()) ) {
+            Log.d(TAG, "video stabilization not supported");
+            return;
+        }
+        boolean supports_ois = getActivityValue(activity -> activity.getPreview().supportsOpticalStabilization());
+
+        assertFalse(getActivityValue(activity -> activity.getPreview().getCameraController().getVideoStabilization()));
+        assertEquals(supports_ois, getActivityValue(activity -> activity.getPreview().getOpticalStabilization())); // OIS should be on if supported
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putBoolean(PreferenceKeys.VideoStabilizationPreferenceKey, true);
+            editor.apply();
+        });
+        updateForSettings();
+
+        // video stabilization should only actually be enabled when in video mode
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertFalse(activity.getPreview().isVideo());
+            assertFalse(activity.getPreview().getCameraController().getVideoStabilization());
+            assertEquals(supports_ois, activity.getPreview().getOpticalStabilization()); // OIS should be on if supported
+        });
+
+        // now switch to video mode
+        mActivityRule.getScenario().onActivity(activity -> {
+            View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+            clickView(switchVideoButton);
+        });
+        waitUntilCameraOpened();
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertTrue(activity.getPreview().isVideo());
+            assertTrue(activity.getPreview().getCameraController().getVideoStabilization());
+            assertFalse(activity.getPreview().getCameraController().getOpticalStabilization()); // OIS should always be disabled when using digital video stabilization
+        });
+
+        subTestTakeVideo(false, false, false, false, null, 5000, false, 0);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertTrue(activity.getPreview().isVideo());
+            assertTrue(activity.getPreview().getCameraController().getVideoStabilization());
+            assertFalse(activity.getPreview().getCameraController().getOpticalStabilization()); // OIS should always be disabled when using digital video stabilization
+        });
+
+        // restart when in video mode, and ensure still as expected
+        restart();
+        Thread.sleep(1000);
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertTrue(activity.getPreview().isVideo());
+            assertTrue(activity.getPreview().getCameraController().getVideoStabilization());
+            assertFalse(activity.getPreview().getCameraController().getOpticalStabilization()); // OIS should always be disabled when using digital video stabilization
+        });
+
+        // now switch back to photo mode
+        mActivityRule.getScenario().onActivity(activity -> {
+            View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+            clickView(switchVideoButton);
+        });
+        waitUntilCameraOpened();
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertFalse(activity.getPreview().isVideo());
+            assertFalse(activity.getPreview().getCameraController().getVideoStabilization());
+            assertEquals(supports_ois, activity.getPreview().getOpticalStabilization()); // OIS should be on if supported
+        });
+    }
+
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoExposureLock() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoExposureLock");
+
+        setToDefault();
+
+        subTestTakeVideo(true, false, false, false, null, 5000, false, 0);
+    }
+
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoFocusArea() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoFocusArea");
+
+        setToDefault();
+
+        subTestTakeVideo(false, true, false, false, null, 5000, false, 0);
+    }
+
+    /** Tests starting and stopping video quickly, to simulate failing to create a video (but needs Open Camera to delete
+     *  the corrupt resultant video).
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoQuick() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoQuick");
+
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.getPreview().test_runtime_on_video_stop = true; // as RuntimeException on short delay doesn't seem to occur on Galaxy S10e at least, for 500ms delay
+        });
+
+        // still need a short delay (at least 500ms, otherwise Open Camera will ignore the repeated stop)
+        subTestTakeVideo(false, false, false, false, null, 500, false, 0);
+    }
+
+    // If this test fails, make sure we've manually selected that folder (as permission can't be given through the test framework).
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoQuickSAF() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoQuickSAF");
+
+        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
+            Log.d(TAG, "SAF requires Android Lollipop or better");
+            return;
+        }
+
+        setToDefault();
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putBoolean(PreferenceKeys.UsingSAFPreferenceKey, true);
+            editor.putString(PreferenceKeys.SaveLocationSAFPreferenceKey, "content://com.android.externalstorage.documents/tree/primary%3ADCIM%2FOpenCamera");
+            editor.apply();
+        });
+        updateForSettings();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.getPreview().test_runtime_on_video_stop = true; // as RuntimeException on short delay doesn't seem to occur on Galaxy S10e at least, for 500ms delay
+        });
+
+        // still need a short delay (at least 500ms, otherwise Open Camera will ignore the repeated stop)
+        subTestTakeVideo(false, false, false, false, null, 500, false, 0);
+    }
+
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoForceFailure() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoForceFailure");
+
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.getPreview().test_video_failure = true;
+        });
+
+        subTestTakeVideo(false, false, true, false, null, 5000, false, 0);
+    }
+
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoForceFailureSAF() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoForceFailureSAF");
+
+        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
+            Log.d(TAG, "SAF requires Android Lollipop or better");
+            return;
+        }
+
+        setToDefault();
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putBoolean(PreferenceKeys.UsingSAFPreferenceKey, true);
+            editor.putString(PreferenceKeys.SaveLocationSAFPreferenceKey, "content://com.android.externalstorage.documents/tree/primary%3ADCIM%2FOpenCamera");
+            editor.apply();
+        });
+        updateForSettings();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.getPreview().test_video_failure = true;
+        });
+
+        subTestTakeVideo(false, false, true, false, null, 5000, false, 0);
+    }
+
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoForceIOException() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoForceIOException");
+
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.getPreview().test_video_ioexception = true;
+        });
+
+        subTestTakeVideo(false, false, true, false, null, 5000, false, 0);
+    }
+
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoForceCameraControllerException() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoForceCameraControllerException");
+
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.getPreview().test_video_cameracontrollerexception = true;
+        });
+
+        subTestTakeVideo(false, false, true, false, null, 5000, false, 0);
+    }
+
+    /* Test recording video with a flat (log) profile.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testVideoLogProfile() throws InterruptedException {
+        Log.d(TAG, "testVideoLogProfile");
+
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsTonemapCurve()) ) {
+            Log.d(TAG, "test requires tonemap curve");
+            return;
+        }
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.VideoLogPreferenceKey, "strong");
+            editor.apply();
+        });
+        updateForSettings();
+
+        subTestTakeVideo(false, false, true, false, null, 5000, false, 0);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertTrue( activity.getPreview().getCameraController().test_used_tonemap_curve );
+        });
+    }
+
+    /* Test recording video with a flat (jtlog) profile.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testVideoJTLogProfile() throws InterruptedException {
+        Log.d(TAG, "testVideoJTLogProfile");
+
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsTonemapCurve()) ) {
+            Log.d(TAG, "test requires tonemap curve");
+            return;
+        }
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.VideoLogPreferenceKey, "jtlog");
+            editor.apply();
+        });
+        updateForSettings();
+
+        subTestTakeVideo(false, false, true, false, null, 5000, false, 0);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertTrue( activity.getPreview().getCameraController().test_used_tonemap_curve );
+        });
+    }
+
+    /* Test recording video with custom gamma profile.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testVideoGammaProfile() throws InterruptedException {
+        Log.d(TAG, "testVideoGammaProfile");
+
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsTonemapCurve()) ) {
+            Log.d(TAG, "test requires tonemap curve");
+            return;
+        }
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.VideoLogPreferenceKey, "gamma");
+            editor.putString(PreferenceKeys.VideoProfileGammaPreferenceKey, "3.0");
+            editor.apply();
+        });
+        updateForSettings();
+
+        subTestTakeVideo(false, false, true, false, null, 5000, false, 0);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertTrue( activity.getPreview().getCameraController().test_used_tonemap_curve );
+        });
+    }
+
+    private void subTestTakeVideoMaxDuration(boolean restart, boolean interrupt) throws InterruptedException {
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.VideoMaxDurationPreferenceKey, "15");
+            if( restart ) {
+                editor.putString(PreferenceKeys.VideoRestartPreferenceKey, "1");
+            }
+            editor.apply();
+        });
+
+        assertTrue(getActivityValue(activity -> activity.getPreview().isPreviewStarted()));
+
+        View switchVideoButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.switch_video));
+        if( !getActivityValue(activity -> activity.getPreview().isVideo()) ) {
+            mActivityRule.getScenario().onActivity(activity -> {
+                clickView(switchVideoButton);
+            });
+            waitUntilCameraOpened();
+        }
+        assertTrue(getActivityValue(activity -> activity.getPreview().isVideo()));
+        assertTrue(getActivityValue(activity -> activity.getPreview().isPreviewStarted()));
+
+        // count initial files in folder
+        int n_files = getNFiles();
+        Log.d(TAG, "n_files at start: " + n_files);
+
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(getActivityValue(activity -> activity));
+        boolean has_audio_control_button = !sharedPreferences.getString(PreferenceKeys.AudioControlPreferenceKey, "none").equals("none");
+
+        View switchCameraButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.switch_camera));
+        View switchMultiCameraButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.switch_multi_camera));
+        //View flashButton = mActivity.findViewById(net.sourceforge.opencamera.R.id.flash);
+        //View focusButton = mActivity.findViewById(net.sourceforge.opencamera.R.id.focus_mode);
+        View exposureButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.exposure));
+        View exposureLockButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.exposure_lock));
+        View audioControlButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.audio_control));
+        View popupButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.popup));
+        View trashButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.trash));
+        View shareButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.share));
+        assertEquals(switchCameraButton.getVisibility(), (getActivityValue(activity -> activity.getPreview().getCameraControllerManager().getNumberOfCameras()) > 1 ? View.VISIBLE : View.GONE));
+        assertEquals(switchMultiCameraButton.getVisibility(), (getActivityValue(activity -> activity.showSwitchMultiCamIcon()) ? View.VISIBLE : View.GONE));
+        assertEquals(switchVideoButton.getVisibility(), View.VISIBLE);
+        // flash and focus etc default visibility tested in another test
+        // but store status to compare with later
+        //int flashVisibility = flashButton.getVisibility();
+        //int focusVisibility = focusButton.getVisibility();
+        int exposureVisibility = exposureButton.getVisibility();
+        int exposureLockVisibility = exposureLockButton.getVisibility();
+        assertEquals(audioControlButton.getVisibility(), (has_audio_control_button ? View.VISIBLE : View.GONE));
+        assertEquals(popupButton.getVisibility(), View.VISIBLE);
+        assertEquals(trashButton.getVisibility(), View.GONE);
+        assertEquals(shareButton.getVisibility(), View.GONE);
+
+        // workaround for Android 7.1 bug at https://stackoverflow.com/questions/47548317/what-belong-is-badtokenexception-at-classes-of-project
+        // without this, we get a crash due to that problem on Nexus (old API at least) in testTakeVideoMaxDuration
+        Thread.sleep(1000);
+
+        Log.d(TAG, "about to click take video");
+        mActivityRule.getScenario().onActivity(activity -> {
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            clickView(takePhotoButton);
+        });
+        Log.d(TAG, "done clicking take video");
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "after idle sync");
+
+        assertTrue(getActivityValue(activity -> activity.getPreview().isVideoRecording()));
+
+        assertEquals(switchCameraButton.getVisibility(), View.GONE);
+        assertEquals(switchMultiCameraButton.getVisibility(), View.GONE);
+        assertEquals(switchVideoButton.getVisibility(), View.GONE);
+        //assertTrue(flashButton.getVisibility() == flashVisibility);
+        //assertTrue(focusButton.getVisibility() == View.GONE);
+        assertEquals(exposureButton.getVisibility(), exposureVisibility);
+        assertEquals(exposureLockButton.getVisibility(), exposureLockVisibility);
+        assertEquals(audioControlButton.getVisibility(), View.GONE);
+        assertEquals(popupButton.getVisibility(), (getActivityValue(activity -> activity.getPreview().supportsFlash()) ? View.VISIBLE : View.GONE)); // popup button only visible when recording video if flash supported
+        assertEquals(trashButton.getVisibility(), View.GONE);
+        assertEquals(shareButton.getVisibility(), View.GONE);
+
+        Thread.sleep(10000);
+        Log.d(TAG, "check still taking video");
+        assertTrue(getActivityValue(activity -> activity.getPreview().isVideoRecording()));
+
+        int n_new_files = getNFiles() - n_files;
+        Log.d(TAG, "n_new_files: " + n_new_files);
+        // note, if using scoped storage without SAF (i.e., mediastore API), then the video file won't show up until after we've finished recording (IS_PENDING is set to 0)
+        assertEquals(MainActivity.useScopedStorage() && !getActivityValue(activity -> activity.getStorageUtils().isUsingSAF()) ? 0 : 1, n_new_files);
+
+        if( restart ) {
+            if( interrupt ) {
+                Thread.sleep(5100);
+                restart();
+                Log.d(TAG, "done restart");
+                // now wait, and check we don't crash
+                Thread.sleep(5000);
+                return;
+            }
+            else {
+                Thread.sleep(10000);
+                Log.d(TAG, "check restarted video");
+                assertTrue(getActivityValue(activity -> activity.getPreview().isVideoRecording()));
+                n_new_files = getNFiles() - n_files;
+                Log.d(TAG, "n_new_files: " + n_new_files);
+                // as noted above, with mediastore API then the latest file won't be visible yet
+                assertEquals(MainActivity.useScopedStorage() && !getActivityValue(activity -> activity.getStorageUtils().isUsingSAF()) ? 1 : 2, n_new_files);
+
+                Thread.sleep(15000);
+            }
+        }
+        else {
+            Thread.sleep(8000);
+        }
+        Log.d(TAG, "check stopped taking video");
+        assertFalse(getActivityValue(activity -> activity.getPreview().isVideoRecording()));
+
+        n_new_files = getNFiles() - n_files;
+        Log.d(TAG, "n_new_files: " + n_new_files);
+        assertEquals(n_new_files, (restart ? 2 : 1));
+
+        // trash/share only shown when preview is paused after taking a photo
+
+        assertTrue(getActivityValue(activity -> activity.getPreview().isPreviewStarted())); // check preview restarted
+        assertEquals(switchCameraButton.getVisibility(), (getActivityValue(activity -> activity.getPreview().getCameraControllerManager().getNumberOfCameras()) > 1 ? View.VISIBLE : View.GONE));
+        assertEquals(switchMultiCameraButton.getVisibility(), (getActivityValue(activity -> activity.showSwitchMultiCamIcon()) ? View.VISIBLE : View.GONE));
+        assertEquals(switchVideoButton.getVisibility(), View.VISIBLE);
+        //assertTrue(flashButton.getVisibility() == flashVisibility);
+        //assertTrue(focusButton.getVisibility() == focusVisibility);
+        assertEquals(exposureButton.getVisibility(), exposureVisibility);
+        assertEquals(exposureLockButton.getVisibility(), exposureLockVisibility);
+        assertEquals(audioControlButton.getVisibility(), (has_audio_control_button ? View.VISIBLE : View.GONE));
+        assertEquals(popupButton.getVisibility(), View.VISIBLE);
+        assertEquals(trashButton.getVisibility(), View.GONE);
+        assertEquals(shareButton.getVisibility(), View.GONE);
+    }
+
+    /**
+     * Fails on Android emulator, for some reason EXTRA_DURATION_LIMIT makes the video stop due to
+     * hitting max duration immediately.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoMaxDuration() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoMaxDuration");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+
+        setToDefault();
+
+        subTestTakeVideoMaxDuration(false, false);
+    }
+
+    /**
+     * Fails on Android emulator, for some reason EXTRA_DURATION_LIMIT makes the video stop due to
+     * hitting max duration immediately.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoMaxDurationRestart() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoMaxDurationRestart");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+
+        setToDefault();
+
+        subTestTakeVideoMaxDuration(true, false);
+    }
+
+    /**
+     * Fails on Android emulator, for some reason EXTRA_DURATION_LIMIT makes the video stop due to
+     * hitting max duration immediately.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoMaxDurationRestartInterrupt() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoMaxDurationRestartInterrupt");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+
+        setToDefault();
+
+        subTestTakeVideoMaxDuration(true, true);
+    }
+
     /** Test for bug fix made on 20221112, to do with Pixel 6 Pro and video resolution larger than
      *  FullHD but smaller than 4K. Problem that we selected 60fps because that's supported at
      *  FullHD (and is in the CamcorderProfile for FullHD), but the larger non-4K resolution does
@@ -17794,5 +18464,224 @@ public class InstrumentedTest {
         }
 
         subTestCreateSaveFolder(false, "", false);
+    }
+
+    private TestUtils.HistogramDetails subTestLogProfile(String image_path, String output_name) throws IOException, InterruptedException {
+        Log.d(TAG, "subTestLogProfile");
+
+        if( !getActivityValue(activity -> activity.getPreview().usingCamera2API()) ) {
+            Log.d(TAG, "test requires camera2 api");
+            return null;
+        }
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+            clickView(switchVideoButton);
+        });
+        waitUntilCameraOpened();
+
+        TestUtils.HistogramDetails hdrHistogramDetails = getActivityValue(activity -> {
+            try {
+                return TestUtils.testLogProfile(activity, image_path, output_name);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        });
+
+        return hdrHistogramDetails;
+    }
+
+    /** Tests video log profile algorithm on test samples in "testAvg1".
+     */
+    // named "aaa_" to run test earlier as it requires SAF permission for the folder be allowed, that can only be set by user action
+    @Category(VideoTests.class)
+    @Test
+    public void aaa_testLogProfile1() throws IOException, InterruptedException {
+        Log.d(TAG, "testLogProfile1");
+        if( !getActivityValue(activity -> activity.getPreview().usingCamera2API()) ) {
+            Log.d(TAG, "test requires camera2 api");
+            return;
+        }
+
+        setToDefault();
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.VideoLogPreferenceKey, "medium");
+            editor.apply();
+        });
+        updateForSettings();
+
+        String image_path = TestUtils.avg_images_path + "testAvg1/input0.jpg";
+
+        TestUtils.HistogramDetails hdrHistogramDetails = subTestLogProfile(image_path, "testLogProfile1_output.jpg");
+
+        //checkHistogramDetails(hdrHistogramDetails, 1, 23, 253);
+        checkHistogramDetails(hdrHistogramDetails, 0, 7, 253);
+    }
+
+    /** Tests video log profile algorithm on test samples in "testAvg20".
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testLogProfile2() throws IOException, InterruptedException {
+        Log.d(TAG, "testLogProfile2");
+        if( !getActivityValue(activity -> activity.getPreview().usingCamera2API()) ) {
+            Log.d(TAG, "test requires camera2 api");
+            return;
+        }
+
+        setToDefault();
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.VideoLogPreferenceKey, "medium");
+            editor.apply();
+        });
+        updateForSettings();
+
+        String image_path = TestUtils.avg_images_path + "testAvg20/input0.jpg";
+
+        TestUtils.HistogramDetails hdrHistogramDetails = subTestLogProfile(image_path, "testLogProfile2_output.jpg");
+
+        //checkHistogramDetails(hdrHistogramDetails, 0, 58, 243);
+
+        CameraController2 camera_controller2 = (CameraController2)getActivityValue(activity -> activity.getPreview().getCameraController());
+        TonemapCurve curve = camera_controller2.testGetTonemapCurve();
+        Log.d(TAG, "point count: " + curve.getPointCount(0));
+        if( curve.getPointCount(0) == 32 ) {
+            // special case codepath for Galaxy S10e tonemap curves bugs means we get slightly different
+            // result
+            checkHistogramDetails(hdrHistogramDetails, 0, 35, 241);
+        }
+        else {
+            checkHistogramDetails(hdrHistogramDetails, 0, 41, 241);
+        }
+    }
+
+    /** Tests video log profile algorithm on test samples in "testLogProfile3".
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testLogProfile3() throws IOException, InterruptedException {
+        Log.d(TAG, "testLogProfile3");
+        if( !getActivityValue(activity -> activity.getPreview().usingCamera2API()) ) {
+            Log.d(TAG, "test requires camera2 api");
+            return;
+        }
+
+        setToDefault();
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.VideoLogPreferenceKey, "medium");
+            editor.apply();
+        });
+        updateForSettings();
+
+        String image_path = TestUtils.logprofile_images_path + "testLogProfile3.jpg";
+
+        TestUtils.HistogramDetails hdrHistogramDetails = subTestLogProfile(image_path, "testLogProfile3_output.jpg");
+
+        //checkHistogramDetails(hdrHistogramDetails, 0, 157, 255);
+        checkHistogramDetails(hdrHistogramDetails, 0, 143, 255);
+    }
+
+    /** Tests video log profile algorithm on test samples in "testAvg1".
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testLogProfile1_extra_strong() throws IOException, InterruptedException {
+        Log.d(TAG, "testLogProfile1_extra_strong");
+        if( !getActivityValue(activity -> activity.getPreview().usingCamera2API()) ) {
+            Log.d(TAG, "test requires camera2 api");
+            return;
+        }
+
+        setToDefault();
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.VideoLogPreferenceKey, "extra_strong");
+            editor.apply();
+        });
+        updateForSettings();
+
+        String image_path = TestUtils.avg_images_path + "testAvg1/input0.jpg";
+
+        TestUtils.HistogramDetails hdrHistogramDetails = subTestLogProfile(image_path, "testLogProfile1_extra_strong_output.jpg");
+
+        //checkHistogramDetails(hdrHistogramDetails, 2, 67, 254);
+
+        CameraController2 camera_controller2 = (CameraController2)getActivityValue(activity -> activity.getPreview().getCameraController());
+        TonemapCurve curve = camera_controller2.testGetTonemapCurve();
+        Log.d(TAG, "point count: " + curve.getPointCount(0));
+        if( curve.getPointCount(0) == 32 ) {
+            // special case codepath for Galaxy S10e tonemap curves bugs means we get slightly different
+            // result
+            checkHistogramDetails(hdrHistogramDetails, 0, 8, 254);
+        }
+        else {
+            checkHistogramDetails(hdrHistogramDetails, 0, 13, 254);
+        }
+    }
+
+    /** Tests video log profile algorithm on test samples in "testAvg20".
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testLogProfile2_extra_strong() throws IOException, InterruptedException {
+        Log.d(TAG, "testLogProfile2_extra_strong");
+
+        setToDefault();
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.VideoLogPreferenceKey, "extra_strong");
+            editor.apply();
+        });
+        updateForSettings();
+
+        String image_path = TestUtils.avg_images_path + "testAvg20/input0.jpg";
+
+        TestUtils.HistogramDetails hdrHistogramDetails = subTestLogProfile(image_path, "testLogProfile2_extra_strong_output.jpg");
+
+        //checkHistogramDetails(hdrHistogramDetails, 0, 126, 250);
+
+        CameraController2 camera_controller2 = (CameraController2)getActivityValue(activity -> activity.getPreview().getCameraController());
+        TonemapCurve curve = camera_controller2.testGetTonemapCurve();
+        Log.d(TAG, "point count: " + curve.getPointCount(0));
+        if( curve.getPointCount(0) == 32 ) {
+            // special case codepath for Galaxy S10e tonemap curves bugs means we get slightly different
+            // result
+            checkHistogramDetails(hdrHistogramDetails, 0, 51, 244);
+        }
+        else {
+            checkHistogramDetails(hdrHistogramDetails, 0, 66, 244);
+        }
+    }
+
+    /** Tests video log profile algorithm on test samples in "testLogProfile3".
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testLogProfile3_extra_strong() throws IOException, InterruptedException {
+        Log.d(TAG, "testLogProfile3_extra_strong");
+
+        setToDefault();
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.VideoLogPreferenceKey, "extra_strong");
+            editor.apply();
+        });
+        updateForSettings();
+
+        String image_path = TestUtils.logprofile_images_path + "testLogProfile3.jpg";
+
+        TestUtils.HistogramDetails hdrHistogramDetails = subTestLogProfile(image_path, "testLogProfile3_extra_strong_output.jpg");
+
+        //checkHistogramDetails(hdrHistogramDetails, 0, 212, 255);
+        checkHistogramDetails(hdrHistogramDetails, 0, 170, 255);
     }
 }

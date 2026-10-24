@@ -11,8 +11,11 @@ import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.graphics.Matrix;
+import android.graphics.PointF;
 import android.hardware.camera2.CameraExtensionCharacteristics;
+import android.hardware.camera2.params.TonemapCurve;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -26,6 +29,7 @@ import android.view.View;
 import androidx.exifinterface.media.ExifInterface;
 
 import net.sourceforge.opencamera.cameracontroller.CameraController;
+import net.sourceforge.opencamera.cameracontroller.CameraController2;
 import net.sourceforge.opencamera.preview.Preview;
 
 import java.io.File;
@@ -1756,5 +1760,78 @@ public class TestUtils {
         Log.d(TAG, "min_dim: " + min_dim);
         Log.d(TAG, "etol: " + etol);
         assertTrue( Math.abs(frame_aspect_ratio - preview_aspect_ratio) <= etol );
+    }
+
+    private static int tonemapConvert(int in, TonemapCurve curve, int channel) {
+        float in_f = in/255.0f;
+        float out_f = 0.0f;
+        // first need to undo the gamma that's already been applied to the test input images (since the tonemap curve also reapplies gamma)
+        in_f = (float)Math.pow(in_f, 2.2f);
+        boolean found = false;
+        for(int i=0;i<curve.getPointCount(channel)-1 && !found;i++) {
+            PointF p0 = curve.getPoint(channel, i);
+            PointF p1 = curve.getPoint(channel, i+1);
+            if( in_f >= p0.x && in_f <= p1.x ) {
+                found = true;
+                float alpha = (in_f - p0.x) / (p1.x - p0.x);
+                out_f = p0.y + alpha * (p1.y - p0.y);
+            }
+        }
+        if( !found ) {
+            Log.d(TAG, "failed to convert: " + in_f);
+            throw new RuntimeException();
+        }
+        return (int)(255.0f * out_f + 0.5f);
+    }
+
+    public static HistogramDetails testLogProfile(MainActivity activity, String image_path, String output_name) throws InterruptedException {
+        Bitmap bitmap = getBitmapFromFile(activity, image_path);
+
+        CameraController2 camera_controller2 = (CameraController2)activity.getPreview().getCameraController();
+        TonemapCurve curve = camera_controller2.testGetTonemapCurve();
+
+        // compute lookup tables for faster operation
+        int [][] tonemap_lut = new int[3][];
+        for(int channel=0;channel<3;channel++) {
+            Log.d(TAG, "compute tonemap_lut: " + channel);
+            tonemap_lut[channel] = new int[256];
+            for(int i=0;i<256;i++) {
+                tonemap_lut[channel][i] = tonemapConvert(i, curve, channel);
+            }
+        }
+
+        int [] buffer = new int[bitmap.getWidth()];
+        for(int y=0;y<bitmap.getHeight();y++) {
+            if( y % 100 == 0 ) {
+                Log.d(TAG, "processing y = " + y + " / " + bitmap.getHeight());
+            }
+            bitmap.getPixels(buffer, 0, bitmap.getWidth(), 0, y, bitmap.getWidth(), 1);
+            for(int x=0;x<bitmap.getWidth();x++) {
+                //Log.d(TAG, "    processing x = " + x + " / " + bitmap.getWidth());
+                int color = buffer[x];
+                int r = Color.red(color);
+                int g = Color.green(color);
+                int b = Color.blue(color);
+                int a = Color.alpha(color);
+                /*r = tonemapConvert(r, curve, 0);
+                g = tonemapConvert(g, curve, 1);
+                b = tonemapConvert(b, curve, 2);*/
+                r = tonemap_lut[0][r];
+                g = tonemap_lut[1][g];
+                b = tonemap_lut[2][b];
+
+                buffer[x] = Color.argb(a, r, g, b);
+            }
+            bitmap.setPixels(buffer, 0, bitmap.getWidth(), 0, y, bitmap.getWidth(), 1);
+        }
+
+        saveBitmap(activity, bitmap, output_name);
+        HistogramDetails hdrHistogramDetails = checkHistogram(activity, bitmap);
+        bitmap.recycle();
+        System.gc();
+
+        Thread.sleep(500);
+
+        return hdrHistogramDetails;
     }
 }

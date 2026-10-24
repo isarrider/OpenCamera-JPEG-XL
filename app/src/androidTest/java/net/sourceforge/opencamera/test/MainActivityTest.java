@@ -13,54 +13,54 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-import net.sourceforge.opencamera.LocationSupplier;
-import net.sourceforge.opencamera.MyPreferenceFragment;
+//import net.sourceforge.opencamera.LocationSupplier;
+//import net.sourceforge.opencamera.MyPreferenceFragment;
 import net.sourceforge.opencamera.TestUtils;
 import net.sourceforge.opencamera.cameracontroller.CameraController2;
 import net.sourceforge.opencamera.HDRProcessor;
 import net.sourceforge.opencamera.HDRProcessorException;
 import net.sourceforge.opencamera.ImageSaver;
 import net.sourceforge.opencamera.MainActivity;
-import net.sourceforge.opencamera.MyApplicationInterface;
+//import net.sourceforge.opencamera.MyApplicationInterface;
 import net.sourceforge.opencamera.PreferenceKeys;
-import net.sourceforge.opencamera.preview.ApplicationInterface;
+//import net.sourceforge.opencamera.preview.ApplicationInterface;
 import net.sourceforge.opencamera.preview.VideoProfile;
-import net.sourceforge.opencamera.SaveLocationHistory;
+//import net.sourceforge.opencamera.SaveLocationHistory;
 import net.sourceforge.opencamera.cameracontroller.CameraController;
 import net.sourceforge.opencamera.preview.Preview;
 import net.sourceforge.opencamera.ui.DrawPreview;
 import net.sourceforge.opencamera.ui.FolderChooserDialog;
 import net.sourceforge.opencamera.ui.HorizontalWheelView;
-import net.sourceforge.opencamera.ui.MainUI;
+//import net.sourceforge.opencamera.ui.MainUI;
 import net.sourceforge.opencamera.ui.PopupView;
 
-import android.annotation.SuppressLint;
+//import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.content.Intent;
 import android.content.SharedPreferences;
 //import android.content.res.AssetManager;
 import android.graphics.Bitmap;
-import android.graphics.Color;
-import android.graphics.Point;
-import android.graphics.PointF;
+//import android.graphics.Color;
+//import android.graphics.Point;
+//import android.graphics.PointF;
 import android.hardware.camera2.CameraMetadata;
 import android.hardware.camera2.CaptureRequest;
-import android.hardware.camera2.params.TonemapCurve;
-import android.location.Location;
+//import android.hardware.camera2.params.TonemapCurve;
+//import android.location.Location;
 import android.media.CamcorderProfile;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
 import android.preference.PreferenceManager;
-import android.provider.MediaStore;
+//import android.provider.MediaStore;
 import android.test.ActivityInstrumentationTestCase2;
 import android.test.TouchUtils;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.WindowManager;
-import android.widget.SeekBar;
-import android.widget.TextView;
+//import android.view.WindowManager;
+//import android.widget.SeekBar;
+//import android.widget.TextView;
 
 // ignore warning about "Call to Thread.sleep in a loop", this is only test code
 @SuppressWarnings("BusyWait")
@@ -7224,7 +7224,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestTakeVideoMaxFileSize4();
     }
 
-    public void testTakeVideoStabilization() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*public void testTakeVideoStabilization() throws InterruptedException {
         Log.d(TAG, "testTakeVideoStabilization");
 
         setToDefault();
@@ -7277,28 +7278,31 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertFalse(mPreview.isVideo());
         assertFalse(mPreview.getCameraController().getVideoStabilization());
         assertEquals(supports_ois, mPreview.getOpticalStabilization()); // OIS should be on if supported
-    }
+    }*/
 
-    public void testTakeVideoExposureLock() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*public void testTakeVideoExposureLock() throws InterruptedException {
         Log.d(TAG, "testTakeVideoExposureLock");
 
         setToDefault();
 
         subTestTakeVideo(true, false, false, false, null, 5000, false, 0);
-    }
+    }*/
 
-    public void testTakeVideoFocusArea() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*public void testTakeVideoFocusArea() throws InterruptedException {
         Log.d(TAG, "testTakeVideoFocusArea");
 
         setToDefault();
 
         subTestTakeVideo(false, true, false, false, null, 5000, false, 0);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests starting and stopping video quickly, to simulate failing to create a video (but needs Open Camera to delete
      *  the corrupt resultant video).
      */
-    public void testTakeVideoQuick() throws InterruptedException {
+    /*public void testTakeVideoQuick() throws InterruptedException {
         Log.d(TAG, "testTakeVideoQuick");
 
         setToDefault();
@@ -7307,10 +7311,11 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         // still need a short delay (at least 500ms, otherwise Open Camera will ignore the repeated stop)
         subTestTakeVideo(false, false, false, false, null, 500, false, 0);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     // If this test fails, make sure we've manually selected that folder (as permission can't be given through the test framework).
-    public void testTakeVideoQuickSAF() throws InterruptedException {
+    /*public void testTakeVideoQuickSAF() throws InterruptedException {
         Log.d(TAG, "testTakeVideoQuickSAF");
 
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
@@ -7330,18 +7335,20 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         // still need a short delay (at least 500ms, otherwise Open Camera will ignore the repeated stop)
         subTestTakeVideo(false, false, false, false, null, 500, false, 0);
-    }
+    }*/
 
-    public void testTakeVideoForceFailure() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*public void testTakeVideoForceFailure() throws InterruptedException {
         Log.d(TAG, "testTakeVideoForceFailure");
 
         setToDefault();
 
         mActivity.getPreview().test_video_failure = true;
         subTestTakeVideo(false, false, true, false, null, 5000, false, 0);
-    }
+    }*/
 
-    public void testTakeVideoForceFailureSAF() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*public void testTakeVideoForceFailureSAF() throws InterruptedException {
         Log.d(TAG, "testTakeVideoForceFailureSAF");
 
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
@@ -7359,25 +7366,27 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         mActivity.getPreview().test_video_failure = true;
         subTestTakeVideo(false, false, true, false, null, 5000, false, 0);
-    }
+    }*/
 
-    public void testTakeVideoForceIOException() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*public void testTakeVideoForceIOException() throws InterruptedException {
         Log.d(TAG, "testTakeVideoForceIOException");
 
         setToDefault();
 
         mActivity.getPreview().test_video_ioexception = true;
         subTestTakeVideo(false, false, true, false, null, 5000, false, 0);
-    }
+    }*/
 
-    public void testTakeVideoForceCameraControllerException() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*public void testTakeVideoForceCameraControllerException() throws InterruptedException {
         Log.d(TAG, "testTakeVideoForceCameraControllerException");
 
         setToDefault();
 
         mActivity.getPreview().test_video_cameracontrollerexception = true;
         subTestTakeVideo(false, false, true, false, null, 5000, false, 0);
-    }
+    }*/
 
     /* Test can be reliable on some devices, test no longer run as part of test suites.
      */
@@ -7761,9 +7770,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
     }
 
+    // moved to InstrumentedTest
     /* Test recording video with a flat (log) profile.
      */
-    public void testVideoLogProfile() throws InterruptedException {
+    /*public void testVideoLogProfile() throws InterruptedException {
         Log.d(TAG, "testVideoLogProfile");
 
         setToDefault();
@@ -7782,11 +7792,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestTakeVideo(false, false, true, false, null, 5000, false, 0);
 
         assertTrue( mPreview.getCameraController().test_used_tonemap_curve );
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Test recording video with a flat (jtlog) profile.
      */
-    public void testVideoJTLogProfile() throws InterruptedException {
+    /*public void testVideoJTLogProfile() throws InterruptedException {
         Log.d(TAG, "testVideoJTLogProfile");
 
         setToDefault();
@@ -7805,11 +7816,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestTakeVideo(false, false, true, false, null, 5000, false, 0);
 
         assertTrue( mPreview.getCameraController().test_used_tonemap_curve );
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Test recording video with custom gamma profile.
      */
-    public void testVideoGammaProfile() throws InterruptedException {
+    /*public void testVideoGammaProfile() throws InterruptedException {
         Log.d(TAG, "testVideoGammaProfile");
 
         setToDefault();
@@ -7829,7 +7841,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestTakeVideo(false, false, true, false, null, 5000, false, 0);
 
         assertTrue( mPreview.getCameraController().test_used_tonemap_curve );
-    }
+    }*/
 
     /* Test recording video with non-default edge and noise reduction modes.
      */
@@ -7884,7 +7896,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
     }
 
-    private void subTestTakeVideoMaxDuration(boolean restart, boolean interrupt) throws InterruptedException {
+    // moved to InstrumentedTest
+    /*private void subTestTakeVideoMaxDuration(boolean restart, boolean interrupt) throws InterruptedException {
         {
             SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(mActivity);
             SharedPreferences.Editor editor = settings.edit();
@@ -8015,43 +8028,46 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(popupButton.getVisibility(), View.VISIBLE);
         assertEquals(trashButton.getVisibility(), View.GONE);
         assertEquals(shareButton.getVisibility(), View.GONE);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /**
      * Fails on Android emulator, for some reason EXTRA_DURATION_LIMIT makes the video stop due to
      * hitting max duration immediately.
      */
-    public void testTakeVideoMaxDuration() throws InterruptedException {
+    /*public void testTakeVideoMaxDuration() throws InterruptedException {
         Log.d(TAG, "testTakeVideoMaxDuration");
 
         setToDefault();
 
         subTestTakeVideoMaxDuration(false, false);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /**
      * Fails on Android emulator, for some reason EXTRA_DURATION_LIMIT makes the video stop due to
      * hitting max duration immediately.
      */
-    public void testTakeVideoMaxDurationRestart() throws InterruptedException {
+    /*public void testTakeVideoMaxDurationRestart() throws InterruptedException {
         Log.d(TAG, "testTakeVideoMaxDurationRestart");
 
         setToDefault();
 
         subTestTakeVideoMaxDuration(true, false);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /**
      * Fails on Android emulator, for some reason EXTRA_DURATION_LIMIT makes the video stop due to
      * hitting max duration immediately.
      */
-    public void testTakeVideoMaxDurationRestartInterrupt() throws InterruptedException {
+    /*public void testTakeVideoMaxDurationRestartInterrupt() throws InterruptedException {
         Log.d(TAG, "testTakeVideoMaxDurationRestartInterrupt");
 
         setToDefault();
 
         subTestTakeVideoMaxDuration(true, true);
-    }
+    }*/
 
     public void testTakeVideoSettings() throws InterruptedException {
         Log.d(TAG, "testTakeVideoSettings");
@@ -12507,10 +12523,11 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(mActivity.getTextFormatter().getGPSString("preference_stamp_gpsformat_default", "preference_units_distance_ft", true, location2, true, Math.toRadians(74)), "-29.3, 47.6173, 349.4ft, 74°");
     }*/
 
+    // moved to InstrumentedTest
     /* Tests launching with ACTION_VIDEO_CAPTURE intent, along with EXTRA_SIZE_LIMIT and
      * EXTRA_VIDEO_QUALITY.
      */
-    public void testIntentVideo() throws ApplicationInterface.NoFreeStorageException {
+    /*public void testIntentVideo() throws ApplicationInterface.NoFreeStorageException {
         Log.d(TAG, "testIntentVideo");
 
         setToDefault();
@@ -12555,14 +12572,15 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertTrue(videomaxfilesize.auto_restart);
 
         assertEquals(video_quality.get(0), mActivity.getApplicationInterface().getVideoQualityPref());
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Tests launching with ACTION_VIDEO_CAPTURE intent, along with EXTRA_DURATION_LIMIT. The test
      * then tests we actually record video with the duration limit set.
      * Fails on Android emulator, for some reason EXTRA_DURATION_LIMIT makes the video stop due to
      * hitting max duration immediately.
      */
-    public void testIntentVideoDurationLimit() throws InterruptedException, ApplicationInterface.NoFreeStorageException {
+    /*public void testIntentVideoDurationLimit() throws InterruptedException, ApplicationInterface.NoFreeStorageException {
         Log.d(TAG, "testIntentVideoDurationLimit");
 
         setToDefault();
@@ -12618,7 +12636,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         Log.d(TAG, "n_new_files: " + n_new_files);
         assertEquals(1, n_new_files);
 
-    }
+    }*/
 
     /** Tests that we handle the upgrade from the preference boolean key "preference_use_camera2"
      *  to the string key PreferenceKeys.CameraAPIPreferenceKey that occured in v1.48.
@@ -16466,29 +16484,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 1, 39, 253);
     }
 
-    private int tonemapConvert(int in, TonemapCurve curve, int channel) {
-        float in_f = in/255.0f;
-        float out_f = 0.0f;
-        // first need to undo the gamma that's already been applied to the test input images (since the tonemap curve also reapplies gamma)
-        in_f = (float)Math.pow(in_f, 2.2f);
-        boolean found = false;
-        for(int i=0;i<curve.getPointCount(channel)-1 && !found;i++) {
-            PointF p0 = curve.getPoint(channel, i);
-            PointF p1 = curve.getPoint(channel, i+1);
-            if( in_f >= p0.x && in_f <= p1.x ) {
-                found = true;
-                float alpha = (in_f - p0.x) / (p1.x - p0.x);
-                out_f = p0.y + alpha * (p1.y - p0.y);
-            }
-        }
-        if( !found ) {
-            Log.d(TAG, "failed to convert: " + in_f);
-            throw new RuntimeException();
-        }
-        return (int)(255.0f * out_f + 0.5f);
-    }
-
-    private TestUtils.HistogramDetails subTestLogProfile(String image_path, String output_name) throws IOException, InterruptedException {
+    // moved to InstrumentedTest
+    /*private TestUtils.HistogramDetails subTestLogProfile(String image_path, String output_name) throws IOException, InterruptedException {
         Log.d(TAG, "subTestLogProfile");
 
         if( !mPreview.usingCamera2API() ) {
@@ -16500,60 +16497,15 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         clickView(switchVideoButton);
         waitUntilCameraOpened();
 
-        Bitmap bitmap = getBitmapFromFile(image_path);
-
-        CameraController2 camera_controller2 = (CameraController2)mPreview.getCameraController();
-        TonemapCurve curve = camera_controller2.testGetTonemapCurve();
-
-        // compute lookup tables for faster operation
-        int [][] tonemap_lut = new int[3][];
-        for(int channel=0;channel<3;channel++) {
-            Log.d(TAG, "compute tonemap_lut: " + channel);
-            tonemap_lut[channel] = new int[256];
-            for(int i=0;i<256;i++) {
-                tonemap_lut[channel][i] = tonemapConvert(i, curve, channel);
-            }
-        }
-
-
-        int [] buffer = new int[bitmap.getWidth()];
-        for(int y=0;y<bitmap.getHeight();y++) {
-            if( y % 100 == 0 ) {
-                Log.d(TAG, "processing y = " + y + " / " + bitmap.getHeight());
-            }
-            bitmap.getPixels(buffer, 0, bitmap.getWidth(), 0, y, bitmap.getWidth(), 1);
-            for(int x=0;x<bitmap.getWidth();x++) {
-                //Log.d(TAG, "    processing x = " + x + " / " + bitmap.getWidth());
-                int color = buffer[x];
-                int r = Color.red(color);
-                int g = Color.green(color);
-                int b = Color.blue(color);
-                int a = Color.alpha(color);
-                /*r = tonemapConvert(r, curve, 0);
-                g = tonemapConvert(g, curve, 1);
-                b = tonemapConvert(b, curve, 2);*/
-                r = tonemap_lut[0][r];
-                g = tonemap_lut[1][g];
-                b = tonemap_lut[2][b];
-
-                buffer[x] = Color.argb(a, r, g, b);
-            }
-            bitmap.setPixels(buffer, 0, bitmap.getWidth(), 0, y, bitmap.getWidth(), 1);
-        }
-
-        saveBitmap(bitmap, output_name);
-        TestUtils.HistogramDetails hdrHistogramDetails = checkHistogram(bitmap);
-        bitmap.recycle();
-        System.gc();
-
-        Thread.sleep(500);
+        TestUtils.HistogramDetails hdrHistogramDetails = TestUtils.testLogProfile(mActivity, image_path, output_name);
 
         return hdrHistogramDetails;
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests video log profile algorithm on test samples in "testAvg1".
      */
-    public void testLogProfile1() throws IOException, InterruptedException {
+    /*public void testLogProfile1() throws IOException, InterruptedException {
         Log.d(TAG, "testLogProfile1");
 
         setToDefault();
@@ -16569,11 +16521,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         //checkHistogramDetails(hdrHistogramDetails, 1, 23, 253);
         checkHistogramDetails(hdrHistogramDetails, 0, 7, 253);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests video log profile algorithm on test samples in "testAvg20".
      */
-    public void testLogProfile2() throws IOException, InterruptedException {
+    /*public void testLogProfile2() throws IOException, InterruptedException {
         Log.d(TAG, "testLogProfile2");
 
         setToDefault();
@@ -16600,11 +16553,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         else {
             checkHistogramDetails(hdrHistogramDetails, 0, 41, 241);
         }
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests video log profile algorithm on test samples in "testLogProfile3".
      */
-    public void testLogProfile3() throws IOException, InterruptedException {
+    /*public void testLogProfile3() throws IOException, InterruptedException {
         Log.d(TAG, "testLogProfile3");
 
         setToDefault();
@@ -16620,11 +16574,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 157, 255);
         checkHistogramDetails(hdrHistogramDetails, 0, 143, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests video log profile algorithm on test samples in "testAvg1".
      */
-    public void testLogProfile1_extra_strong() throws IOException, InterruptedException {
+    /*public void testLogProfile1_extra_strong() throws IOException, InterruptedException {
         Log.d(TAG, "testLogProfile1_extra_strong");
 
         setToDefault();
@@ -16651,11 +16606,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         else {
             checkHistogramDetails(hdrHistogramDetails, 0, 13, 254);
         }
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests video log profile algorithm on test samples in "testAvg20".
      */
-    public void testLogProfile2_extra_strong() throws IOException, InterruptedException {
+    /*public void testLogProfile2_extra_strong() throws IOException, InterruptedException {
         Log.d(TAG, "testLogProfile2_extra_strong");
 
         setToDefault();
@@ -16682,11 +16638,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         else {
             checkHistogramDetails(hdrHistogramDetails, 0, 66, 244);
         }
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests video log profile algorithm on test samples in "testLogProfile3".
      */
-    public void testLogProfile3_extra_strong() throws IOException, InterruptedException {
+    /*public void testLogProfile3_extra_strong() throws IOException, InterruptedException {
         Log.d(TAG, "testLogProfile3_extra_strong");
 
         setToDefault();
@@ -16702,7 +16659,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 212, 255);
         checkHistogramDetails(hdrHistogramDetails, 0, 170, 255);
-    }
+    }*/
 
     private void saveBitmap(Bitmap bitmap, String name) {
         TestUtils.saveBitmap(mActivity, bitmap, name);

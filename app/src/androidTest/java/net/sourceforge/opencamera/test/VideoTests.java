@@ -22,27 +22,27 @@ public class VideoTests {
         }
         if( TestUtils.test_camera2 ) {
             // tests for video log profile (but these don't actually record video)
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLogProfile1"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLogProfile2"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLogProfile3"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLogProfile1_extra_strong"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLogProfile2_extra_strong"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLogProfile3_extra_strong"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLogProfile1"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLogProfile2"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLogProfile3"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLogProfile1_extra_strong"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLogProfile2_extra_strong"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testLogProfile3_extra_strong"));
         }
 
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testIntentVideo"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testIntentVideoDurationLimit"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testIntentVideo"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testIntentVideoDurationLimit"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testImmersiveMode"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testImmersiveModeEverything"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoStabilization"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoExposureLock"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoFocusArea"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoQuick"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoQuickSAF"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoStabilization"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoExposureLock"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoFocusArea"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoQuick"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoQuickSAF"));
         if( !TestUtils.test_camera2 ) {
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoMaxDuration"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoMaxDurationRestart"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoMaxDurationRestartInterrupt"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoMaxDuration"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoMaxDurationRestart"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoMaxDurationRestartInterrupt"));
         }
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSettings"));
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoMacro"));
@@ -72,14 +72,14 @@ public class VideoTests {
             suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoMaxFileSize4SAF"));
         }
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoTimeLapse"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoForceFailure"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoForceFailureSAF"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoForceIOException"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoForceCameraControllerException"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoForceFailure"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoForceFailureSAF"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoForceIOException"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoForceCameraControllerException"));
         if( TestUtils.test_camera2 ) {
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testVideoLogProfile"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testVideoJTLogProfile"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testVideoGammaProfile"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testVideoLogProfile"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testVideoJTLogProfile"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testVideoGammaProfile"));
             suite.addTest(TestSuite.createTest(MainActivityTest.class, "testVideoEdgeModeNoiseReductionMode"));
         }
         // put tests which change bitrate, fps or test 4K at end
