@@ -1226,8 +1226,11 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
                 }
                 if( MyDebug.LOG )
                     Log.d(TAG, "about to call video_recorder.stop()");
-                if( test_runtime_on_video_stop )
+                if( test_runtime_on_video_stop ) {
+                    if( MyDebug.LOG )
+                        Log.d(TAG, "test_runtime_on_video_stop");
                     throw new RuntimeException();
+                }
                 video_recorder.stop();
                 if( MyDebug.LOG )
                     Log.d(TAG, "done video_recorder.stop()");
