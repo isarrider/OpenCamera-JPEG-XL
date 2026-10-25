@@ -44,16 +44,16 @@ public class VideoTests {
             //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoMaxDurationRestart"));
             //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoMaxDurationRestartInterrupt"));
         }
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSettings"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoMacro"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoPause"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoPauseRemote"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoPauseKeyEvents"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoPauseStop"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSettings"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoMacro"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoPause"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoPauseRemote"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoPauseKeyEvents"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoPauseStop"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSnapshot"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSnapshotTimer"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSnapshotPausePreview"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSnapshotMax"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSnapshotTimer"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSnapshotPausePreview"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSnapshotMax"));
         if( !TestUtils.test_camera2 ) {
             suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoFlashVideo"));
         }

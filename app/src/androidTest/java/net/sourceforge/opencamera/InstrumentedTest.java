@@ -14600,6 +14600,688 @@ public class InstrumentedTest {
 
     @Category(VideoTests.class)
     @Test
+    public void testTakeVideoSettings() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoSettings");
+
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertTrue(activity.getPreview().isPreviewStarted());
+            if( !activity.getPreview().isVideo() ) {
+                View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+                clickView(switchVideoButton);
+            }
+        });
+        waitUntilCameraOpened();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertTrue(activity.getPreview().isVideo());
+            assertTrue(activity.getPreview().isPreviewStarted());
+        });
+
+        // count initial files in folder
+        int n_files = getNFiles();
+        Log.d(TAG, "n_files at start: " + n_files);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+            assertEquals(switchVideoButton.getVisibility(), View.VISIBLE);
+
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            Log.d(TAG, "about to click take video");
+            clickView(takePhotoButton);
+            Log.d(TAG, "done clicking take video");
+        });
+
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "after idle sync");
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertTrue( activity.getPreview().isVideoRecording() );
+        });
+
+        Thread.sleep(2000);
+        mActivityRule.getScenario().onActivity(activity -> {
+            Log.d(TAG, "check still taking video");
+            assertTrue( activity.getPreview().isVideoRecording() );
+        });
+
+        int n_new_files = getNFiles() - n_files;
+        Log.d(TAG, "n_new_files: " + n_new_files);
+        mActivityRule.getScenario().onActivity(activity -> {
+            // note, if using scoped storage without SAF (i.e., mediastore API), then the video file won't show up until after we've finished recording (IS_PENDING is set to 0)
+            assertEquals(MainActivity.useScopedStorage() && !activity.getStorageUtils().isUsingSAF() ? 0 : 1, n_new_files);
+
+            // now go to settings
+            View settingsButton = activity.findViewById(net.sourceforge.opencamera.R.id.settings);
+            Log.d(TAG, "about to click settings");
+            clickView(settingsButton);
+            Log.d(TAG, "done clicking settings");
+        });
+
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "after idle sync");
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertFalse(activity.getPreview().isVideoRecording());
+        });
+
+        int n_new_files2 = getNFiles() - n_files;
+        Log.d(TAG, "n_new_files2: " + n_new_files2);
+        assertEquals(1, n_new_files2);
+
+        Thread.sleep(500);
+        Log.d(TAG, "on back pressed...");
+        mActivityRule.getScenario().onActivity(activity -> activity.onBackPressed());
+        // need to wait for UI code to finish before leaving
+        getInstrumentation().waitForIdleSync();
+        Thread.sleep(500);
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertFalse(activity.getPreview().isVideoRecording());
+        });
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            Log.d(TAG, "about to click take video");
+            clickView(takePhotoButton);
+            Log.d(TAG, "done clicking take video");
+        });
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "after idle sync");
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertTrue( activity.getPreview().isVideoRecording() );
+        });
+
+        int n_new_files3 = getNFiles() - n_files;
+        Log.d(TAG, "n_new_files3: " + n_new_files3);
+        mActivityRule.getScenario().onActivity(activity -> {
+            // see note above about mediastore API
+            assertEquals(MainActivity.useScopedStorage() && !activity.getStorageUtils().isUsingSAF() ? 1 : 2, n_new_files3);
+        });
+    }
+
+    /** Switch to non-default focus, go to settings, check still in focus mode that we set, then test recording.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoMacro() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoMacro");
+
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsFocus()) ) {
+            return;
+        }
+
+        assertTrue(getActivityValue(activity -> activity.getPreview().isPreviewStarted()));
+
+        if( !getActivityValue(activity -> activity.getPreview().isVideo()) ) {
+            mActivityRule.getScenario().onActivity(activity -> {
+                View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+                clickView(switchVideoButton);
+            });
+            waitUntilCameraOpened();
+        }
+        assertTrue(getActivityValue(activity -> activity.getPreview().isVideo()));
+        assertTrue(getActivityValue(activity -> activity.getPreview().isPreviewStarted()));
+
+        String non_default_focus_mode = getNonDefaultFocus();
+        switchToFocusValue(non_default_focus_mode);
+
+        // now go to settings
+        Log.d(TAG, "about to click settings");
+        mActivityRule.getScenario().onActivity(activity -> {
+            View settingsButton = activity.findViewById(net.sourceforge.opencamera.R.id.settings);
+            clickView(settingsButton);
+        });
+        Log.d(TAG, "done clicking settings");
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "after idle sync");
+        assertFalse(getActivityValue(activity -> activity.getPreview().isVideoRecording()));
+
+        Thread.sleep(500);
+
+        // camera should be closed in settings
+        assertNull(getActivityValue(activity -> activity.getPreview().getCameraController()));
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            Log.d(TAG, "on back pressed...");
+            activity.onBackPressed();
+        });
+        // need to wait for UI code to finish before leaving
+        getInstrumentation().waitForIdleSync();
+        Thread.sleep(500);
+
+        assertEquals(getActivityValue(activity -> activity.getPreview().getCurrentFocusValue()), non_default_focus_mode);
+
+        // count initial files in folder
+        int n_files = getNFiles();
+        Log.d(TAG, "n_files at start: " + n_files);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+            assertEquals(switchVideoButton.getVisibility(), View.VISIBLE);
+        });
+
+        Log.d(TAG, "about to click take video");
+        mActivityRule.getScenario().onActivity(activity -> {
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            clickView(takePhotoButton);
+        });
+        Log.d(TAG, "done clicking take video");
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "after idle sync");
+
+        assertTrue(getActivityValue(activity -> activity.getPreview().isVideoRecording()));
+
+        Thread.sleep(2000);
+        Log.d(TAG, "check still taking video");
+        assertTrue(getActivityValue(activity -> activity.getPreview().isVideoRecording()));
+
+        int n_new_files = getNFiles() - n_files;
+        Log.d(TAG, "n_new_files: " + n_new_files);
+        // note, if using scoped storage without SAF (i.e., mediastore API), then the video file won't show up until after we've finished recording (IS_PENDING is set to 0)
+        assertEquals(
+                MainActivity.useScopedStorage() && !getActivityValue(activity -> activity.getStorageUtils().isUsingSAF()) ? 0 : 1,
+                n_new_files
+        );
+    }
+
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoPause() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoPause");
+
+        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.N ) {
+            Log.d(TAG, "pause video requires Android N or better");
+            return;
+        }
+
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View pauseVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.pause_video);
+            assertEquals(pauseVideoButton.getVisibility(), View.GONE);
+        });
+
+        subTestTakeVideo(false, false, false, false, new TestUtils.VideoTestCallback() {
+            @Override
+            public int doTest() {
+                final long time_tol_ms = 1000;
+
+                Log.d(TAG, "wait before pausing");
+                try {
+                    Thread.sleep(3000);
+                }
+                catch(InterruptedException e) {
+                    Log.e(TAG, "InterruptedException from sleep", e);
+                    fail();
+                }
+                mActivityRule.getScenario().onActivity(activity -> {
+                    View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+                    View pauseVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.pause_video);
+
+                    assertEquals(takePhotoButton.getContentDescription(), activity.getResources().getString(net.sourceforge.opencamera.R.string.stop_video));
+                    assertEquals(pauseVideoButton.getContentDescription(), activity.getResources().getString(net.sourceforge.opencamera.R.string.pause_video));
+                    assertEquals(pauseVideoButton.getVisibility(), View.VISIBLE);
+                    assertTrue( activity.getPreview().isVideoRecording() );
+                    assertFalse(activity.getPreview().isVideoRecordingPaused());
+                    long video_time = activity.getPreview().getVideoTime(false);
+                    Log.d(TAG, "video time: " + video_time);
+                    assertTrue( video_time >= 3000 - time_tol_ms );
+                    assertTrue( video_time <= 3000 + time_tol_ms );
+
+                    Log.d(TAG, "about to click pause video");
+                    clickView(pauseVideoButton);
+                });
+
+                Log.d(TAG, "done clicking pause video");
+                getInstrumentation().waitForIdleSync();
+                Log.d(TAG, "after idle sync");
+
+                mActivityRule.getScenario().onActivity(activity -> {
+                    View pauseVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.pause_video);
+                    assertEquals(pauseVideoButton.getContentDescription(), activity.getResources().getString(net.sourceforge.opencamera.R.string.resume_video));
+                    assertEquals(pauseVideoButton.getVisibility(), View.VISIBLE);
+                    assertTrue( activity.getPreview().isVideoRecording() );
+                    assertTrue( activity.getPreview().isVideoRecordingPaused() );
+                });
+
+                Log.d(TAG, "wait before resuming");
+                try {
+                    Thread.sleep(3000);
+                }
+                catch(InterruptedException e) {
+                    Log.e(TAG, "InterruptedException from sleep", e);
+                    fail();
+                }
+
+                mActivityRule.getScenario().onActivity(activity -> {
+                    View pauseVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.pause_video);
+                    assertEquals(pauseVideoButton.getContentDescription(), activity.getResources().getString(net.sourceforge.opencamera.R.string.resume_video));
+                    assertEquals(pauseVideoButton.getVisibility(), View.VISIBLE);
+                    assertTrue( activity.getPreview().isVideoRecording() );
+                    assertTrue( activity.getPreview().isVideoRecordingPaused() );
+                    long video_time = activity.getPreview().getVideoTime(false);
+                    Log.d(TAG, "video time: " + video_time);
+                    assertTrue( video_time >= 3000 - time_tol_ms );
+                    assertTrue( video_time <= 3000 + time_tol_ms );
+
+                    Log.d(TAG, "about to click resume video");
+                    clickView(pauseVideoButton);
+                });
+
+                Log.d(TAG, "done clicking resume video");
+                getInstrumentation().waitForIdleSync();
+                Log.d(TAG, "after idle sync");
+
+                mActivityRule.getScenario().onActivity(activity -> {
+                    View pauseVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.pause_video);
+                    assertEquals(pauseVideoButton.getContentDescription(), activity.getResources().getString(net.sourceforge.opencamera.R.string.pause_video));
+                    assertEquals(pauseVideoButton.getVisibility(), View.VISIBLE);
+                    assertTrue( activity.getPreview().isVideoRecording() );
+                    assertFalse(activity.getPreview().isVideoRecordingPaused());
+                });
+
+                Log.d(TAG, "wait before stopping");
+                try {
+                    Thread.sleep(3000);
+                }
+                catch(InterruptedException e) {
+                    Log.e(TAG, "InterruptedException from sleep", e);
+                    fail();
+                }
+
+                mActivityRule.getScenario().onActivity(activity -> {
+                    View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+                    View pauseVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.pause_video);
+                    Log.d(TAG, "takePhotoButton description: " + takePhotoButton.getContentDescription());
+                    assertEquals(takePhotoButton.getContentDescription(), activity.getResources().getString(net.sourceforge.opencamera.R.string.stop_video));
+                    assertEquals(pauseVideoButton.getContentDescription(), activity.getResources().getString(net.sourceforge.opencamera.R.string.pause_video));
+                    assertEquals(pauseVideoButton.getVisibility(), View.VISIBLE);
+                    assertTrue( activity.getPreview().isVideoRecording() );
+                    assertFalse(activity.getPreview().isVideoRecordingPaused());
+                    long video_time = activity.getPreview().getVideoTime(false);
+                    Log.d(TAG, "video time: " + video_time);
+                    assertTrue( video_time >= 6000 - time_tol_ms );
+                    assertTrue( video_time <= 6000 + time_tol_ms );
+
+                    Log.d(TAG, "about to click stop video");
+                    clickView(takePhotoButton);
+                });
+
+                Log.d(TAG, "done clicking stop video");
+                getInstrumentation().waitForIdleSync();
+                Log.d(TAG, "after idle sync");
+
+                return 1;
+            }
+        }, 5000, false, 0);
+    }
+
+    /** Test pausing and resuming video via the Bluetooth remote control command.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoPauseRemote() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoPauseRemote");
+
+        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.N ) {
+            Log.d(TAG, "pause video requires Android N or better");
+            return;
+        }
+
+        setToDefault();
+        {
+            mActivityRule.getScenario().onActivity(activity -> {
+                SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+                SharedPreferences.Editor editor = settings.edit();
+                editor.putBoolean(PreferenceKeys.EnableRemote, true);
+                editor.putString(PreferenceKeys.RemoteType, "preference_remote_type_kraken");
+                editor.putString(PreferenceKeys.RemoteName, "00:11:22:33:44:55");
+                editor.putString(PreferenceKeys.RemoteVideoMode, "preference_remote_video_mode_pause");
+                editor.apply();
+            });
+            // updateForSettings() won't work as we handle via MainActivity.onSharedPreferenceChanged() instead,
+            // so easiest to just restart
+            //updateForSettings();
+            restart();
+        }
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View pauseVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.pause_video);
+            assertEquals(pauseVideoButton.getVisibility(), View.GONE);
+        });
+
+        subTestTakeVideo(false, false, false, false, new TestUtils.VideoTestCallback() {
+            @Override
+            public int doTest() {
+                final long time_tol_ms = 1000;
+
+                Log.d(TAG, "wait before remote pause");
+                try {
+                    Thread.sleep(3000);
+                }
+                catch(InterruptedException e) {
+                    Log.e(TAG, "InterruptedException from sleep", e);
+                    fail();
+                }
+
+                mActivityRule.getScenario().onActivity(activity -> {
+                    View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+                    View pauseVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.pause_video);
+
+                    assertEquals(takePhotoButton.getContentDescription(), activity.getResources().getString(net.sourceforge.opencamera.R.string.stop_video));
+                    assertEquals(pauseVideoButton.getContentDescription(), activity.getResources().getString(net.sourceforge.opencamera.R.string.pause_video));
+                    assertEquals(pauseVideoButton.getVisibility(), View.VISIBLE);
+                    assertTrue( activity.getPreview().isVideoRecording() );
+                    assertFalse(activity.getPreview().isVideoRecordingPaused());
+                    long video_time = activity.getPreview().getVideoTime(false);
+                    Log.d(TAG, "video time: " + video_time);
+                    assertTrue( video_time >= 3000 - time_tol_ms );
+                    assertTrue( video_time <= 3000 + time_tol_ms );
+
+                    Log.d(TAG, "about to remote pause video");
+                    // doesn't work without actual bluetooth device?
+                    //Intent intent = new Intent(BluetoothLeService.ACTION_REMOTE_COMMAND);
+                    //intent.putExtra(BluetoothLeService.EXTRA_DATA, BluetoothLeService.COMMAND_SHUTTER);
+                    //mActivity.sendBroadcast(intent);
+                    activity.triggerRemoteControlAction();
+                });
+
+                getInstrumentation().waitForIdleSync();
+                Log.d(TAG, "after idle sync");
+
+                mActivityRule.getScenario().onActivity(activity -> {
+                    View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+                    View pauseVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.pause_video);
+
+                    assertEquals(takePhotoButton.getContentDescription(), activity.getResources().getString(net.sourceforge.opencamera.R.string.stop_video));
+                    assertEquals(pauseVideoButton.getContentDescription(), activity.getResources().getString(net.sourceforge.opencamera.R.string.resume_video));
+                    assertEquals(pauseVideoButton.getVisibility(), View.VISIBLE);
+                    assertTrue( activity.getPreview().isVideoRecording() );
+                    assertTrue( activity.getPreview().isVideoRecordingPaused() );
+                });
+
+                Log.d(TAG, "wait while paused");
+                try {
+                    Thread.sleep(3000);
+                }
+                catch(InterruptedException e) {
+                    Log.e(TAG, "InterruptedException from sleep", e);
+                    fail();
+                }
+
+                mActivityRule.getScenario().onActivity(activity -> {
+                    assertTrue( activity.getPreview().isVideoRecording() );
+                    assertTrue( activity.getPreview().isVideoRecordingPaused() );
+                    long video_time = activity.getPreview().getVideoTime(false);
+                    Log.d(TAG, "video time while paused: " + video_time);
+                    assertTrue( video_time >= 3000 - time_tol_ms );
+                    assertTrue( video_time <= 3000 + time_tol_ms );
+
+                    Log.d(TAG, "about to remote resume video");
+                    // doesn't work without actual bluetooth device?
+                    //Intent intent = new Intent(BluetoothLeService.ACTION_REMOTE_COMMAND);
+                    //intent.putExtra(BluetoothLeService.EXTRA_DATA, BluetoothLeService.COMMAND_SHUTTER);
+                    //mActivity.sendBroadcast(intent);
+                    activity.triggerRemoteControlAction();
+                });
+
+                getInstrumentation().waitForIdleSync();
+                Log.d(TAG, "after idle sync");
+
+                mActivityRule.getScenario().onActivity(activity -> {
+                    View pauseVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.pause_video);
+                    assertEquals(pauseVideoButton.getContentDescription(), activity.getResources().getString(net.sourceforge.opencamera.R.string.pause_video));
+                    assertEquals(pauseVideoButton.getVisibility(), View.VISIBLE);
+                    assertTrue( activity.getPreview().isVideoRecording() );
+                    assertFalse(activity.getPreview().isVideoRecordingPaused());
+                });
+
+                Log.d(TAG, "wait after remote resume");
+                try {
+                    Thread.sleep(3000);
+                }
+                catch(InterruptedException e) {
+                    Log.e(TAG, "InterruptedException from sleep", e);
+                    fail();
+                }
+
+                mActivityRule.getScenario().onActivity(activity -> {
+                    assertTrue( activity.getPreview().isVideoRecording() );
+                    assertFalse(activity.getPreview().isVideoRecordingPaused());
+                    long video_time = activity.getPreview().getVideoTime(false);
+                    Log.d(TAG, "video time after resuming: " + video_time);
+                    assertTrue( video_time >= 6000 - time_tol_ms );
+                    assertTrue( video_time <= 6000 + time_tol_ms );
+
+                    Log.d(TAG, "about to remote pause video again");
+                    // doesn't work without actual bluetooth device?
+                    //Intent intent = new Intent(BluetoothLeService.ACTION_REMOTE_COMMAND);
+                    //intent.putExtra(BluetoothLeService.EXTRA_DATA, BluetoothLeService.COMMAND_SHUTTER);
+                    //mActivity.sendBroadcast(intent);
+                    activity.triggerRemoteControlAction();
+                });
+
+                getInstrumentation().waitForIdleSync();
+                Log.d(TAG, "after idle sync");
+
+                mActivityRule.getScenario().onActivity(activity -> {
+                    assertTrue( activity.getPreview().isVideoRecording() );
+                    assertTrue( activity.getPreview().isVideoRecordingPaused() );
+
+                    Log.d(TAG, "about to manually stop paused video");
+                    View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+                    clickView(takePhotoButton);
+                });
+
+                Log.d(TAG, "done manually stopping paused video");
+                getInstrumentation().waitForIdleSync();
+                Log.d(TAG, "after idle sync");
+
+                return 1;
+            }
+        }, 5000, false, 0);
+    }
+
+    /** Test pausing/resuming video via generic key events.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoPauseKeyEvents() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoPauseKeyEvents");
+
+        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.N ) {
+            Log.d(TAG, "pause video requires Android N or better");
+            return;
+        }
+
+        setToDefault();
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.VolumeKeysPreferenceKey, "volume_take_photo");
+            editor.apply();
+        });
+        updateForSettings();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View pauseVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.pause_video);
+            assertEquals(pauseVideoButton.getVisibility(), View.GONE);
+        });
+
+        subTestTakeVideo(false, false, false, false, new TestUtils.VideoTestCallback() {
+            @Override
+            public int doTest() {
+
+                try {
+                    Thread.sleep(3000);
+                }
+                catch(InterruptedException e) {
+                    Log.e(TAG, "InterruptedException from sleep", e);
+                    fail();
+                }
+
+                Log.d(TAG, "pause video with volume key down");
+                getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_VOLUME_DOWN);
+                getInstrumentation().waitForIdleSync();
+
+                mActivityRule.getScenario().onActivity(activity -> {
+                    View pauseVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.pause_video);
+                    assertTrue( activity.getPreview().isVideoRecording() );
+                    assertTrue( activity.getPreview().isVideoRecordingPaused() );
+                    assertEquals(pauseVideoButton.getContentDescription(), activity.getResources().getString(net.sourceforge.opencamera.R.string.resume_video));
+                });
+
+                try {
+                    Thread.sleep(500);
+                }
+                catch(InterruptedException e) {
+                    Log.e(TAG, "InterruptedException from sleep", e);
+                    fail();
+                }
+
+                Log.d(TAG, "resume video with volume key down");
+                getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_VOLUME_DOWN);
+                getInstrumentation().waitForIdleSync();
+
+                mActivityRule.getScenario().onActivity(activity -> {
+                    View pauseVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.pause_video);
+                    assertTrue( activity.getPreview().isVideoRecording() );
+                    assertFalse(activity.getPreview().isVideoRecordingPaused());
+                    assertEquals(pauseVideoButton.getContentDescription(), activity.getResources().getString(net.sourceforge.opencamera.R.string.pause_video));
+                });
+
+                try {
+                    Thread.sleep(500);
+                }
+                catch(InterruptedException e) {
+                    Log.e(TAG, "InterruptedException from sleep", e);
+                    fail();
+                }
+
+                Log.d(TAG, "pause video again with volume key down");
+                getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_VOLUME_DOWN);
+                getInstrumentation().waitForIdleSync();
+
+                mActivityRule.getScenario().onActivity(activity -> {
+                    assertTrue( activity.getPreview().isVideoRecording() );
+                    assertTrue( activity.getPreview().isVideoRecordingPaused() );
+                });
+
+                Log.d(TAG, "manually stop paused video");
+                mActivityRule.getScenario().onActivity(activity -> {
+                    View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+                    clickView(takePhotoButton);
+                });
+                getInstrumentation().waitForIdleSync();
+
+                return 1;
+            }
+        }, 5000, false, 0);
+    }
+
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoPauseStop() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoPauseStop");
+
+        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.N ) {
+            Log.d(TAG, "pause video requires Android N or better");
+            return;
+        }
+
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View pauseVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.pause_video);
+            assertEquals(pauseVideoButton.getVisibility(), View.GONE);
+        });
+
+        subTestTakeVideo(false, false, false, false, new TestUtils.VideoTestCallback() {
+            @Override
+            public int doTest() {
+                final long time_tol_ms = 1000;
+
+                Log.d(TAG, "wait before pausing");
+                try {
+                    Thread.sleep(3000);
+                }
+                catch(InterruptedException e) {
+                    Log.e(TAG, "InterruptedException from sleep", e);
+                    fail();
+                }
+
+                mActivityRule.getScenario().onActivity(activity -> {
+                    View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+                    View pauseVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.pause_video);
+
+                    assertEquals(takePhotoButton.getContentDescription(), activity.getResources().getString(net.sourceforge.opencamera.R.string.stop_video));
+                    assertEquals(pauseVideoButton.getContentDescription(), activity.getResources().getString(net.sourceforge.opencamera.R.string.pause_video));
+                    assertEquals(pauseVideoButton.getVisibility(), View.VISIBLE);
+                    assertTrue( activity.getPreview().isVideoRecording() );
+                    assertFalse(activity.getPreview().isVideoRecordingPaused());
+                    long video_time = activity.getPreview().getVideoTime(false);
+                    Log.d(TAG, "video time: " + video_time);
+                    assertTrue( video_time >= 3000 - time_tol_ms );
+                    assertTrue( video_time <= 3000 + time_tol_ms );
+
+                    Log.d(TAG, "about to click pause video");
+                    clickView(pauseVideoButton);
+                });
+
+                Log.d(TAG, "done clicking pause video");
+                getInstrumentation().waitForIdleSync();
+                Log.d(TAG, "after idle sync");
+
+                mActivityRule.getScenario().onActivity(activity -> {
+                    View pauseVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.pause_video);
+                    assertEquals(pauseVideoButton.getContentDescription(), activity.getResources().getString(net.sourceforge.opencamera.R.string.resume_video));
+                    assertEquals(pauseVideoButton.getVisibility(), View.VISIBLE);
+                    assertTrue( activity.getPreview().isVideoRecording() );
+                    assertTrue( activity.getPreview().isVideoRecordingPaused() );
+                });
+
+                Log.d(TAG, "wait before stopping");
+                try {
+                    Thread.sleep(3000);
+                }
+                catch(InterruptedException e) {
+                    Log.e(TAG, "InterruptedException from sleep", e);
+                    fail();
+                }
+
+                mActivityRule.getScenario().onActivity(activity -> {
+                    View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+                    View pauseVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.pause_video);
+
+                    Log.d(TAG, "takePhotoButton description: " + takePhotoButton.getContentDescription());
+                    assertEquals(takePhotoButton.getContentDescription(), activity.getResources().getString(net.sourceforge.opencamera.R.string.stop_video));
+                    assertEquals(pauseVideoButton.getContentDescription(), activity.getResources().getString(net.sourceforge.opencamera.R.string.resume_video));
+                    assertEquals(pauseVideoButton.getVisibility(), View.VISIBLE);
+                    assertTrue( activity.getPreview().isVideoRecording() );
+                    assertTrue( activity.getPreview().isVideoRecordingPaused() );
+                    long video_time = activity.getPreview().getVideoTime(false);
+                    Log.d(TAG, "video time: " + video_time);
+                    assertTrue( video_time >= 3000 - time_tol_ms );
+                    assertTrue( video_time <= 3000 + time_tol_ms );
+
+                    Log.d(TAG, "about to click stop video");
+                    clickView(takePhotoButton);
+                });
+
+                Log.d(TAG, "done clicking stop video");
+                getInstrumentation().waitForIdleSync();
+                Log.d(TAG, "after idle sync");
+
+                return 1;
+            }
+        }, 5000, false, 0);
+    }
+
+    @Category(VideoTests.class)
+    @Test
     public void testTakeVideoForceFailure() throws InterruptedException {
         Log.d(TAG, "testTakeVideoForceFailure");
 
@@ -15094,6 +15776,83 @@ public class InstrumentedTest {
             Log.d(TAG, "video snapshot not supported");
             return;
         }
+
+        subTestTakeVideoSnapshot();
+    }
+
+    /** Test taking photo while recording video, with timer.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoSnapshotTimer() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoSnapshotTimer");
+
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsPhotoVideoRecording()) ) {
+            Log.d(TAG, "video snapshot not supported");
+            return;
+        }
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.TimerPreferenceKey, "5");
+            editor.putBoolean(PreferenceKeys.TimerBeepPreferenceKey, false);
+            editor.apply();
+        });
+        updateForSettings();
+
+        subTestTakeVideoSnapshot();
+    }
+
+    /** Test taking photo while recording video, with pause preview.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoSnapshotPausePreview() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoSnapshotPausePreview");
+
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsPhotoVideoRecording()) ) {
+            Log.d(TAG, "video snapshot not supported");
+            return;
+        }
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putBoolean(PreferenceKeys.PausePreviewPreferenceKey, true);
+            editor.apply();
+        });
+        updateForSettings();
+
+        subTestTakeVideoSnapshot();
+    }
+
+    /** Test taking photo while recording video at max video quality.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoSnapshotMax() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoSnapshotMax");
+
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsPhotoVideoRecording()) ) {
+            Log.d(TAG, "video snapshot not supported");
+            return;
+        }
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.getVideoQualityPreferenceKey(activity.getPreview().getCameraId(), activity.getApplicationInterface().getCameraIdSPhysicalPref(), false), "" + CamcorderProfile.QUALITY_HIGH); // set to highest quality (4K on Nexus 6 or OnePlus 3T)
+            editor.apply();
+        });
+
+        updateForSettings();
 
         subTestTakeVideoSnapshot();
     }

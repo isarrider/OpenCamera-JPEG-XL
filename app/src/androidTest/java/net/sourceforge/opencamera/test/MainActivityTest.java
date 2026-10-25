@@ -6233,9 +6233,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }, 5000, false, 1);
     }*/
 
+    // moved to InstrumentedTest
     /** Test pausing and resuming video.
      */
-    public void testTakeVideoPause() throws InterruptedException {
+    /*public void testTakeVideoPause() throws InterruptedException {
         Log.d(TAG, "testTakeVideoPause");
 
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.N ) {
@@ -6339,11 +6340,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
                 return 1;
             }
         }, 5000, false, 0);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Test pausing and resuming video via the Bluetooth remote control command.
      */
-    public void testTakeVideoPauseRemote() throws InterruptedException {
+    /*public void testTakeVideoPauseRemote() throws InterruptedException {
         Log.d(TAG, "testTakeVideoPauseRemote");
 
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.N ) {
@@ -6506,11 +6508,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
                 return 1;
             }
         }, 5000, false, 0);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Test pausing/resuming video via generic key events.
      */
-    public void testTakeVideoPauseKeyEvents() throws InterruptedException {
+    /*public void testTakeVideoPauseKeyEvents() throws InterruptedException {
         Log.d(TAG, "testTakeVideoPauseKeyEvents");
 
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.N ) {
@@ -6585,11 +6588,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
                 return 1;
             }
         }, 5000, false, 0);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Test pausing and stopping video.
      */
-    public void testTakeVideoPauseStop() throws InterruptedException {
+    /*public void testTakeVideoPauseStop() throws InterruptedException {
         Log.d(TAG, "testTakeVideoPauseStop");
 
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.N ) {
@@ -6665,9 +6669,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
                 return 1;
             }
         }, 5000, false, 0);
-    }
+    }*/
 
-    private void subTestTakeVideoSnapshot() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*private void subTestTakeVideoSnapshot() throws InterruptedException {
         Log.d(TAG, "subTestTakeVideoSnapshot");
 
         final View takePhotoVideoButton = mActivity.findViewById(net.sourceforge.opencamera.R.id.take_photo_when_video_recording);
@@ -6726,7 +6731,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }, 5000, false, 1);
 
         mActivity.waitUntilImageQueueEmpty();
-    }
+    }*/
 
     // moved to InstrumentedTest
     /** Test taking photo while recording video.
@@ -6744,9 +6749,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestTakeVideoSnapshot();
     }*/
 
+    // moved to InstrumentedTest
     /** Test taking photo while recording video, with timer.
      */
-    public void testTakeVideoSnapshotTimer() throws InterruptedException {
+    /*public void testTakeVideoSnapshotTimer() throws InterruptedException {
         Log.d(TAG, "testTakeVideoSnapshotTimer");
 
         setToDefault();
@@ -6763,11 +6769,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         editor.apply();
 
         subTestTakeVideoSnapshot();
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Test taking photo while recording video, with pause preview.
      */
-    public void testTakeVideoSnapshotPausePreview() throws InterruptedException {
+    /*public void testTakeVideoSnapshotPausePreview() throws InterruptedException {
         Log.d(TAG, "testTakeVideoSnapshotPausePreview");
 
         setToDefault();
@@ -6783,11 +6790,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         editor.apply();
 
         subTestTakeVideoSnapshot();
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Test taking photo while recording video at max video quality.
      */
-    public void testTakeVideoSnapshotMax() throws InterruptedException {
+    /*public void testTakeVideoSnapshotMax() throws InterruptedException {
         Log.d(TAG, "testTakeVideoSnapshotMax");
 
         setToDefault();
@@ -6804,7 +6812,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         updateForSettings();
 
         subTestTakeVideoSnapshot();
-    }
+    }*/
 
     /** Set available memory to make sure that we stop before running out of memory.
      *  This test is fine-tuned to Nexus 6, OnePlus 3T, Nokia 8, Galaxy S10e as we measure hitting max filesize based on time.
@@ -8069,7 +8077,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestTakeVideoMaxDuration(true, true);
     }*/
 
-    public void testTakeVideoSettings() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*public void testTakeVideoSettings() throws InterruptedException {
         Log.d(TAG, "testTakeVideoSettings");
 
         setToDefault();
@@ -8146,11 +8155,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         // see note above about mediastore API
         assertEquals(MainActivity.useScopedStorage() && !mActivity.getStorageUtils().isUsingSAF() ? 1 : 2, n_new_files);
 
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Switch to non-default focus, go to settings, check still in focus mode that we set, then test recording.
      */
-    public void testTakeVideoMacro() throws InterruptedException {
+    /*public void testTakeVideoMacro() throws InterruptedException {
         Log.d(TAG, "testTakeVideoMacro");
 
         setToDefault();
@@ -8221,7 +8231,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         Log.d(TAG, "n_new_files: " + n_new_files);
         // note, if using scoped storage without SAF (i.e., mediastore API), then the video file won't show up until after we've finished recording (IS_PENDING is set to 0)
         assertEquals(MainActivity.useScopedStorage() && !mActivity.getStorageUtils().isUsingSAF() ? 0 : 1, n_new_files);
-    }
+    }*/
 
     public void testTakeVideoFlashVideo() throws InterruptedException {
         Log.d(TAG, "testTakeVideoFlashVideo");
