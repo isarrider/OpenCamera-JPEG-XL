@@ -6814,10 +6814,11 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestTakeVideoSnapshot();
     }*/
 
+    // moved to InstrumentedTest
     /** Set available memory to make sure that we stop before running out of memory.
      *  This test is fine-tuned to Nexus 6, OnePlus 3T, Nokia 8, Galaxy S10e as we measure hitting max filesize based on time.
      */
-    public void testTakeVideoAvailableMemory() throws InterruptedException {
+    /*public void testTakeVideoAvailableMemory() throws InterruptedException {
         Log.d(TAG, "testTakeVideoAvailableMemory");
 
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
@@ -6870,11 +6871,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
                 return 1;
             }
         }, 5000, true, 0);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Set available memory small enough to make sure we don't even attempt to record video.
      */
-    public void testTakeVideoAvailableMemory2() throws InterruptedException {
+    /*public void testTakeVideoAvailableMemory2() throws InterruptedException {
         Log.d(TAG, "testTakeVideoAvailableMemory2");
 
         setToDefault();
@@ -6892,7 +6894,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
                 return 0;
             }
         }, 5000, true, 0);
-    }
+    }*/
 
     /** Set maximum filesize so that we get approx 3s of video time. Check that recording stops and restarts within 10s.
      *  Then check recording stops again within 10s.
@@ -7698,10 +7700,11 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestTakeVideo(false, false, allow_failure, false, null, 5000, false, 0);
     }
 
+    // moved to InstrumentedTest
     /** Take video with timelapse mode.
      *  Fails on Pixel 6 Pro with old camera API.
      */
-    public void testTakeVideoTimeLapse() throws InterruptedException {
+    /*public void testTakeVideoTimeLapse() throws InterruptedException {
         Log.d(TAG, "testTakeVideoTimeLapse");
 
         setToDefault();
@@ -7755,7 +7758,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         boolean allow_failure = false;
         subTestTakeVideo(false, false, allow_failure, false, null, 5000, false, 0);
-    }
+    }*/
 
     /* Test can be reliable on some devices, test no longer run as part of test suites.
      */
@@ -8233,7 +8236,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(MainActivity.useScopedStorage() && !mActivity.getStorageUtils().isUsingSAF() ? 0 : 1, n_new_files);
     }*/
 
-    public void testTakeVideoFlashVideo() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*public void testTakeVideoFlashVideo() throws InterruptedException {
         Log.d(TAG, "testTakeVideoFlashVideo");
 
         setToDefault();
@@ -8303,7 +8307,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         // test flash now off
         assertNotEquals("flash_torch", mPreview.getCameraController().getFlashValue());
-    }
+    }*/
 
     // moved to InstrumentedTest
     // type: 0 - go to background; 1 - go to settings; 2 - go to popup
@@ -8480,9 +8484,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestTimer(2);
     }*/
 
+    // moved to InstrumentedTest
     /* Takes video on a timer, but interrupts with restart.
      */
-    public void testVideoTimerInterrupt() {
+    /*public void testVideoTimerInterrupt() {
         Log.d(TAG, "testVideoTimerInterrupt");
         setToDefault();
 
@@ -8525,7 +8530,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             Log.e(TAG, "InterruptedException from sleep", e);
             fail();
         }
-    }
+    }*/
 
     // moved to InstrumentedTest
     /* Tests that selecting a new flash and focus option, then reopening the popup menu, still has the correct option highlighted.
@@ -8729,9 +8734,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
     }
 
+    // moved to InstrumentedTest
     /* Tests to do with video and popup menu.
      */
-    private void subTestVideoPopup(boolean on_timer) {
+    /*private void subTestVideoPopup(boolean on_timer) {
         Log.d(TAG, "subTestVideoPopup");
 
         assertFalse(mPreview.isOnTimer());
@@ -8841,11 +8847,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         // now open popup again
         openPopupMenu();
         subTestPopupButtonAvailability();
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Tests that popup menu closes when we record video; then tests behaviour of popup.
      */
-    public void testVideoPopup() {
+    /*public void testVideoPopup() {
         Log.d(TAG, "testVideoPopup");
         setToDefault();
 
@@ -8858,11 +8865,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             waitUntilCameraOpened();
             subTestVideoPopup(false);
         }
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Takes video on a timer, but checks that the popup menu stops video timer; then tests behaviour of popup.
      */
-    public void testVideoTimerPopup() {
+    /*public void testVideoTimerPopup() {
         Log.d(TAG, "testVideoTimerPopup");
         setToDefault();
 
@@ -8881,7 +8889,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             waitUntilCameraOpened();
             subTestVideoPopup(true);
         }
-    }
+    }*/
 
     // moved to InstrumentedTest
     /* Tests for USB/bluetooth keyboard controls.

@@ -15886,6 +15886,510 @@ public class InstrumentedTest {
         subTestTakeVideoSnapshot();
     }
 
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoFlashVideo() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoFlashVideo");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsFlash()) ) {
+            return;
+        }
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putBoolean(PreferenceKeys.VideoFlashPreferenceKey, true);
+            editor.apply();
+        });
+        updateForSettings();
+
+        assertTrue(getActivityValue(activity -> activity.getPreview().isPreviewStarted()));
+
+        if( !getActivityValue(activity -> activity.getPreview().isVideo()) ) {
+            mActivityRule.getScenario().onActivity(activity -> {
+                View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+                clickView(switchVideoButton);
+            });
+            waitUntilCameraOpened();
+        }
+        assertTrue(getActivityValue(activity -> activity.getPreview().isVideo()));
+        assertTrue(getActivityValue(activity -> activity.getPreview().isPreviewStarted()));
+
+        Log.d(TAG, "about to click take video");
+        mActivityRule.getScenario().onActivity(activity -> {
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            clickView(takePhotoButton);
+        });
+        Log.d(TAG, "done clicking take video");
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "after idle sync");
+
+        assertTrue(getActivityValue(activity -> activity.getPreview().isVideoRecording()));
+
+        Thread.sleep(1500);
+        Log.d(TAG, "check still taking video");
+        assertTrue(getActivityValue(activity -> activity.getPreview().isVideoRecording()));
+
+        // wait until flash off
+        long time_s = System.currentTimeMillis();
+        while( getActivityValue(activity -> activity.getPreview().getCameraController().getFlashValue()).equals("flash_torch") ) {
+            assertTrue(System.currentTimeMillis() - time_s <= 200);
+        }
+
+        // wait until flash on
+        time_s = System.currentTimeMillis();
+        while( !getActivityValue(activity -> activity.getPreview().getCameraController().getFlashValue()).equals("flash_torch") ) {
+            assertTrue(System.currentTimeMillis() - time_s <= 1100);
+        }
+
+        // wait until flash off
+        time_s = System.currentTimeMillis();
+        while( getActivityValue(activity -> activity.getPreview().getCameraController().getFlashValue()).equals("flash_torch") ) {
+            assertTrue(System.currentTimeMillis() - time_s <= 200);
+        }
+
+        // wait until flash on
+        time_s = System.currentTimeMillis();
+        while( !getActivityValue(activity -> activity.getPreview().getCameraController().getFlashValue()).equals("flash_torch") ) {
+            assertTrue(System.currentTimeMillis() - time_s <= 1100);
+        }
+
+        Log.d(TAG, "about to click stop video");
+        mActivityRule.getScenario().onActivity(activity -> {
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            clickView(takePhotoButton);
+        });
+        Log.d(TAG, "done clicking stop video");
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "after idle sync");
+
+        // test flash now off
+        assertNotEquals("flash_torch", getActivityValue(activity -> activity.getPreview().getCameraController().getFlashValue()));
+    }
+
+    /* Takes video on a timer, but interrupts with restart.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testVideoTimerInterrupt() {
+        Log.d(TAG, "testVideoTimerInterrupt");
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.TimerPreferenceKey, "5");
+            editor.putBoolean(PreferenceKeys.TimerBeepPreferenceKey, false);
+            editor.apply();
+        });
+
+        assertFalse(getActivityValue(activity -> activity.getPreview().isOnTimer()));
+
+        // count initial files in folder
+        int n_files = getNFiles();
+        Log.d(TAG, "n_files at start: " + n_files);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+            clickView(switchVideoButton);
+        });
+        waitUntilCameraOpened();
+        assertTrue(getActivityValue(activity -> activity.getPreview().isVideo()));
+
+        Log.d(TAG, "about to click take photo");
+        mActivityRule.getScenario().onActivity(activity -> {
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            clickView(takePhotoButton);
+        });
+        Log.d(TAG, "done clicking take photo");
+
+        assertTrue(getActivityValue(activity -> activity.getPreview().isOnTimer()));
+        assertEquals(0, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+        try {
+            // wait a moment after 5s, then restart
+            Thread.sleep(5100);
+            assertEquals(0, (int)getActivityValue(activity -> activity.getPreview().count_cameraTakePicture));
+
+            // quit and resume
+            restart();
+            Log.d(TAG, "done restart");
+
+            // check timer cancelled; may or may not have managed to take a photo
+            assertFalse(getActivityValue(activity -> activity.getPreview().isOnTimer()));
+        }
+        catch(InterruptedException e) {
+            Log.e(TAG, "InterruptedException from sleep", e);
+            fail();
+        }
+    }
+
+    /* Tests to do with video and popup menu.
+     */
+    private void subTestVideoPopup(boolean on_timer) {
+        Log.d(TAG, "subTestVideoPopup");
+
+        assertFalse(getActivityValue(activity -> activity.getPreview().isOnTimer()));
+        assertFalse(getActivityValue(activity -> activity.popupIsOpen()));
+        View popupButton = getActivityValue(activity -> activity.findViewById(net.sourceforge.opencamera.R.id.popup));
+
+        if( !getActivityValue(activity -> activity.getPreview().isVideo()) ) {
+            mActivityRule.getScenario().onActivity(activity -> {
+                View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+                clickView(switchVideoButton);
+            });
+            waitUntilCameraOpened();
+            assertTrue(getActivityValue(activity -> activity.getPreview().isVideo()));
+        }
+
+        if( !on_timer ) {
+            // open popup now
+            openPopupMenu();
+        }
+
+        Log.d(TAG, "about to click take photo");
+        mActivityRule.getScenario().onActivity(activity -> {
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            clickView(takePhotoButton);
+        });
+        Log.d(TAG, "done clicking take photo");
+
+        if( on_timer ) {
+            assertTrue(getActivityValue(activity -> activity.getPreview().isOnTimer()));
+        }
+
+        try {
+            if( on_timer ) {
+                Thread.sleep(2000);
+
+                // now open popup
+                openPopupMenu();
+
+                // check timer is cancelled
+                assertFalse(getActivityValue(activity -> activity.getPreview().isOnTimer()));
+
+                // wait for timer (if it was still going)
+                Thread.sleep(4000);
+
+                // now check we still aren't recording, and that popup is still open
+                mActivityRule.getScenario().onActivity(activity -> {
+                    assertTrue( activity.getPreview().isVideo() );
+                    assertFalse(activity.getPreview().isVideoRecording());
+                    assertFalse(activity.getPreview().isOnTimer());
+                    assertTrue( activity.popupIsOpen() );
+                });
+            }
+            else {
+                Thread.sleep(1000);
+
+                // now check we are recording video, and that popup is closed
+                mActivityRule.getScenario().onActivity(activity -> {
+                    assertTrue( activity.getPreview().isVideo() );
+                    assertTrue( activity.getPreview().isVideoRecording() );
+                    assertFalse(activity.popupIsOpen());
+                });
+            }
+
+            if( !on_timer ) {
+                // (if on timer, the video will have stopped)
+                List<String> supported_flash_values = getActivityValue(activity -> activity.getPreview().getSupportedFlashValues());
+                if( supported_flash_values == null ) {
+                    // button shouldn't show at all
+                    assertEquals(popupButton.getVisibility(), View.GONE);
+                }
+                else {
+                    // now open popup again
+                    openPopupMenu();
+                    subTestPopupButtonAvailability("TEST_FLASH", "flash_off", supported_flash_values);
+                    subTestPopupButtonAvailability("TEST_FLASH", "flash_auto", supported_flash_values);
+                    subTestPopupButtonAvailability("TEST_FLASH", "flash_on", supported_flash_values);
+                    subTestPopupButtonAvailability("TEST_FLASH", "flash_torch", supported_flash_values);
+                    subTestPopupButtonAvailability("TEST_FLASH", "flash_red_eye", supported_flash_values);
+                    subTestPopupButtonAvailability("TEST_FLASH", "flash_frontscreen_auto", supported_flash_values);
+                    subTestPopupButtonAvailability("TEST_FLASH", "flash_frontscreen_on", supported_flash_values);
+                    // only flash should be available
+                    subTestPopupButtonAvailability("TEST_FOCUS", "focus_mode_auto", null);
+                    subTestPopupButtonAvailability("TEST_FOCUS", "focus_mode_locked", null);
+                    subTestPopupButtonAvailability("TEST_FOCUS", "focus_mode_infinity", null);
+                    subTestPopupButtonAvailability("TEST_FOCUS", "focus_mode_macro", null);
+                    subTestPopupButtonAvailability("TEST_FOCUS", "focus_mode_fixed", null);
+                    subTestPopupButtonAvailability("TEST_FOCUS", "focus_mode_edof", null);
+                    subTestPopupButtonAvailability("TEST_FOCUS", "focus_mode_continuous_picture", null);
+                    subTestPopupButtonAvailability("TEST_FOCUS", "focus_mode_continuous_video", null);
+                    subTestPopupButtonAvailability("TEST_ISO", "auto", null);
+                    subTestPopupButtonAvailability("TEST_ISO", "100", null);
+                    subTestPopupButtonAvailability("TEST_ISO", "200", null);
+                    subTestPopupButtonAvailability("TEST_ISO", "400", null);
+                    subTestPopupButtonAvailability("TEST_ISO", "800", null);
+                    subTestPopupButtonAvailability("TEST_ISO", "1600", null);
+                    subTestPopupButtonAvailability("TEST_WHITE_BALANCE", false);
+                    subTestPopupButtonAvailability("TEST_SCENE_MODE", false);
+                    subTestPopupButtonAvailability("TEST_COLOR_EFFECT", false);
+                }
+            }
+
+            Log.d(TAG, "now stop video");
+            mActivityRule.getScenario().onActivity(activity -> {
+                View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+                clickView(takePhotoButton);
+            });
+            Log.d(TAG, "done clicking stop video");
+            getInstrumentation().waitForIdleSync();
+            Log.d(TAG, "after idle sync");
+            mActivityRule.getScenario().onActivity(activity -> {
+                assertFalse(activity.getPreview().isVideoRecording());
+                assertFalse(activity.popupIsOpen());
+            });
+
+        }
+        catch(InterruptedException e) {
+            Log.e(TAG, "InterruptedException from sleep", e);
+            fail();
+        }
+
+        // now open popup again
+        openPopupMenu();
+        subTestPopupButtonAvailability();
+    }
+
+    /* Tests that popup menu closes when we record video; then tests behaviour of popup.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testVideoPopup() {
+        Log.d(TAG, "testVideoPopup");
+        setToDefault();
+
+        subTestVideoPopup(false);
+
+        if( getActivityValue(activity -> activity.getPreview().getCameraControllerManager().getNumberOfCameras()) > 1 ) {
+            Log.d(TAG, "switch camera");
+            mActivityRule.getScenario().onActivity(activity -> {
+                View switchCameraButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_camera);
+                clickView(switchCameraButton);
+            });
+            waitUntilCameraOpened();
+            subTestVideoPopup(false);
+        }
+    }
+
+    /* Takes video on a timer, but checks that the popup menu stops video timer; then tests behaviour of popup.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testVideoTimerPopup() {
+        Log.d(TAG, "testVideoTimerPopup");
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.TimerPreferenceKey, "5");
+            editor.putBoolean(PreferenceKeys.TimerBeepPreferenceKey, false);
+            editor.apply();
+        });
+        updateForSettings();
+
+        subTestVideoPopup(true);
+
+        if( getActivityValue(activity -> activity.getPreview().getCameraControllerManager().getNumberOfCameras()) > 1 ) {
+            Log.d(TAG, "switch camera");
+            mActivityRule.getScenario().onActivity(activity -> {
+                View switchCameraButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_camera);
+                clickView(switchCameraButton);
+            });
+            waitUntilCameraOpened();
+            subTestVideoPopup(true);
+        }
+    }
+
+    /** Set available memory to make sure that we stop before running out of memory.
+     *  This test is fine-tuned to Nexus 6, OnePlus 3T, Nokia 8, Galaxy S10e as we measure hitting max filesize based on time.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoAvailableMemory() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoAvailableMemory");
+
+        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
+            // as not fine-tuned to pre-Android 5 devices
+            return;
+        }
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.getApplicationInterface().test_set_available_memory = true;
+            activity.getApplicationInterface().test_available_memory = 50000000;
+        });
+
+        boolean is_nokia = Build.MANUFACTURER.toLowerCase(Locale.US).contains("hmd global");
+        boolean is_samsung = Build.MANUFACTURER.toLowerCase(Locale.US).contains("samsung");
+        if( is_nokia || is_samsung )
+        {
+            // Nokia 8 has much smaller video sizes, at least when recording with phone face down, so we both set
+            // 4K, and lower test_available_memory.
+            mActivityRule.getScenario().onActivity(activity -> {
+                activity.getApplicationInterface().test_available_memory = 21000000; // must be at least MyApplicationInterface.getVideoMaxFileSizePref().min_free_filesize
+            });
+
+            mActivityRule.getScenario().onActivity(activity -> {
+                SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+                SharedPreferences.Editor editor = settings.edit();
+                editor.putString(
+                        PreferenceKeys.getVideoQualityPreferenceKey(
+                                activity.getPreview().getCameraId(),
+                                activity.getApplicationInterface().getCameraIdSPhysicalPref(),
+                                false
+                        ),
+                        "" + CamcorderProfile.QUALITY_HIGH
+                ); // set to highest quality (4K on Nexus 6 or OnePlus 3T)
+                editor.apply();
+            });
+            updateForSettings();
+        }
+
+        subTestTakeVideo(false, false, false, false, new TestUtils.VideoTestCallback() {
+            @Override
+            public int doTest() {
+                // wait until automatically stops
+                Log.d(TAG, "wait until video recording stops");
+                long time_s = System.currentTimeMillis();
+                long video_time_s = getActivityValue(activity -> activity.getPreview().getVideoTime(false));
+
+                // simulate remaining memory now being reduced, so we don't keep trying to restart
+                mActivityRule.getScenario().onActivity(activity -> {
+                    activity.getApplicationInterface().test_available_memory = 10000000;
+                });
+
+                while( getActivityValue(activity -> activity.getPreview().isVideoRecording()) ) {
+                    assertTrue( System.currentTimeMillis() - time_s <= 35000 );
+                    long video_time = getActivityValue(activity -> activity.getPreview().getVideoTime(false));
+                    assertTrue( video_time >= video_time_s );
+                }
+
+                Log.d(TAG, "video recording now stopped");
+
+                // now allow time for video recording to properly shut down
+                try {
+                    Thread.sleep(1000);
+                }
+                catch(InterruptedException e) {
+                    Log.e(TAG, "InterruptedException from sleep", e);
+                    fail();
+                }
+                Log.d(TAG, "done waiting");
+
+                return 1;
+            }
+        }, 5000, true, 0);
+    }
+
+    /** Set available memory small enough to make sure we don't even attempt to record video.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoAvailableMemory2() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoAvailableMemory2");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.getApplicationInterface().test_set_available_memory = true;
+            activity.getApplicationInterface().test_available_memory = 5000000;
+        });
+
+        subTestTakeVideo(false, false, true, false, new TestUtils.VideoTestCallback() {
+            @Override
+            public int doTest() {
+                // wait until automatically stops
+                Log.d(TAG, "wait until video recording stops");
+                mActivityRule.getScenario().onActivity(activity -> {
+                    assertFalse( activity.getPreview().isVideoRecording() );
+                });
+                Log.d(TAG, "video recording now stopped");
+                return 0;
+            }
+        }, 5000, true, 0);
+    }
+
+    /** Take video with timelapse mode.
+     *  Fails on Pixel 6 Pro with old camera API.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoTimeLapse() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoTimeLapse");
+
+        setToDefault();
+
+        if( TestUtils.isEmulator() ) {
+            // fails on Android emulator (at least for Android 7.1 on VirtualScene camera) - and can also leave camera in a state that can't be opened for subsequent tests
+            return;
+        }
+
+        List<Float> supported_capture_rates = getActivityValue(activity -> activity.getApplicationInterface().getSupportedVideoCaptureRates());
+        if( supported_capture_rates.size() <= 1 ) {
+            Log.d(TAG, "timelapse not supported");
+            return;
+        }
+
+        float capture_rate = -1.0f;
+        // find the first timelapse rate
+        for(float this_capture_rate : supported_capture_rates) {
+            if( this_capture_rate > 1.0f+1.0e-5f ) {
+                capture_rate = this_capture_rate;
+                break;
+            }
+        }
+        if( capture_rate < 0.0f ) {
+            Log.d(TAG, "timelapse not supported");
+            return;
+        }
+        Log.d(TAG, "capture_rate: " + capture_rate);
+        final float capture_rate_f = capture_rate;
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putFloat(PreferenceKeys.getVideoCaptureRatePreferenceKey(activity.getPreview().getCameraId(), activity.getApplicationInterface().getCameraIdSPhysicalPref()), capture_rate_f);
+            editor.apply();
+        });
+        updateForSettings();
+
+        // switch to video, and check we've set a non-high speed fps
+        mActivityRule.getScenario().onActivity(activity -> {
+            View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+            clickView(switchVideoButton);
+        });
+        waitUntilCameraOpened();
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertTrue(activity.getPreview().isVideo());
+
+            String fps_value = activity.getApplicationInterface().getVideoFPSPref();
+            Log.d(TAG, "fps_value: " + fps_value);
+            assertEquals("default", fps_value);
+            assertFalse(activity.getPreview().isVideoHighSpeed());
+
+            // check video profile
+            VideoProfile profile = activity.getPreview().getVideoProfile();
+            // note, need to allow a larger delta, due to the fudge factor applied for 2x timelapse
+            assertEquals((float)profile.videoFrameRate, (float)(profile.videoCaptureRate*capture_rate_f), 5.0e-3);
+        });
+
+        boolean allow_failure = false;
+        subTestTakeVideo(false, false, allow_failure, false, null, 5000, false, 0);
+    }
+
     @Category(PhotoTests.class)
     @Test
     public void testActionImageCapture() {

@@ -55,14 +55,14 @@ public class VideoTests {
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSnapshotPausePreview"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSnapshotMax"));
         if( !TestUtils.test_camera2 ) {
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoFlashVideo"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoFlashVideo"));
         }
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testVideoTimerInterrupt"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testVideoPopup"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testVideoTimerPopup"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoAvailableMemory"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testVideoTimerInterrupt"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testVideoPopup"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testVideoTimerPopup"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoAvailableMemory"));
         if( !TestUtils.test_camera2 ) {
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoAvailableMemory2"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoAvailableMemory2"));
         }
         suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoMaxFileSize1"));
         if( !TestUtils.test_camera2 ) {
@@ -71,7 +71,7 @@ public class VideoTests {
             suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoMaxFileSize4"));
             suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoMaxFileSize4SAF"));
         }
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoTimeLapse"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoTimeLapse"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoForceFailure"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoForceFailureSAF"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoForceIOException"));
