@@ -6896,6 +6896,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }, 5000, true, 0);
     }*/
 
+    // moved to InstrumentedTest
     /** Set maximum filesize so that we get approx 3s of video time. Check that recording stops and restarts within 10s.
      *  Then check recording stops again within 10s.
      *  On Android 8+, we use MediaRecorder.setNextOutputFile() (see Preview.onVideoInfo()), so instead we just wait 10s and
@@ -6904,7 +6905,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
      *  behaviour, presumably because setNextOutputFile() can't take effect in time).
      *  This test is fine-tuned to Nexus 6, OnePlus 3T, Nokia 8, Galaxy S10e, as we measure hitting max filesize based on time.
      */
-    public void testTakeVideoMaxFileSize1() throws InterruptedException {
+    /*public void testTakeVideoMaxFileSize1() throws InterruptedException {
         Log.d(TAG, "testTakeVideoMaxFileSize1");
 
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
@@ -7045,12 +7046,13 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         Log.d(TAG, "video_time: " + video_time);
         Log.d(TAG, "video_time_this_file: " + video_time_this_file);
         assertTrue(video_time > video_time_this_file + 1000);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Max filesize is for ~4.5s, and max duration is 5s, check we only get 1 video.
      *  This test is fine-tuned to OnePlus 3T, as we measure hitting max filesize based on time.
      */
-    public void testTakeVideoMaxFileSize2() throws InterruptedException {
+    /*public void testTakeVideoMaxFileSize2() throws InterruptedException {
         Log.d(TAG, "testTakeVideoMaxFileSize2");
 
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
@@ -7090,12 +7092,13 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
                 return 1;
             }
         }, 5000, true, 0);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /* Max filesize for ~5s, max duration 7s, max n_repeats 1 - to ensure we're not repeating indefinitely.
      * This test is fine-tuned to OnePlus 3T, as we measure hitting max filesize based on time.
      */
-    public void testTakeVideoMaxFileSize3() throws InterruptedException {
+    /*public void testTakeVideoMaxFileSize3() throws InterruptedException {
         Log.d(TAG, "testTakeVideoMaxFileSize3");
 
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
@@ -7134,8 +7137,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
                 return -1; // the number of videos recorded can very, as the max duration corresponding to max filesize can vary widly
             }
         }, 5000, true, 0);
-    }
-
+    }*/
 
     private void subTestTakeVideoMaxFileSize4() throws InterruptedException {
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.O ) {
@@ -7854,9 +7856,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertTrue( mPreview.getCameraController().test_used_tonemap_curve );
     }*/
 
+    // moved to InstrumentedTest
     /* Test recording video with non-default edge and noise reduction modes.
      */
-    public void testVideoEdgeModeNoiseReductionMode() throws InterruptedException {
+    /*public void testVideoEdgeModeNoiseReductionMode() throws InterruptedException {
         Log.d(TAG, "testVideoEdgeModeNoiseReductionMode");
 
         setToDefault();
@@ -7905,7 +7908,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             Integer new_noise_reduction_mode = previewBuilder.get(CaptureRequest.NOISE_REDUCTION_MODE);
             assertEquals(default_noise_reduction_mode, new_noise_reduction_mode);
         }
-    }
+    }*/
 
     // moved to InstrumentedTest
     /*private void subTestTakeVideoMaxDuration(boolean restart, boolean interrupt) throws InterruptedException {

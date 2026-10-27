@@ -20,6 +20,7 @@ import android.graphics.Bitmap;
 import android.graphics.Insets;
 import android.graphics.Point;
 import android.hardware.camera2.CameraExtensionCharacteristics;
+import android.hardware.camera2.CameraMetadata;
 import android.hardware.camera2.CaptureRequest;
 import android.hardware.camera2.params.TonemapCurve;
 import android.location.Location;
@@ -15437,6 +15438,66 @@ public class InstrumentedTest {
         });
     }
 
+    /* Test recording video with non-default edge and noise reduction modes.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testVideoEdgeModeNoiseReductionMode() throws InterruptedException {
+        Log.d(TAG, "testVideoEdgeModeNoiseReductionMode");
+
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().usingCamera2API()) ) {
+            Log.d(TAG, "test requires camera2 api");
+            return;
+        }
+
+        CameraController2 camera_controller2 = (CameraController2)getActivityValue(activity -> activity.getPreview().getCameraController());
+        CaptureRequest.Builder previewBuilder = camera_controller2.testGetPreviewBuilder();
+        Integer default_edge_mode = previewBuilder.get(CaptureRequest.EDGE_MODE);
+        Integer default_noise_reduction_mode = previewBuilder.get(CaptureRequest.NOISE_REDUCTION_MODE);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.EdgeModePreferenceKey, "off");
+            editor.putString(PreferenceKeys.CameraNoiseReductionModePreferenceKey, "fast");
+            editor.apply();
+        });
+        updateForSettings();
+
+        if( getActivityValue(activity -> activity.getPreview().getSupportedEdgeModes()) != null ) {
+            Integer new_edge_mode = previewBuilder.get(CaptureRequest.EDGE_MODE);
+            assertEquals(CameraMetadata.EDGE_MODE_OFF, new_edge_mode.intValue());
+        }
+        if( getActivityValue(activity -> activity.getPreview().getSupportedNoiseReductionModes()) != null ) {
+            Integer new_noise_reduction_mode = previewBuilder.get(CaptureRequest.NOISE_REDUCTION_MODE);
+            assertEquals(CameraMetadata.NOISE_REDUCTION_MODE_FAST, new_noise_reduction_mode.intValue());
+        }
+
+        subTestTakeVideo(false, false, true, false, null, 5000, false, 0);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.EdgeModePreferenceKey, "default");
+            editor.putString(PreferenceKeys.CameraNoiseReductionModePreferenceKey, "default");
+            editor.apply();
+        });
+        updateForSettings();
+
+        camera_controller2 = (CameraController2)getActivityValue(activity -> activity.getPreview().getCameraController());
+        previewBuilder = camera_controller2.testGetPreviewBuilder();
+        if( getActivityValue(activity -> activity.getPreview().getSupportedEdgeModes()) != null ) {
+            Integer new_edge_mode = previewBuilder.get(CaptureRequest.EDGE_MODE);
+            assertEquals(default_edge_mode, new_edge_mode);
+        }
+        if( getActivityValue(activity -> activity.getPreview().getSupportedNoiseReductionModes()) != null ) {
+            Integer new_noise_reduction_mode = previewBuilder.get(CaptureRequest.NOISE_REDUCTION_MODE);
+            assertEquals(default_noise_reduction_mode, new_noise_reduction_mode);
+        }
+    }
+
     private void subTestTakeVideoMaxDuration(boolean restart, boolean interrupt) throws InterruptedException {
         mActivityRule.getScenario().onActivity(activity -> {
             SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
@@ -16320,6 +16381,365 @@ public class InstrumentedTest {
                 return 0;
             }
         }, 5000, true, 0);
+    }
+
+    /** Set maximum filesize so that we get approx 3s of video time. Check that recording stops and restarts within 10s.
+     *  Then check recording stops again within 10s.
+     *  On Android 8+, we use MediaRecorder.setNextOutputFile() (see Preview.onVideoInfo()), so instead we just wait 10s and
+     *  check video is still recording, then expect at least 2 resultant video files. If this fails on Android 8+, ensure
+     *  that the video lengths aren't too short (if less than 3s, we sometimes seem to fall back to the pre-Android 8
+     *  behaviour, presumably because setNextOutputFile() can't take effect in time).
+     *  This test is fine-tuned to Nexus 6, OnePlus 3T, Nokia 8, Galaxy S10e, as we measure hitting max filesize based on time.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoMaxFileSize1() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoMaxFileSize1");
+
+        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
+            // as not fine-tuned to pre-Android 5 devices
+            return;
+        }
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            boolean is_nokia = Build.MANUFACTURER.toLowerCase(Locale.US).contains("hmd global");
+            boolean is_samsung = Build.MANUFACTURER.toLowerCase(Locale.US).contains("samsung");
+            if( is_nokia || is_samsung ) {
+                // Nokia 8 has much smaller video sizes, at least when recording with phone face down, so we also set 4K
+                editor.putString(
+                        PreferenceKeys.getVideoQualityPreferenceKey(
+                                activity.getPreview().getCameraId(),
+                                activity.getApplicationInterface().getCameraIdSPhysicalPref(),
+                                false
+                        ),
+                        "" + CamcorderProfile.QUALITY_HIGH
+                ); // set to highest quality (4K on Nexus 6)
+                //editor.putString(PreferenceKeys.VideoMaxFileSizePreferenceKey, "2000000"); // approx 3s on Nokia 8 at 4K
+                editor.putString(PreferenceKeys.VideoMaxFileSizePreferenceKey, "10000000"); // approx 3s on Nokia 8 at 4K
+            }
+            else {
+                //editor.putString(PreferenceKeys.getVideoQualityPreferenceKey(mPreview.getCameraId()), "" + CamcorderProfile.QUALITY_HIGH); // set to highest quality (4K on Nexus 6)
+                //editor.putString(PreferenceKeys.VideoMaxFileSizePreferenceKey, "15728640"); // approx 3-4s on Nexus 6 at 4K
+                editor.putString(PreferenceKeys.VideoMaxFileSizePreferenceKey, "9437184"); // approx 3-4s on Nexus 6 at FullHD
+            }
+            editor.apply();
+        });
+        updateForSettings();
+
+        int n_new_files = subTestTakeVideo(false, false, false, false, new TestUtils.VideoTestCallback() {
+            @Override
+            public int doTest() {
+                if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ) {
+                    assertTrue(getActivityValue(activity -> activity.getPreview().isVideoRecording()));
+
+                    long video_time = getActivityValue(activity -> activity.getPreview().getVideoTime(false));
+                    long video_time_this_file = getActivityValue(activity -> activity.getPreview().getVideoTime(true));
+                    assertEquals(video_time, video_time_this_file);
+
+                    Log.d(TAG, "wait");
+                    try {
+                        Thread.sleep(10000);
+                    }
+                    catch(InterruptedException e) {
+                        Log.e(TAG, "InterruptedException from sleep", e);
+                        fail();
+                    }
+                    Log.d(TAG, "check still recording");
+                    assertTrue(getActivityValue(activity -> activity.getPreview().isVideoRecording()));
+                    return -1; // the number of videos recorded can vary, as the max duration corresponding to max filesize can vary wildly, so we check the number of files afterwards (below)
+                }
+
+                // pre-Android 8 code:
+
+                // wait until automatically stops
+                Log.d(TAG, "wait until video recording stops");
+                long time_s = System.currentTimeMillis();
+                long video_time_s = getActivityValue(activity -> activity.getPreview().getVideoTime(false));
+                while( getActivityValue(activity -> activity.getPreview().isVideoRecording()) ) {
+                    assertTrue( System.currentTimeMillis() - time_s <= 8000 );
+                    long video_time = getActivityValue(activity -> activity.getPreview().getVideoTime(false));
+                    assertTrue( video_time >= video_time_s );
+                }
+                Log.d(TAG, "video recording now stopped - wait for restart");
+                video_time_s = getActivityValue(activity -> activity.getPreview().getVideoAccumulatedTime());
+                Log.d(TAG, "video_time_s: " + video_time_s);
+                // now ensure we'll restart within a reasonable time
+                time_s = System.currentTimeMillis();
+                while( !getActivityValue(activity -> activity.getPreview().isVideoRecording()) ) {
+                    long c_time = System.currentTimeMillis();
+                    if( c_time - time_s > 10000 ) {
+                        Log.e(TAG, "time: " + (c_time - time_s));
+                    }
+                    assertTrue( c_time - time_s <= 10000 );
+                }
+                // wait for stop again
+                time_s = System.currentTimeMillis();
+                while( getActivityValue(activity -> activity.getPreview().isVideoRecording()) ) {
+                    long c_time = System.currentTimeMillis();
+                    if( c_time - time_s > 10000 ) {
+                        Log.e(TAG, "time: " + (c_time - time_s));
+                    }
+                    assertTrue( c_time - time_s <= 10000 );
+                    long video_time = getActivityValue(activity -> activity.getPreview().getVideoTime(false));
+                    if( video_time < video_time_s )
+                        Log.d(TAG, "compare: " + video_time_s + " to " + video_time);
+                    assertTrue( video_time + 1 >= video_time_s );
+                }
+                Log.d(TAG, "video recording now stopped again");
+                // now start again
+                time_s = System.currentTimeMillis();
+                while( !getActivityValue(activity -> activity.getPreview().isVideoRecording()) ) {
+                    long c_time = System.currentTimeMillis();
+                    if( c_time - time_s > 10000 ) {
+                        Log.e(TAG, "time: " + (c_time - time_s));
+                    }
+                    assertTrue( c_time - time_s <= 10000 );
+                }
+                // now properly stop - need to wait first so that stopping video isn't ignored (due to too quick after video start)
+                try {
+                    Thread.sleep(1000);
+                }
+                catch(InterruptedException e) {
+                    Log.e(TAG, "InterruptedException from sleep", e);
+                    fail();
+                }
+
+                try {
+                    Thread.sleep(1000);
+                }
+                catch(InterruptedException e) {
+                    Log.e(TAG, "InterruptedException from sleep", e);
+                    fail();
+                }
+
+                mActivityRule.getScenario().onActivity(activity -> {
+                    View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+                    Log.d(TAG, "about to click stop video");
+                    clickView(takePhotoButton);
+                });
+                Log.d(TAG, "done clicking stop video");
+                getInstrumentation().waitForIdleSync();
+                Log.d(TAG, "after idle sync");
+
+                Log.d(TAG, "wait for stop");
+                try {
+                    Thread.sleep(1000);
+                }
+                catch(InterruptedException e) {
+                    Log.e(TAG, "InterruptedException from sleep", e);
+                    fail();
+                }
+                Log.d(TAG, "done wait for stop");
+
+                return -1; // the number of videos recorded can vary, as the max duration corresponding to max filesize can vary widly
+            }
+        }, 5000, true, 0);
+
+        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ) {
+            assertTrue( n_new_files >= 2 );
+        }
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            // if we've restarted, the total video time should be longer than the video time for the most recent file
+            long video_time = activity.getPreview().getVideoTime(false);
+            long video_time_this_file = activity.getPreview().getVideoTime(true);
+            Log.d(TAG, "video_time: " + video_time);
+            Log.d(TAG, "video_time_this_file: " + video_time_this_file);
+            assertTrue(video_time > video_time_this_file + 1000);
+        });
+    }
+
+    /** Max filesize is for ~4.5s, and max duration is 5s, check we only get 1 video.
+     *  This test is fine-tuned to OnePlus 3T, as we measure hitting max filesize based on time.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoMaxFileSize2() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoMaxFileSize2");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+
+        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
+            // as not fine-tuned to pre-Android 5 devices
+            return;
+        }
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.getVideoQualityPreferenceKey(activity.getPreview().getCameraId(), activity.getApplicationInterface().getCameraIdSPhysicalPref(), false), "" + CamcorderProfile.QUALITY_HIGH); // set to highest quality (4K on Nexus 6 or OnePlus 3T)
+            //editor.putString(PreferenceKeys.VideoMaxFileSizePreferenceKey, "23592960"); // approx 4.5s on Nexus 6 at 4K
+            editor.putString(PreferenceKeys.VideoMaxFileSizePreferenceKey, "35389440"); // approx 4.5s on OnePlus 3T at 4K
+            editor.putString(PreferenceKeys.VideoMaxDurationPreferenceKey, "5");
+            editor.apply();
+        });
+        updateForSettings();
+
+        subTestTakeVideo(false, false, false, false, new TestUtils.VideoTestCallback() {
+            @Override
+            public int doTest() {
+                // wait until automatically stops
+                Log.d(TAG, "wait until video recording stops");
+                long time_s = System.currentTimeMillis();
+                long video_time_s = getActivityValue(activity -> activity.getPreview().getVideoTime(false));
+                while( getActivityValue(activity -> activity.getPreview().isVideoRecording()) ) {
+                    assertTrue( System.currentTimeMillis() - time_s <= 8000 );
+                    long video_time = getActivityValue(activity -> activity.getPreview().getVideoTime(false));
+                    assertTrue( video_time >= video_time_s );
+                }
+                Log.d(TAG, "video recording now stopped - check we don't restart");
+                video_time_s = getActivityValue(activity -> activity.getPreview().getVideoAccumulatedTime());
+                Log.d(TAG, "video_time_s: " + video_time_s);
+
+                // now ensure we don't restart
+                time_s = System.currentTimeMillis();
+                while( System.currentTimeMillis() - time_s <= 5000 ) {
+                    assertFalse( getActivityValue(activity -> activity.getPreview().isVideoRecording()) );
+                }
+                return 1;
+            }
+        }, 5000, true, 0);
+    }
+
+    /* Max filesize for ~5s, max duration 7s, max n_repeats 1 - to ensure we're not repeating indefinitely.
+     * This test is fine-tuned to OnePlus 3T, as we measure hitting max filesize based on time.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoMaxFileSize3() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoMaxFileSize3");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+
+        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP ) {
+            // as not fine-tuned to pre-Android 5 devices
+            return;
+        }
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.getVideoQualityPreferenceKey(activity.getPreview().getCameraId(), activity.getApplicationInterface().getCameraIdSPhysicalPref(), false), "" + CamcorderProfile.QUALITY_HIGH); // set to highest quality (4K on Nexus 6)
+            //editor.putString(PreferenceKeys.VideoMaxFileSizePreferenceKey, "26214400"); // approx 5s on Nexus 6 at 4K
+            //editor.putString(PreferenceKeys.VideoMaxFileSizePreferenceKey, "15728640"); // approx 5s on Nexus 6 at 4K
+            editor.putString(PreferenceKeys.VideoMaxFileSizePreferenceKey, "26214400"); // approx 5s on OnePlus 3T at 4K
+            editor.putString(PreferenceKeys.VideoMaxDurationPreferenceKey, "7");
+            editor.putString(PreferenceKeys.VideoRestartPreferenceKey, "1");
+            editor.apply();
+        });
+        updateForSettings();
+
+        subTestTakeVideo(false, false, false, false, new TestUtils.VideoTestCallback() {
+            @Override
+            public int doTest() {
+                // wait until we should have stopped - 2x7s, but add 6s for each of 4 restarts
+                Log.d(TAG, "wait until video recording completely stopped");
+                try {
+                    Thread.sleep(38000);
+                }
+                catch(InterruptedException e) {
+                    Log.e(TAG, "InterruptedException from sleep", e);
+                    fail();
+                }
+
+                Log.d(TAG, "ensure we've really stopped");
+                long time_s = System.currentTimeMillis();
+                while( System.currentTimeMillis() - time_s <= 5000 ) {
+                    assertFalse( getActivityValue(activity -> activity.getPreview().isVideoRecording()) );
+                }
+                return -1; // the number of videos recorded can very, as the max duration corresponding to max filesize can vary widly
+            }
+        }, 5000, true, 0);
+    }
+
+    private void subTestTakeVideoMaxFileSize4() throws InterruptedException {
+        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.O ) {
+            // as this tests Android 8+'s seamless restart
+            return;
+        }
+        if( TestUtils.isEmulator() ) {
+            // as test takes about 6.5 minutes on emulator (possibly due to unusual video file sizes), even though it does eventually pass
+            return;
+        }
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.getVideoQualityPreferenceKey(activity.getPreview().getCameraId(), activity.getApplicationInterface().getCameraIdSPhysicalPref(), false), "" + CamcorderProfile.QUALITY_HIGH); // set to highest quality (4K on Galaxy S10e)
+            editor.putString(PreferenceKeys.VideoMaxFileSizePreferenceKey, "30000000"); // about 19s on Galaxy S10e at 4K
+            editor.apply();
+        });
+        updateForSettings();
+
+        subTestTakeVideo(false, false, false, false, new TestUtils.VideoTestCallback() {
+            @Override
+            public int doTest() {
+                assertTrue(getActivityValue(activity -> activity.getPreview().isVideoRecording()));
+                assertFalse(getActivityValue(activity -> activity.getPreview().test_started_next_output_file));
+
+                while( !getActivityValue(activity -> activity.getPreview().test_called_next_output_file) ) {
+                    Log.d(TAG, "waiting for test_called_next_output_file");
+                    try {
+                        Thread.sleep(100);
+                    }
+                    catch(InterruptedException e) {
+                        Log.e(TAG, "InterruptedException from sleep", e);
+                        fail();
+                    }
+                }
+
+                Log.d(TAG, "test_called_next_output_file is now set");
+                assertTrue(getActivityValue(activity -> activity.getPreview().isVideoRecording()));
+
+                // If this fails, it means we already started recording on the next output test, so
+                // can't test what we wanted to test (i.e., that we don't create a zero-length video
+                // file):
+                assertFalse(getActivityValue(activity -> activity.getPreview().test_started_next_output_file));
+
+                // wait a little bit longer... but needs to be before seamless restart actually occurs!
+                try {
+                    Thread.sleep(100);
+                }
+                catch(InterruptedException e) {
+                    Log.e(TAG, "InterruptedException from sleep", e);
+                    fail();
+                }
+
+                // If this fails, it means we already started recording on the next output test, so
+                // can't test what we wanted to test (i.e., that we don't create a zero-length video
+                // file):
+                assertFalse(getActivityValue(activity -> activity.getPreview().test_started_next_output_file));
+
+                return 1;
+            }
+        }, 5000, true, 0);
+    }
+
+    /** Tests stopping video when MEDIA_RECORDER_INFO_MAX_FILESIZE_APPROACHING has been received, but before
+     *  we receive MEDIA_RECORDER_INFO_NEXT_OUTPUT_FILE_STARTED. Tests that we delete the leftover zero-length file
+     *  that would have been created.
+     */
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoMaxFileSize4() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoMaxFileSize4");
+        if( TestUtils.test_camera2 ) {
+            // don't bother running for Camera2 testing
+            return;
+        }
+
+        setToDefault();
+
+        subTestTakeVideoMaxFileSize4();
     }
 
     /** Take video with timelapse mode.
