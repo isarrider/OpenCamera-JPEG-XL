@@ -84,9 +84,9 @@ public class VideoTests {
         }
         // put tests which change bitrate, fps or test 4K at end
         if( TestUtils.test_camera2 ) {
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoFPSHighSpeedManual"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSlowMotion"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoFPS"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoFPSHighSpeedManual"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoSlowMotion"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoFPS"));
         }
         // update: now deprecating these tests, as setting these settings can be dodgy on some devices
         /*suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakeVideoBitrate"));

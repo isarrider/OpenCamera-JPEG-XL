@@ -10,13 +10,13 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
+//import java.util.Locale;
 import java.util.Set;
 
 //import net.sourceforge.opencamera.LocationSupplier;
 //import net.sourceforge.opencamera.MyPreferenceFragment;
 import net.sourceforge.opencamera.TestUtils;
-import net.sourceforge.opencamera.cameracontroller.CameraController2;
+//import net.sourceforge.opencamera.cameracontroller.CameraController2;
 import net.sourceforge.opencamera.HDRProcessor;
 import net.sourceforge.opencamera.HDRProcessorException;
 import net.sourceforge.opencamera.ImageSaver;
@@ -24,7 +24,7 @@ import net.sourceforge.opencamera.MainActivity;
 //import net.sourceforge.opencamera.MyApplicationInterface;
 import net.sourceforge.opencamera.PreferenceKeys;
 //import net.sourceforge.opencamera.preview.ApplicationInterface;
-import net.sourceforge.opencamera.preview.VideoProfile;
+//import net.sourceforge.opencamera.preview.VideoProfile;
 //import net.sourceforge.opencamera.SaveLocationHistory;
 import net.sourceforge.opencamera.cameracontroller.CameraController;
 import net.sourceforge.opencamera.preview.Preview;
@@ -43,8 +43,8 @@ import android.graphics.Bitmap;
 //import android.graphics.Color;
 //import android.graphics.Point;
 //import android.graphics.PointF;
-import android.hardware.camera2.CameraMetadata;
-import android.hardware.camera2.CaptureRequest;
+//import android.hardware.camera2.CameraMetadata;
+//import android.hardware.camera2.CaptureRequest;
 //import android.hardware.camera2.params.TonemapCurve;
 //import android.location.Location;
 import android.media.CamcorderProfile;
@@ -56,7 +56,7 @@ import android.preference.PreferenceManager;
 import android.test.ActivityInstrumentationTestCase2;
 import android.test.TouchUtils;
 import android.util.Log;
-import android.view.KeyEvent;
+//import android.view.KeyEvent;
 import android.view.View;
 //import android.view.WindowManager;
 //import android.widget.SeekBar;
@@ -7420,10 +7420,11 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestTakeVideo(false, false, true, false, null, 5000, false, 0);
     }
 
+    // moved to InstrumentedTest
     /** Will likely be unreliable on OnePlus 3T and Galaxy S10e with Camera2.
      *  Also hangs with old camera API on Pixel 6 Pro.
      */
-    public void testTakeVideoFPS() throws InterruptedException {
+    /*public void testTakeVideoFPS() throws InterruptedException {
         Log.d(TAG, "testTakeVideoFPS");
 
         setToDefault();
@@ -7465,12 +7466,13 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             boolean allow_failure = false;
             subTestTakeVideo(false, false, allow_failure, false, null, 5000, false, 0);
         }
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Will likely be unreliable on OnePlus 3T, Galaxy S10e.
      *  Manual mode should be ignored by high speed video, but check this doesn't crash at least!
      */
-    public void testTakeVideoFPSHighSpeedManual() throws InterruptedException {
+    /*public void testTakeVideoFPSHighSpeedManual() throws InterruptedException {
         Log.d(TAG, "testTakeVideoFPSHighSpeedManual");
 
         setToDefault();
@@ -7522,7 +7524,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         waitUntilCameraOpened();
         assertFalse(mPreview.isVideo());
         assertEquals(exposureButton.getVisibility(), View.VISIBLE);
-    }
+    }*/
 
     // moved to InstrumentedTest
     /** Tests that video resolutions are stored separately for high speed fps, for Camera2.
@@ -7651,9 +7653,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertTrue(video_width == high_speed_video_width && video_height == high_speed_video_height);
     }*/
 
+    // moved to InstrumentedTest
     /** Will likely be unreliable on OnePlus 3T, Galaxy S10e.
      */
-    public void testTakeVideoSlowMotion() throws InterruptedException {
+    /*public void testTakeVideoSlowMotion() throws InterruptedException {
         Log.d(TAG, "testTakeVideoSlowMotion");
 
         setToDefault();
@@ -7700,7 +7703,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         boolean allow_failure = false;
         subTestTakeVideo(false, false, allow_failure, false, null, 5000, false, 0);
-    }
+    }*/
 
     // moved to InstrumentedTest
     /** Take video with timelapse mode.

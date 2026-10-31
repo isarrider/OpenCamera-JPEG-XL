@@ -15498,6 +15498,200 @@ public class InstrumentedTest {
         }
     }
 
+    /** Will likely be unreliable on OnePlus 3T, Galaxy S10e.
+     *  Manual mode should be ignored by high speed video, but check this doesn't crash at least!
+     */
+    // named "zzz_" to run test last just in case, due to being more likely to be unreliable.
+    @Category(VideoTests.class)
+    @Test
+    public void zzz_testTakeVideoFPSHighSpeedManual() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoFPSHighSpeedManual");
+
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().usingCamera2API()) ) {
+            return;
+        }
+        else if( !getActivityValue(activity -> activity.getPreview().supportsISORange()) ) {
+            return;
+        }
+
+        int fps_value = 120;
+        if( getActivityValue(activity -> activity.getPreview().getVideoQualityHander().videoSupportsFrameRate(fps_value)) ) {
+            Log.d(TAG, "fps supported at normal speed: " + fps_value);
+            return;
+        }
+        else if( !getActivityValue(activity -> activity.getPreview().getVideoQualityHander().videoSupportsFrameRateHighSpeed(fps_value)) ) {
+            Log.d(TAG, "fps is NOT supported: " + fps_value);
+            return;
+        }
+
+        assertTrue( getActivityValue(activity -> activity.getPreview().fpsIsHighSpeed(String.valueOf(fps_value))) );
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.getVideoFPSPreferenceKey(activity.getPreview().getCameraId(), activity.getApplicationInterface().getCameraIdSPhysicalPref()), String.valueOf(fps_value));
+            editor.apply();
+        });
+        updateForSettings();
+
+        Log.d(TAG, "test video with fps: " + fps_value);
+
+        switchToISO(100);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View exposureButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure);
+            assertEquals(exposureButton.getVisibility(), View.VISIBLE);
+        });
+
+        // switch to video mode, ensure that exposure button disappears due to high speed video
+        mActivityRule.getScenario().onActivity(activity -> {
+            View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+            clickView(switchVideoButton);
+        });
+        waitUntilCameraOpened();
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertTrue(activity.getPreview().isVideo());
+            View exposureButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure);
+            assertEquals(exposureButton.getVisibility(), View.GONE);
+        });
+
+        // test recording video
+        subTestTakeVideo(false, false, false, false, null, 5000, false, 0);
+
+        // switch to photo mode, ensure that exposure button re-appears
+        mActivityRule.getScenario().onActivity(activity -> {
+            View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+            clickView(switchVideoButton);
+        });
+        waitUntilCameraOpened();
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertFalse(activity.getPreview().isVideo());
+            View exposureButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure);
+            assertEquals(exposureButton.getVisibility(), View.VISIBLE);
+        });
+    }
+
+    /** Will likely be unreliable on OnePlus 3T, Galaxy S10e.
+     */
+    // named "zzz_" to run test last just in case, due to being more likely to be unreliable.
+    @Category(VideoTests.class)
+    @Test
+    public void zzz_testTakeVideoSlowMotion() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoSlowMotion");
+
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().usingCamera2API()) ) {
+            return;
+        }
+
+        List<Float> supported_capture_rates = getActivityValue(activity -> activity.getApplicationInterface().getSupportedVideoCaptureRates());
+        if( supported_capture_rates.size() <= 1 ) {
+            Log.d(TAG, "slow motion not supported");
+            return;
+        }
+
+        float capture_rate = supported_capture_rates.get(0);
+        if( capture_rate > 1.0f-1.0e-5f ) {
+            Log.d(TAG, "slow motion not supported");
+            return;
+        }
+        Log.d(TAG, "capture_rate: " + capture_rate);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putFloat(PreferenceKeys.getVideoCaptureRatePreferenceKey(activity.getPreview().getCameraId(), activity.getApplicationInterface().getCameraIdSPhysicalPref()), capture_rate);
+            editor.apply();
+        });
+        updateForSettings();
+
+        // switch to video, and check we've set a high speed fps
+        mActivityRule.getScenario().onActivity(activity -> {
+            View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+            clickView(switchVideoButton);
+        });
+        waitUntilCameraOpened();
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertTrue(activity.getPreview().isVideo());
+
+            String fps_value = activity.getApplicationInterface().getVideoFPSPref();
+            int fps = Integer.parseInt(fps_value);
+            Log.d(TAG, "fps: " + fps);
+            assertTrue(fps >= 60);
+            assertTrue(activity.getPreview().isVideoHighSpeed());
+
+            // check video profile
+            VideoProfile profile = activity.getPreview().getVideoProfile();
+            assertEquals(profile.videoCaptureRate, fps, 1.0e-5);
+            assertEquals((float)profile.videoFrameRate, (float)(profile.videoCaptureRate*capture_rate), 1.0e-5);
+
+        });
+
+        boolean allow_failure = false;
+        subTestTakeVideo(false, false, allow_failure, false, null, 5000, false, 0);
+    }
+
+    /** Will likely be unreliable on OnePlus 3T and Galaxy S10e with Camera2.
+     *  Also hangs with old camera API on Pixel 6 Pro.
+     */
+    // named "zzz_" to run test last just in case, due to being more likely to be unreliable.
+    @Category(VideoTests.class)
+    @Test
+    public void zzz_testTakeVideoFPS() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoFPS");
+        if( !TestUtils.test_camera2 ) {
+            // whilst this test could run on old API, we only bother running for Camera2 API
+            return;
+        }
+
+        setToDefault();
+        // different frame rates only reliable for Camera2, but at least make sure we don't crash on old api
+        final int [] fps_values = getActivityValue(activity -> activity.getPreview().usingCamera2API()) ? new int[]{15, 25, 30, 60, 120, 240} : new int[]{30};
+        for(int fps_value : fps_values) {
+            if( getActivityValue(activity -> activity.getPreview().usingCamera2API()) ) {
+                if( getActivityValue(activity -> activity.getPreview().getVideoQualityHander().videoSupportsFrameRate(fps_value)) ) {
+                    Log.d(TAG, "fps supported at normal speed: " + fps_value);
+                }
+                else if( getActivityValue(activity -> activity.getPreview().getVideoQualityHander().videoSupportsFrameRateHighSpeed(fps_value)) ) {
+                    Log.d(TAG, "fps supported at HIGH SPEED: " + fps_value);
+                }
+                else {
+                    Log.d(TAG, "fps is NOT supported: " + fps_value);
+                    continue;
+                }
+                boolean expect_high_speed;
+                boolean is_samsung = Build.MANUFACTURER.toLowerCase(Locale.US).contains("samsung");
+                boolean is_google = Build.MANUFACTURER.toLowerCase(Locale.US).contains("google");
+                if( is_samsung || is_google ) {
+                    // tested on Galaxy S10e, Galaxy S24+, Pixel 6 Pro at least
+                    expect_high_speed = (fps_value > 60);
+                }
+                else {
+                    expect_high_speed = (fps_value >= 60);
+                }
+                mActivityRule.getScenario().onActivity(activity -> {
+                    assertEquals(expect_high_speed, activity.getPreview().fpsIsHighSpeed(String.valueOf(fps_value)));
+                });
+            }
+
+            mActivityRule.getScenario().onActivity(activity -> {
+                SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+                SharedPreferences.Editor editor = settings.edit();
+                editor.putString(PreferenceKeys.getVideoFPSPreferenceKey(activity.getPreview().getCameraId(), activity.getApplicationInterface().getCameraIdSPhysicalPref()), String.valueOf(fps_value));
+                editor.apply();
+            });
+            updateForSettings();
+
+            Log.d(TAG, "test video with fps: " + fps_value);
+            //boolean allow_failure = fps_value.equals("24") || fps_value.equals("25") || fps_value.equals("60");
+            boolean allow_failure = false;
+            subTestTakeVideo(false, false, allow_failure, false, null, 5000, false, 0);
+        }
+    }
+
     private void subTestTakeVideoMaxDuration(boolean restart, boolean interrupt) throws InterruptedException {
         mActivityRule.getScenario().onActivity(activity -> {
             SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
