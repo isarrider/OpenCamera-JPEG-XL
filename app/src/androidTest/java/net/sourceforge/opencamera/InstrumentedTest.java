@@ -13600,6 +13600,9 @@ public class InstrumentedTest {
             Log.d(TAG, "new_actual_focus_distance: " + new_actual_focus_distance);
             assertEquals(initial_focus_distance, new_actual_focus_distance, 1.0e-5f);
         });
+
+        // need to reset as statics retain their value between tests!
+        ImageSaver.test_small_queue_size = false;
     }
 
     /** Tests taking a photo in focus bracketing mode, but with cancelling.
@@ -14037,6 +14040,9 @@ public class InstrumentedTest {
         });
 
         subTestTakePhotoContinuousBurst(true);
+
+        // need to reset as statics retain their value between tests!
+        ImageSaver.test_small_queue_size = false;
     }
 
     private static void testExif(MainActivity activity, String file, Uri uri, boolean expect_device_tags, boolean expect_datetime, boolean expect_gps) {
