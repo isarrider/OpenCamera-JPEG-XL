@@ -7179,17 +7179,18 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }, 5000, true, 0);
     }
 
+    // moved to InstrumentedTest
     /** Tests stopping video when MEDIA_RECORDER_INFO_MAX_FILESIZE_APPROACHING has been received, but before
      *  we receive MEDIA_RECORDER_INFO_NEXT_OUTPUT_FILE_STARTED. Tests that we delete the leftover zero-length file
      *  that would have been created.
      */
-    public void testTakeVideoMaxFileSize4() throws InterruptedException {
+    /*public void testTakeVideoMaxFileSize4() throws InterruptedException {
         Log.d(TAG, "testTakeVideoMaxFileSize4");
 
         setToDefault();
 
         subTestTakeVideoMaxFileSize4();
-    }
+    }*/
 
     /** As testTakeVideoMaxFileSize4(), but using Storage Access Framework.
      *  N.B., failing on Android 12+ (e.g., Galaxy S10e, Pixel 6 Pro) due to receiving MEDIA_RECORDER_INFO_MAX_FILESIZE_REACHED
@@ -12712,9 +12713,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         TestUtils.checkHistogramDetails(hdrHistogramDetails, exp_min_value, exp_median_value, exp_max_value);
     }
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "saintpaul".
      */
-    public void testHDR1() throws IOException, InterruptedException {
+    /*public void testHDR1() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR1");
 
         setToDefault();
@@ -12737,11 +12739,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 1, 42, 253);
         //checkHistogramDetails(hdrHistogramDetails, 1, 24, 254);
         checkHistogramDetails(hdrHistogramDetails, 2, 30, 254);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "saintpaul", but with 5 images.
      */
-    public void testHDR1_exp5() throws IOException, InterruptedException {
+    /*public void testHDR1_exp5() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR1_exp5");
 
         setToDefault();
@@ -12762,11 +12765,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         //checkHistogramDetails(hdrHistogramDetails, 3, 43, 251);
         checkHistogramDetails(hdrHistogramDetails, 6, 42, 251);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "stlouis".
      */
-    public void testHDR2() throws IOException, InterruptedException {
+    /*public void testHDR2() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR2");
 
         setToDefault();
@@ -12783,11 +12787,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {0, 0, 2};
         int [] exp_offsets_y = {0, 0, 0};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR3".
      */
-    public void testHDR3() throws IOException, InterruptedException {
+    /*public void testHDR3() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR3");
 
         setToDefault();
@@ -12807,11 +12812,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 3, 104, 255);
         //checkHistogramDetails(hdrHistogramDetails, 4, 113, 255);
         checkHistogramDetails(hdrHistogramDetails, 8, 113, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR4".
      */
-    public void testHDR4() throws IOException, InterruptedException {
+    /*public void testHDR4() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR4");
 
         setToDefault();
@@ -12827,11 +12833,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {-2, 0, 2};
         int [] exp_offsets_y = {-1, 0, 1};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR5".
      */
-    public void testHDR5() throws IOException, InterruptedException {
+    /*public void testHDR5() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR5");
 
         setToDefault();
@@ -12851,11 +12858,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {0, 0, 0};
         int [] exp_offsets_y = {0, 0, 0};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR6".
      */
-    public void testHDR6() throws IOException, InterruptedException {
+    /*public void testHDR6() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR6");
 
         setToDefault();
@@ -12871,11 +12879,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {0, 0, 0};
         int [] exp_offsets_y = {1, 0, -1};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR7".
      */
-    public void testHDR7() throws IOException, InterruptedException {
+    /*public void testHDR7() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR7");
 
         setToDefault();
@@ -12891,11 +12900,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {0, 0, 0};
         int [] exp_offsets_y = {0, 0, 1};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR8".
      */
-    public void testHDR8() throws IOException, InterruptedException {
+    /*public void testHDR8() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR8");
 
         setToDefault();
@@ -12911,11 +12921,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {0, 0, 0};
         int [] exp_offsets_y = {0, 0, 0};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR9".
      */
-    public void testHDR9() throws IOException, InterruptedException {
+    /*public void testHDR9() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR9");
 
         setToDefault();
@@ -12931,11 +12942,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {-1, 0, 1};
         int [] exp_offsets_y = {0, 0, -1};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR10".
      */
-    public void testHDR10() throws IOException, InterruptedException {
+    /*public void testHDR10() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR10");
 
         setToDefault();
@@ -12951,11 +12963,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {2, 0, 0};
         int [] exp_offsets_y = {5, 0, 0};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR11".
      */
-    public void testHDR11() throws IOException, InterruptedException {
+    /*public void testHDR11() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR11");
 
         setToDefault();
@@ -12975,11 +12988,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 0, 48, 255);
         //checkHistogramDetails(hdrHistogramDetails, 0, 65, 255);
         checkHistogramDetails(hdrHistogramDetails, 0, 62, 254);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR12".
      */
-    public void testHDR12() throws IOException, InterruptedException {
+    /*public void testHDR12() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR12");
 
         setToDefault();
@@ -12995,11 +13009,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {0, 0, 7};
         int [] exp_offsets_y = {0, 0, 8};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR13".
      */
-    public void testHDR13() throws IOException, InterruptedException {
+    /*public void testHDR13() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR13");
 
         setToDefault();
@@ -13015,11 +13030,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {0, 0, 2};
         int [] exp_offsets_y = {0, 0, -1};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR14".
      */
-    public void testHDR14() throws IOException, InterruptedException {
+    /*public void testHDR14() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR14");
 
         setToDefault();
@@ -13035,11 +13051,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {0, 0, 1};
         int [] exp_offsets_y = {0, 0, -1};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR15".
      */
-    public void testHDR15() throws IOException, InterruptedException {
+    /*public void testHDR15() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR15");
 
         setToDefault();
@@ -13055,11 +13072,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {1, 0, -1};
         int [] exp_offsets_y = {2, 0, -3};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR16".
      */
-    public void testHDR16() throws IOException, InterruptedException {
+    /*public void testHDR16() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR16");
 
         setToDefault();
@@ -13075,11 +13093,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {-1, 0, 2};
         int [] exp_offsets_y = {1, 0, -6};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR17".
      */
-    public void testHDR17() throws IOException, InterruptedException {
+    /*public void testHDR17() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR17");
 
         setToDefault();
@@ -13099,11 +13118,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {0, 0, -2};
         int [] exp_offsets_y = {0, 0, -3};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR18".
      */
-    public void testHDR18() throws IOException, InterruptedException {
+    /*public void testHDR18() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR18");
 
         setToDefault();
@@ -13124,11 +13144,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 1, 119, 255);
         //checkHistogramDetails(hdrHistogramDetails, 5, 120, 255);
         checkHistogramDetails(hdrHistogramDetails, 2, 120, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR19".
      */
-    public void testHDR19() throws IOException, InterruptedException {
+    /*public void testHDR19() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR19");
 
         setToDefault();
@@ -13144,11 +13165,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {0, 0, 0};
         int [] exp_offsets_y = {0, 0, 0};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR20".
      */
-    public void testHDR20() throws IOException, InterruptedException {
+    /*public void testHDR20() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR20");
 
         setToDefault();
@@ -13164,11 +13186,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {0, 0, 0};
         int [] exp_offsets_y = {-1, 0, 0};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR21".
      */
-    public void testHDR21() throws IOException, InterruptedException {
+    /*public void testHDR21() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR21");
 
         setToDefault();
@@ -13185,11 +13208,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {0, 0, 0};
         int [] exp_offsets_y = {0, 0, 0};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR22".
      */
-    public void testHDR22() throws IOException, InterruptedException {
+    /*public void testHDR22() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR22");
 
         setToDefault();
@@ -13209,11 +13233,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {0, 0, -5};
         int [] exp_offsets_y = {1, 0, -6};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR23", but with 2 images.
      */
-    public void testHDR23_exp2() throws IOException, InterruptedException {
+    /*public void testHDR23_exp2() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR23_exp2");
 
         setToDefault();
@@ -13231,11 +13256,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         //checkHistogramDetails(hdrHistogramDetails, 13, 72, 250);
         checkHistogramDetails(hdrHistogramDetails, 24, 72, 250);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR23", but with 2 images, and greater exposure gap.
      */
-    public void testHDR23_exp2b() throws IOException, InterruptedException {
+    /*public void testHDR23_exp2b() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR23_exp2b");
 
         setToDefault();
@@ -13250,11 +13276,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {0, 0};
         int [] exp_offsets_y = {0, 0};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR23".
      */
-    public void testHDR23() throws IOException, InterruptedException {
+    /*public void testHDR23() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR23");
 
         setToDefault();
@@ -13275,11 +13302,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 17, 81, 255);
         //checkHistogramDetails(hdrHistogramDetails, 32, 74, 255);
         checkHistogramDetails(hdrHistogramDetails, 29, 68, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR23", but with 4 images.
      */
-    public void testHDR23_exp4() throws IOException, InterruptedException {
+    /*public void testHDR23_exp4() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR23_exp4");
 
         setToDefault();
@@ -13299,11 +13327,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         //checkHistogramDetails(hdrHistogramDetails, 15, 69, 254);
         checkHistogramDetails(hdrHistogramDetails, 24, 70, 254);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR23", but with 5 images.
      */
-    public void testHDR23_exp5() throws IOException, InterruptedException {
+    /*public void testHDR23_exp5() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR23_exp5");
 
         setToDefault();
@@ -13325,11 +13354,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 17, 81, 255);
         //checkHistogramDetails(hdrHistogramDetails, 28, 82, 255);
         checkHistogramDetails(hdrHistogramDetails, 21, 74, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR23", but with 6 images.
      */
-    public void testHDR23_exp6() throws IOException, InterruptedException {
+    /*public void testHDR23_exp6() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR23_exp6");
 
         setToDefault();
@@ -13351,11 +13381,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         //checkHistogramDetails(hdrHistogramDetails, 15, 70, 254);
         checkHistogramDetails(hdrHistogramDetails, 25, 71, 254);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR23", but with 7 images.
      */
-    public void testHDR23_exp7() throws IOException, InterruptedException {
+    /*public void testHDR23_exp7() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR23_exp7");
 
         setToDefault();
@@ -13379,11 +13410,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 17, 81, 255);
         //checkHistogramDetails(hdrHistogramDetails, 28, 82, 255);
         checkHistogramDetails(hdrHistogramDetails, 20, 72, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR24".
      */
-    public void testHDR24() throws IOException, InterruptedException {
+    /*public void testHDR24() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR24");
 
         setToDefault();
@@ -13399,11 +13431,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {0, 0, 1};
         int [] exp_offsets_y = {0, 0, 0};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR25".
      */
-    public void testHDR25() throws IOException, InterruptedException {
+    /*public void testHDR25() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR25");
 
         setToDefault();
@@ -13419,11 +13452,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {0, 0, 0};
         int [] exp_offsets_y = {1, 0, -1};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR26".
      */
-    public void testHDR26() throws IOException, InterruptedException {
+    /*public void testHDR26() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR26");
 
         setToDefault();
@@ -13442,11 +13476,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 104, 254);
         checkHistogramDetails(hdrHistogramDetails, 0, 119, 254);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR27".
      */
-    public void testHDR27() throws IOException, InterruptedException {
+    /*public void testHDR27() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR27");
 
         setToDefault();
@@ -13462,11 +13497,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {0, 0, 2};
         int [] exp_offsets_y = {0, 0, 0};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR28".
      */
-    public void testHDR28() throws IOException, InterruptedException {
+    /*public void testHDR28() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR28");
 
         setToDefault();
@@ -13482,11 +13518,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {0, 0, 2};
         int [] exp_offsets_y = {0, 0, -1};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR29".
      */
-    public void testHDR29() throws IOException, InterruptedException {
+    /*public void testHDR29() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR29");
 
         setToDefault();
@@ -13502,11 +13539,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {-1, 0, 3};
         int [] exp_offsets_y = {0, 0, -1};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR30".
      */
-    public void testHDR30() throws IOException, InterruptedException {
+    /*public void testHDR30() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR30");
 
         setToDefault();
@@ -13526,11 +13564,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {-5, 0, 0};
         int [] exp_offsets_y = {22, 0, -13};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR31".
      */
-    public void testHDR31() throws IOException, InterruptedException {
+    /*public void testHDR31() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR31");
 
         setToDefault();
@@ -13550,11 +13589,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {0, 0, 3};
         int [] exp_offsets_y = {21, 0, -11};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR32".
      */
-    public void testHDR32() throws IOException, InterruptedException {
+    /*public void testHDR32() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR32");
 
         setToDefault();
@@ -13575,11 +13615,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 3, 109, 251);
         //checkHistogramDetails(hdrHistogramDetails, 6, 111, 252);
         checkHistogramDetails(hdrHistogramDetails, 2, 111, 252);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR33".
      */
-    public void testHDR33() throws IOException, InterruptedException {
+    /*public void testHDR33() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR33");
 
         setToDefault();
@@ -13595,11 +13636,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {13, 0, -10};
         int [] exp_offsets_y = {24, 0, -12};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR34".
      */
-    public void testHDR34() throws IOException, InterruptedException {
+    /*public void testHDR34() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR34");
 
         setToDefault();
@@ -13615,11 +13657,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {5, 0, -8};
         int [] exp_offsets_y = {0, 0, -2};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR35".
      */
-    public void testHDR35() throws IOException, InterruptedException {
+    /*public void testHDR35() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR35");
 
         setToDefault();
@@ -13635,11 +13678,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {-10, 0, 3};
         int [] exp_offsets_y = {7, 0, -3};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR36".
      */
-    public void testHDR36() throws IOException, InterruptedException {
+    /*public void testHDR36() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR36");
 
         setToDefault();
@@ -13655,11 +13699,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {2, 0, -2};
         int [] exp_offsets_y = {-4, 0, 2};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR37".
      */
-    public void testHDR37() throws IOException, InterruptedException {
+    /*public void testHDR37() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR37");
 
         setToDefault();
@@ -13675,12 +13720,13 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {0, 0, 3};
         int [] exp_offsets_y = {2, 0, -19};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR38".
      *  Tests with Filmic tonemapping.
      */
-    public void testHDR38Filmic() throws IOException, InterruptedException {
+    /*public void testHDR38Filmic() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR38Filmic");
 
         setToDefault();
@@ -13699,11 +13745,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 92, 254);
         checkHistogramDetails(hdrHistogramDetails, 0, 93, 254);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR39".
      */
-    public void testHDR39() throws IOException, InterruptedException {
+    /*public void testHDR39() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR39");
 
         setToDefault();
@@ -13721,11 +13768,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
 
         checkHistogramDetails(hdrHistogramDetails, 0, 128, 222);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR40".
      */
-    public void testHDR40() throws IOException, InterruptedException {
+    /*public void testHDR40() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR40");
 
         setToDefault();
@@ -13743,11 +13791,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
 
         checkHistogramDetails(hdrHistogramDetails, 1, 138, 254);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR40" with Exponential tonemapping.
      */
-    public void testHDR40Exponential() throws IOException, InterruptedException {
+    /*public void testHDR40Exponential() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR40Exponential");
 
         setToDefault();
@@ -13765,11 +13814,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
 
         checkHistogramDetails(hdrHistogramDetails, 1, 138, 254);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR40" with Filmic tonemapping.
      */
-    public void testHDR40Filmic() throws IOException, InterruptedException {
+    /*public void testHDR40Filmic() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR40Filmic");
 
         setToDefault();
@@ -13787,11 +13837,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
 
         checkHistogramDetails(hdrHistogramDetails, 1, 130, 254);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR41".
      */
-    public void testHDR41() throws IOException, InterruptedException {
+    /*public void testHDR41() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR41");
 
         setToDefault();
@@ -13803,11 +13854,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         inputs.add( getBitmapFromFile(TestUtils.hdr_images_path + "testHDR41/input2.jpg") );
 
         subTestHDR(inputs, "testHDR41_output.jpg", false, 925, 1000000000L/25);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR42".
      */
-    public void testHDR42() throws IOException, InterruptedException {
+    /*public void testHDR42() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR42");
 
         setToDefault();
@@ -13819,11 +13871,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         inputs.add( getBitmapFromFile(TestUtils.hdr_images_path + "testHDR42/input2.jpg") );
 
         subTestHDR(inputs, "testHDR42_output.jpg", false, 112, 1000000000L/679);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR43".
      */
-    public void testHDR43() throws IOException, InterruptedException {
+    /*public void testHDR43() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR43");
 
         setToDefault();
@@ -13835,11 +13888,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         inputs.add( getBitmapFromFile(TestUtils.hdr_images_path + "testHDR43/input2.jpg") );
 
         subTestHDR(inputs, "testHDR43_output.jpg", false, 1196, 1000000000L/12);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR44".
      */
-    public void testHDR44() throws IOException, InterruptedException {
+    /*public void testHDR44() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR44");
 
         setToDefault();
@@ -13851,11 +13905,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         inputs.add( getBitmapFromFile(TestUtils.hdr_images_path + "testHDR44/input2.jpg") );
 
         subTestHDR(inputs, "testHDR44_output.jpg", false, 100, 1000000000L/1016);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR45".
      */
-    public void testHDR45() throws IOException, InterruptedException {
+    /*public void testHDR45() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR45");
 
         setToDefault();
@@ -13872,11 +13927,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         // ISO 100, exposure time 2s, but pass in -1 since these are HDRNTests
         subTestHDR(inputs, "testHDR45_output.jpg", false, -1, -1);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR45".
      */
-    public void testHDR45_exp5() throws IOException, InterruptedException {
+    /*public void testHDR45_exp5() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR45_exp5");
 
         setToDefault();
@@ -13892,11 +13948,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //inputs.add( getBitmapFromFile(TestUtils.hdr_images_path + "testHDR45/IMG_6315.jpg") );
 
         TestUtils.HistogramDetails hdrHistogramDetails = subTestHDR(inputs, "testHDR45_exp5_output.jpg", false, -1, -1);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR45".
      */
-    public void testHDR45_exp7() throws IOException, InterruptedException {
+    /*public void testHDR45_exp7() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR45_exp7");
 
         setToDefault();
@@ -13912,11 +13969,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         inputs.add( getBitmapFromFile(TestUtils.hdr_images_path + "testHDR45/IMG_6315.jpg") );
 
         TestUtils.HistogramDetails hdrHistogramDetails = subTestHDR(inputs, "testHDR45_exp7_output.jpg", false, -1, -1);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR46".
      */
-    public void testHDR46() throws IOException, InterruptedException {
+    /*public void testHDR46() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR46");
 
         setToDefault();
@@ -13932,11 +13990,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         // ISO 100, exposure time 1/60s, but pass in -1 since these are HDRNTests
         subTestHDR(inputs, "testHDR46_output.jpg", false, -1, -1);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR46".
      */
-    public void testHDR46_exp5() throws IOException, InterruptedException {
+    /*public void testHDR46_exp5() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR46_exp5");
 
         setToDefault();
@@ -13951,11 +14010,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         inputs.add( getBitmapFromFile(TestUtils.hdr_images_path + "testHDR46/Izmir Harbor - ppw - 01.jpg") );
 
         TestUtils.HistogramDetails hdrHistogramDetails = subTestHDR(inputs, "testHDR46_exp5_output.jpg", false, -1, -1);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR47".
      */
-    public void testHDR47_exp2() throws IOException, InterruptedException {
+    /*public void testHDR47_exp2() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR47_exp2");
 
         setToDefault();
@@ -13967,11 +14027,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         inputs.add( getBitmapFromFile(TestUtils.hdr_images_path + "testHDR47/High Five - ppw - 03.jpg") );
 
         subTestHDR(inputs, "testHDR47_exp2_output.jpg", false, -1, -1);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR47".
      */
-    public void testHDR47() throws IOException, InterruptedException {
+    /*public void testHDR47() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR47");
 
         setToDefault();
@@ -13990,11 +14051,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         // ISO 400, exposure time 1/60s, but pass in -1 since these are HDRNTests
         subTestHDR(inputs, "testHDR47_output.jpg", false, -1, -1);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR47".
      */
-    public void testHDR47_exp5() throws IOException, InterruptedException {
+    /*public void testHDR47_exp5() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR47_exp5");
 
         setToDefault();
@@ -14013,11 +14075,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         TestUtils.HistogramDetails hdrHistogramDetails = subTestHDR(inputs, "testHDR47_exp5_output.jpg", false, -1, -1);
 
         checkHistogramDetails(hdrHistogramDetails, 1, 73, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR47".
      */
-    public void testHDR47_exp7() throws IOException, InterruptedException {
+    /*public void testHDR47_exp7() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR47_exp7");
 
         setToDefault();
@@ -14036,11 +14099,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         TestUtils.HistogramDetails hdrHistogramDetails = subTestHDR(inputs, "testHDR47_exp7_output.jpg", false, -1, -1);
 
         checkHistogramDetails(hdrHistogramDetails, 1, 73, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR48".
      */
-    public void testHDR48() throws IOException, InterruptedException {
+    /*public void testHDR48() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR48");
 
         setToDefault();
@@ -14056,11 +14120,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         // ISO 100, exposure time 1/716s, but pass in -1 since these are HDRNTests
         subTestHDR(inputs, "testHDR48_output.jpg", false, -1, -1);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR48".
      */
-    public void testHDR48_exp5() throws IOException, InterruptedException {
+    /*public void testHDR48_exp5() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR48_exp5");
 
         setToDefault();
@@ -14077,11 +14142,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         TestUtils.HistogramDetails hdrHistogramDetails = subTestHDR(inputs, "testHDR48_exp5_output.jpg", false, -1, -1);
 
         checkHistogramDetails(hdrHistogramDetails, 0, 59, 241);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR49".
      */
-    public void testHDR49_exp2() throws IOException, InterruptedException {
+    /*public void testHDR49_exp2() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR49_exp2");
 
         setToDefault();
@@ -14094,11 +14160,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         TestUtils.HistogramDetails hdrHistogramDetails = subTestHDR(inputs, "testHDR49_exp2_output.jpg", false, -1, -1);
 
         checkHistogramDetails(hdrHistogramDetails, 0, 92, 250);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR49".
      */
-    public void testHDR49() throws IOException, InterruptedException {
+    /*public void testHDR49() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR49");
 
         setToDefault();
@@ -14114,11 +14181,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 75, 255);
         checkHistogramDetails(hdrHistogramDetails, 0, 81, 254);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR49".
      */
-    public void testHDR49_exp4() throws IOException, InterruptedException {
+    /*public void testHDR49_exp4() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR49_exp4");
 
         setToDefault();
@@ -14134,11 +14202,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 100, 245);
         checkHistogramDetails(hdrHistogramDetails, 0, 94, 244);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR49".
      */
-    public void testHDR49_exp5() throws IOException, InterruptedException {
+    /*public void testHDR49_exp5() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR49_exp5");
 
         setToDefault();
@@ -14155,11 +14224,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 72, 244);
         checkHistogramDetails(hdrHistogramDetails, 0, 78, 243);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR50".
      */
-    public void testHDR50() throws IOException, InterruptedException {
+    /*public void testHDR50() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR50");
 
         setToDefault();
@@ -14173,11 +14243,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         TestUtils.HistogramDetails hdrHistogramDetails = subTestHDR(inputs, "testHDR50_output.jpg", false, 867, 1000000000L/14);
 
         checkHistogramDetails(hdrHistogramDetails, 0, 69, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR51".
      */
-    public void testHDR51() throws IOException, InterruptedException {
+    /*public void testHDR51() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR51");
 
         setToDefault();
@@ -14191,11 +14262,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         TestUtils.HistogramDetails hdrHistogramDetails = subTestHDR(inputs, "testHDR51_output.jpg", true, 1600, 1000000000L/11);
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 75, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR52".
      */
-    public void testHDR52() throws IOException, InterruptedException {
+    /*public void testHDR52() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR52");
 
         setToDefault();
@@ -14209,11 +14281,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         TestUtils.HistogramDetails hdrHistogramDetails = subTestHDR(inputs, "testHDR52_output.jpg", false, 100, 1000000000L/2105);
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 75, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR53".
      */
-    public void testHDR53() throws IOException, InterruptedException {
+    /*public void testHDR53() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR53");
 
         setToDefault();
@@ -14228,11 +14301,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 55, 254);
         checkHistogramDetails(hdrHistogramDetails, 0, 64, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR54".
      */
-    public void testHDR54() throws IOException, InterruptedException {
+    /*public void testHDR54() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR54");
 
         setToDefault();
@@ -14246,11 +14320,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         TestUtils.HistogramDetails hdrHistogramDetails = subTestHDR(inputs, "testHDR54_output.jpg", false, 752, 1000000000L/14);
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 75, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR55".
      */
-    public void testHDR55() throws IOException, InterruptedException {
+    /*public void testHDR55() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR55");
 
         setToDefault();
@@ -14264,11 +14339,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         TestUtils.HistogramDetails hdrHistogramDetails = subTestHDR(inputs, "testHDR55_output.jpg", false, 1505, 1000000000L/10);
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 75, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR56".
      */
-    public void testHDR56() throws IOException, InterruptedException {
+    /*public void testHDR56() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR56");
 
         setToDefault();
@@ -14282,11 +14358,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         TestUtils.HistogramDetails hdrHistogramDetails = subTestHDR(inputs, "testHDR56_output.jpg", false, 50, 1000000000L/40);
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 75, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR57".
      */
-    public void testHDR57() throws IOException, InterruptedException {
+    /*public void testHDR57() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR57");
 
         setToDefault();
@@ -14300,11 +14377,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         TestUtils.HistogramDetails hdrHistogramDetails = subTestHDR(inputs, "testHDR57_output.jpg", true, 100, 1000000000L/204);
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 75, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR58".
      */
-    public void testHDR58() throws IOException, InterruptedException {
+    /*public void testHDR58() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR58");
 
         setToDefault();
@@ -14319,11 +14397,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //HistogramDetails hdrHistogramDetails = subTestHDR(inputs, "testHDR58_output.jpg", false, 1250, 1000000000L/10, HDRProcessor.TonemappingAlgorithm.TONEMAPALGORITHM_CLAMP);
 
         checkHistogramDetails(hdrHistogramDetails, 11, 119, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR59".
      */
-    public void testHDR59() throws IOException, InterruptedException {
+    /*public void testHDR59() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR59");
 
         setToDefault();
@@ -14338,11 +14417,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //HistogramDetails hdrHistogramDetails = subTestHDR(inputs, "testHDR59_output.jpg", false, 1250, 1000000000L/10, HDRProcessor.TonemappingAlgorithm.TONEMAPALGORITHM_CLAMP);
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 75, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR60".
      */
-    public void testHDR60() throws IOException, InterruptedException {
+    /*public void testHDR60() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR60");
 
         setToDefault();
@@ -14357,11 +14437,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //HistogramDetails hdrHistogramDetails = subTestHDR(inputs, "testHDR60_output.jpg", false, 491, 1000000000L/10, HDRProcessor.TonemappingAlgorithm.TONEMAPALGORITHM_CLAMP);
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 75, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDR61".
      */
-    public void testHDR61() throws IOException, InterruptedException {
+    /*public void testHDR61() throws IOException, InterruptedException {
         Log.d(TAG, "testHDR61");
 
         setToDefault();
@@ -14379,13 +14460,14 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int [] exp_offsets_x = {0, 0, 1};
         int [] exp_offsets_y = {0, 0, -2};
         checkHDROffsets(exp_offsets_x, exp_offsets_y);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests HDR algorithm on test samples "testHDRtemp".
      *  Used for one-off testing, or to recreate HDR images from the base exposures to test an updated algorithm.
      *  The test images should be copied to the test device into DCIM/testOpenCamera/testdata/hdrsamples/testHDRtemp/ .
      */
-    public void testHDRtemp() throws IOException, InterruptedException {
+    /*public void testHDRtemp() throws IOException, InterruptedException {
         Log.d(TAG, "testHDRtemp");
 
         setToDefault();
@@ -14397,11 +14479,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         inputs.add( getBitmapFromFile(TestUtils.hdr_images_path + "testHDRtemp/input2.jpg") );
         
         subTestHDR(inputs, "testHDRtemp_output.jpg", true, 100, 1000000000L/100);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests DRO only on a dark image.
      */
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
+    /*@TargetApi(Build.VERSION_CODES.LOLLIPOP)
     public void testDRODark0() throws IOException, InterruptedException {
         Log.d(TAG, "testDRODark0");
 
@@ -14412,11 +14495,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         inputs.add( getBitmapFromFile(TestUtils.avg_images_path + "testAvg3/input0.jpg") );
 
         subTestHDR(inputs, "testDRODark0_output.jpg", true, -1, -1);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests DRO only on a dark image.
      */
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
+    /*@TargetApi(Build.VERSION_CODES.LOLLIPOP)
     public void testDRODark1() throws IOException, InterruptedException {
         Log.d(TAG, "testDRODark1");
 
@@ -14427,11 +14511,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         inputs.add( getBitmapFromFile(TestUtils.avg_images_path + "testAvg8/input0.jpg") );
 
         subTestHDR(inputs, "testDRODark1_output.jpg", true, -1, -1);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests calling the DRO routine with 0.0 factor, and DROALGORITHM_NONE - and that the resultant image is identical.
      */
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
+    /*@TargetApi(Build.VERSION_CODES.LOLLIPOP)
     public void testDROZero() throws IOException, InterruptedException {
         Log.d(TAG, "testDROZero");
 
@@ -14481,15 +14566,16 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         bitmap_saved.recycle();
         Thread.sleep(500);
 
-    }
+    }*/
 
     private TestUtils.HistogramDetails subTestAvg(List<String> inputs, String output_name, int iso, long exposure_time, float zoom_factor, TestUtils.TestAvgCallback cb) {
         return TestUtils.subTestAvg(mActivity, inputs, output_name, iso, exposure_time, zoom_factor, cb);
     }
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg1".
      */
-    public void testAvg1() throws IOException, InterruptedException {
+    /*public void testAvg1() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg1");
 
         setToDefault();
@@ -14538,11 +14624,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 1, 39, 253);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg2".
      */
-    public void testAvg2() throws IOException, InterruptedException {
+    /*public void testAvg2() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg2");
 
         setToDefault();
@@ -14589,11 +14676,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 1, 39, 253);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg3".
      */
-    public void testAvg3() throws IOException, InterruptedException {
+    /*public void testAvg3() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg3");
 
         setToDefault();
@@ -14612,79 +14700,18 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             @Override
             public void doneProcessAvg(int index) {
                 Log.d(TAG, "doneProcessAvg: " + index);
-                /*if( index == 1 ) {
-                    //int [] exp_offsets_x = {0, 2, 0};
-                    //int [] exp_offsets_y = {0, -18, 0};
-                    //int [] exp_offsets_x = {0, -1, 0};
-                    //int [] exp_offsets_y = {0, 0, 0};
-                    //int [] exp_offsets_x = {0, -9, 0};
-                    //int [] exp_offsets_y = {0, -11, 0};
-                    //int [] exp_offsets_x = {0, -8, 0};
-                    //int [] exp_offsets_y = {0, -10, 0};
-                    int [] exp_offsets_x = {0, -8, 0};
-                    int [] exp_offsets_y = {0, -8, 0};
-                    assertTrue(mActivity.getApplicationInterface().getHDRProcessor().sharp_index == 0);
-                    checkHDROffsets(exp_offsets_x, exp_offsets_y, mActivity.getApplicationInterface().getHDRProcessor().getAvgSampleSize());
-                }
-                else if( index == 2 ) {
-                    //int [] exp_offsets_x = {0, -18, 0};
-                    //int [] exp_offsets_y = {0, 17, 0};
-                    //int [] exp_offsets_x = {0, -2, 0};
-                    //int [] exp_offsets_y = {0, 0, 0};
-                    //int [] exp_offsets_x = {0, -7, 0};
-                    //int [] exp_offsets_y = {0, -2, 0};
-                    //int [] exp_offsets_x = {0, -8, 0};
-                    //int [] exp_offsets_y = {0, -8, 0};
-                    int [] exp_offsets_x = {0, -12, 0};
-                    int [] exp_offsets_y = {0, 8, 0};
-                    checkHDROffsets(exp_offsets_x, exp_offsets_y, mActivity.getApplicationInterface().getHDRProcessor().getAvgSampleSize());
-                }
-                else if( index == 3 ) {
-                    //int [] exp_offsets_x = {0, -12, 0};
-                    //int [] exp_offsets_y = {0, -25, 0};
-                    //int [] exp_offsets_x = {0, -2, 0};
-                    //int [] exp_offsets_y = {0, 0, 0};
-                    //int [] exp_offsets_x = {0, -9, 0};
-                    //int [] exp_offsets_y = {0, 14, 0};
-                    //int [] exp_offsets_x = {0, -8, 0};
-                    //int [] exp_offsets_y = {0, 2, 0};
-                    //int [] exp_offsets_x = {0, -12, 0};
-                    //int [] exp_offsets_y = {0, 12, 0};
-                    int [] exp_offsets_x = {0, -12, 0};
-                    int [] exp_offsets_y = {0, 4, 0};
-                    checkHDROffsets(exp_offsets_x, exp_offsets_y, mActivity.getApplicationInterface().getHDRProcessor().getAvgSampleSize());
-                }
-                else if( index == 4 ) {
-                    //int [] exp_offsets_x = {0, -29, 0};
-                    //int [] exp_offsets_y = {0, -22, 0};
-                    //int [] exp_offsets_x = {0, -2, 0};
-                    //int [] exp_offsets_y = {0, 0, 0};
-                    //int [] exp_offsets_x = {0, -7, 0};
-                    //int [] exp_offsets_y = {0, 11, 0};
-                    //int [] exp_offsets_x = {0, -6, 0};
-                    //int [] exp_offsets_y = {0, 14, 0};
-                    //int [] exp_offsets_x = {0, -8, 0};
-                    //int [] exp_offsets_y = {0, 2, 0};
-                    //int [] exp_offsets_x = {0, -8, 0};
-                    //int [] exp_offsets_y = {0, 12, 0};
-                    int [] exp_offsets_x = {0, -8, 0};
-                    int [] exp_offsets_y = {0, 4, 0};
-                    checkHDROffsets(exp_offsets_x, exp_offsets_y, mActivity.getApplicationInterface().getHDRProcessor().getAvgSampleSize());
-                }
-                else {
-                    assertTrue(false);
-                }*/
             }
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 21, 177);
         //checkHistogramDetails(hdrHistogramDetails, 0, 21, 152);
         checkHistogramDetails(hdrHistogramDetails, 0, 21, 166);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg4".
      */
-    public void testAvg4() throws IOException, InterruptedException {
+    /*public void testAvg4() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg4");
 
         setToDefault();
@@ -14745,11 +14772,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 1, 39, 253);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg5".
      */
-    public void testAvg5() throws IOException, InterruptedException {
+    /*public void testAvg5() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg5");
 
         setToDefault();
@@ -14768,55 +14796,16 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             @Override
             public void doneProcessAvg(int index) {
                 Log.d(TAG, "doneProcessAvg: " + index);
-                /*if( index == 1 ) {
-                    //int [] exp_offsets_x = {0, 4, 0};
-                    //int [] exp_offsets_y = {0, -1, 0};
-                    //int [] exp_offsets_x = {0, 5, 0};
-                    //int [] exp_offsets_y = {0, 0, 0};
-                    //int [] exp_offsets_x = {0, 6, 0};
-                    //int [] exp_offsets_y = {0, -2, 0};
-                    int [] exp_offsets_x = {0, 4, 0};
-                    int [] exp_offsets_y = {0, 0, 0};
-                    assertTrue(mActivity.getApplicationInterface().getHDRProcessor().sharp_index == 0);
-                    checkHDROffsets(exp_offsets_x, exp_offsets_y, mActivity.getApplicationInterface().getHDRProcessor().getAvgSampleSize());
-                }
-                else if( index == 2 ) {
-                    //int [] exp_offsets_x = {0, 7, 0};
-                    //int [] exp_offsets_y = {0, -2, 0};
-                    //int [] exp_offsets_x = {0, 8, 0};
-                    //int [] exp_offsets_y = {0, -1, 0};
-                    int [] exp_offsets_x = {0, 8, 0};
-                    int [] exp_offsets_y = {0, -4, 0};
-                    checkHDROffsets(exp_offsets_x, exp_offsets_y, mActivity.getApplicationInterface().getHDRProcessor().getAvgSampleSize());
-                }
-                else if( index == 3 ) {
-                    //int [] exp_offsets_x = {0, 9, 0};
-                    //int [] exp_offsets_y = {0, -2, 0};
-                    //int [] exp_offsets_x = {0, 8, 0};
-                    //int [] exp_offsets_y = {0, -1, 0};
-                    int [] exp_offsets_x = {0, 8, 0};
-                    int [] exp_offsets_y = {0, 0, 0};
-                    checkHDROffsets(exp_offsets_x, exp_offsets_y, mActivity.getApplicationInterface().getHDRProcessor().getAvgSampleSize());
-                }
-                else if( index == 4 ) {
-                    //int [] exp_offsets_x = {0, 10, 0};
-                    //int [] exp_offsets_y = {0, -4, 0};
-                    int [] exp_offsets_x = {0, 11, 0};
-                    int [] exp_offsets_y = {0, -3, 0};
-                    checkHDROffsets(exp_offsets_x, exp_offsets_y, mActivity.getApplicationInterface().getHDRProcessor().getAvgSampleSize());
-                }
-                else {
-                    assertTrue(false);
-                }*/
             }
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 1, 39, 253);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg6".
      */
-    public void testAvg6() throws IOException, InterruptedException {
+    /*public void testAvg6() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg6");
 
         setToDefault();
@@ -14838,8 +14827,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             @Override
             public void doneProcessAvg(int index) {
                 Log.d(TAG, "doneProcessAvg: " + index);
-                /*if( true )
-                    return;*/
+                //if( true )
+                //    return;
                 if( index == 1 ) {
                     //int [] exp_offsets_x = {0, 0, 0};
                     //int [] exp_offsets_y = {0, 0, 0};
@@ -14896,11 +14885,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 12, 44, 202);
         //checkHistogramDetails(hdrHistogramDetails, 5, 16, 190);
         checkHistogramDetails(hdrHistogramDetails, 5, 19, 199);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg7".
      */
-    public void testAvg7() throws IOException, InterruptedException {
+    /*public void testAvg7() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg7");
 
         setToDefault();
@@ -14944,11 +14934,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 1, 39, 253);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg8".
      */
-    public void testAvg8() throws IOException, InterruptedException {
+    /*public void testAvg8() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg8");
 
         setToDefault();
@@ -14983,11 +14974,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 1, 6, 64);
         //checkHistogramDetails(hdrHistogramDetails, 1, 15, 75);
         checkHistogramDetails(hdrHistogramDetails, 1, 16, 78);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg9".
      */
-    public void testAvg9() throws IOException, InterruptedException {
+    /*public void testAvg9() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg9");
 
         setToDefault();
@@ -15032,11 +15024,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 1, 39, 253);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg10".
      */
-    public void testAvg10() throws IOException, InterruptedException {
+    /*public void testAvg10() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg10");
 
         setToDefault();
@@ -15079,11 +15072,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 1, 39, 253);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg11".
      */
-    public void testAvg11() throws IOException, InterruptedException {
+    /*public void testAvg11() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg11");
 
         setToDefault();
@@ -15192,11 +15186,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 1, 39, 253);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg12".
      */
-    public void testAvg12() throws IOException, InterruptedException {
+    /*public void testAvg12() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg12");
 
         setToDefault();
@@ -15221,11 +15216,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 0, 20, 255);
         //checkHistogramDetails(hdrHistogramDetails, 0, 17, 254);
         checkHistogramDetails(hdrHistogramDetails, 0, 31, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg13".
      */
-    public void testAvg13() throws IOException, InterruptedException {
+    /*public void testAvg13() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg13");
 
         setToDefault();
@@ -15246,11 +15242,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 1, 39, 253);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg14".
      */
-    public void testAvg14() throws IOException, InterruptedException {
+    /*public void testAvg14() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg14");
 
         setToDefault();
@@ -15289,11 +15286,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         checkHistogramDetails(hdrHistogramDetails, 0, 25, 245);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg15".
      */
-    public void testAvg15() throws IOException, InterruptedException {
+    /*public void testAvg15() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg15");
 
         setToDefault();
@@ -15314,11 +15312,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         checkHistogramDetails(hdrHistogramDetails, 0, 38, 254);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg16".
      */
-    public void testAvg16() throws IOException, InterruptedException {
+    /*public void testAvg16() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg16");
 
         setToDefault();
@@ -15339,11 +15338,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 1, 39, 253);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg17".
      */
-    public void testAvg17() throws IOException, InterruptedException {
+    /*public void testAvg17() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg17");
 
         setToDefault();
@@ -15385,11 +15385,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 0, 102, 241);
         //checkHistogramDetails(hdrHistogramDetails, 0, 102, 238);
         checkHistogramDetails(hdrHistogramDetails, 0, 103, 244);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg18".
      */
-    public void testAvg18() throws IOException, InterruptedException {
+    /*public void testAvg18() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg18");
 
         setToDefault();
@@ -15410,11 +15411,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 1, 39, 253);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg19".
      */
-    public void testAvg19() throws IOException, InterruptedException {
+    /*public void testAvg19() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg19");
 
         setToDefault();
@@ -15440,11 +15442,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 0, 87, 252);
         //checkHistogramDetails(hdrHistogramDetails, 0, 74, 255);
         checkHistogramDetails(hdrHistogramDetails, 0, 58, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg20".
      */
-    public void testAvg20() throws IOException, InterruptedException {
+    /*public void testAvg20() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg20");
 
         setToDefault();
@@ -15466,11 +15469,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 1, 39, 253);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg21".
      */
-    public void testAvg21() throws IOException, InterruptedException {
+    /*public void testAvg21() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg21");
 
         setToDefault();
@@ -15492,11 +15496,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 1, 39, 253);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg22".
      */
-    public void testAvg22() throws IOException, InterruptedException {
+    /*public void testAvg22() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg22");
 
         setToDefault();
@@ -15518,11 +15523,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 1, 39, 253);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg23".
      */
-    public void testAvg23() throws IOException, InterruptedException {
+    /*public void testAvg23() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg23");
 
         setToDefault();
@@ -15534,10 +15540,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         inputs.add(TestUtils.avg_images_path + "testAvg23/IMG_20180520_111250_2.jpg");
         inputs.add(TestUtils.avg_images_path + "testAvg23/IMG_20180520_111250_3.jpg");
         // only test 4 images, to reflect latest behaviour that we take 4 images for this ISO
-        /*inputs.add(TestUtils.avg_images_path + "testAvg23/IMG_20180520_111250_4.jpg");
-        inputs.add(TestUtils.avg_images_path + "testAvg23/IMG_20180520_111250_5.jpg");
-        inputs.add(TestUtils.avg_images_path + "testAvg23/IMG_20180520_111250_6.jpg");
-        inputs.add(TestUtils.avg_images_path + "testAvg23/IMG_20180520_111250_7.jpg");*/
+        //inputs.add(TestUtils.avg_images_path + "testAvg23/IMG_20180520_111250_4.jpg");
+        //inputs.add(TestUtils.avg_images_path + "testAvg23/IMG_20180520_111250_5.jpg");
+        //inputs.add(TestUtils.avg_images_path + "testAvg23/IMG_20180520_111250_6.jpg");
+        //inputs.add(TestUtils.avg_images_path + "testAvg23/IMG_20180520_111250_7.jpg");
 
         TestUtils.HistogramDetails hdrHistogramDetails = subTestAvg(inputs, "testAvg23_output.jpg", 1044, 1000000000L/10, 1.0f, new TestUtils.TestAvgCallback() {
             @Override
@@ -15587,11 +15593,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 0, 81, 251);
         //checkHistogramDetails(hdrHistogramDetails, 0, 80, 255);
         checkHistogramDetails(hdrHistogramDetails, 0, 83, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg24".
      */
-    public void testAvg24() throws IOException, InterruptedException {
+    /*public void testAvg24() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg24");
 
         setToDefault();
@@ -15614,11 +15621,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 0, 86, 255);
         //checkHistogramDetails(hdrHistogramDetails, 0, 80, 254);
         checkHistogramDetails(hdrHistogramDetails, 0, 56, 254);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg25".
      */
-    public void testAvg25() throws IOException, InterruptedException {
+    /*public void testAvg25() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg25");
 
         setToDefault();
@@ -15638,11 +15646,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 1, 39, 253);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg26".
      */
-    public void testAvg26() throws IOException, InterruptedException {
+    /*public void testAvg26() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg26");
 
         setToDefault();
@@ -15660,8 +15669,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             @Override
             public void doneProcessAvg(int index) {
                 Log.d(TAG, "doneProcessAvg: " + index);
-                /*if( true )
-                    return;*/
+                //if( true )
+                //    return;
                 if( index == 1 ) {
                     int [] exp_offsets_x = {0, 0, 0};
                     int [] exp_offsets_y = {0, 0, 0};
@@ -15684,11 +15693,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 1, 39, 253);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg27".
      */
-    public void testAvg27() throws IOException, InterruptedException {
+    /*public void testAvg27() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg27");
 
         setToDefault();
@@ -15706,11 +15716,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 1, 39, 253);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg28".
      */
-    public void testAvg28() throws IOException, InterruptedException {
+    /*public void testAvg28() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg28");
 
         setToDefault();
@@ -15740,11 +15751,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 0, 18, 255);
         //checkHistogramDetails(hdrHistogramDetails, 0, 8, 255);
         checkHistogramDetails(hdrHistogramDetails, 0, 13, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg29".
      */
-    public void testAvg29() throws IOException, InterruptedException {
+    /*public void testAvg29() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg29");
 
         setToDefault();
@@ -15773,11 +15785,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         //checkHistogramDetails(hdrHistogramDetails, 88, 127, 255);
         //checkHistogramDetails(hdrHistogramDetails, 92, 134, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg30".
      */
-    public void testAvg30() throws IOException, InterruptedException {
+    /*public void testAvg30() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg30");
 
         setToDefault();
@@ -15819,11 +15832,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 0, 134, 254);
         //checkHistogramDetails(hdrHistogramDetails, 0, 144, 254);
         checkHistogramDetails(hdrHistogramDetails, 0, 107, 254);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg31".
      */
-    public void testAvg31() throws IOException, InterruptedException {
+    /*public void testAvg31() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg31");
 
         setToDefault();
@@ -15854,11 +15868,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 0, 24, 255);
         //checkHistogramDetails(hdrHistogramDetails, 0, 9, 255);
         checkHistogramDetails(hdrHistogramDetails, 0, 13, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg32".
      */
-    public void testAvg32() throws IOException, InterruptedException {
+    /*public void testAvg32() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg32");
 
         setToDefault();
@@ -15887,11 +15902,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 0, 13, 255);
         //checkHistogramDetails(hdrHistogramDetails, 0, 36, 255);
         checkHistogramDetails(hdrHistogramDetails, 0, 61, 254);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg33".
      */
-    public void testAvg33() throws IOException, InterruptedException {
+    /*public void testAvg33() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg33");
 
         setToDefault();
@@ -15921,11 +15937,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 81, 255);
         checkHistogramDetails(hdrHistogramDetails, 0, 63, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg34".
      */
-    public void testAvg34() throws IOException, InterruptedException {
+    /*public void testAvg34() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg34");
 
         setToDefault();
@@ -15947,11 +15964,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 0, 108, 255);
         //checkHistogramDetails(hdrHistogramDetails, 0, 114, 254);
         checkHistogramDetails(hdrHistogramDetails, 0, 103, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg35".
      */
-    public void testAvg35() throws IOException, InterruptedException {
+    /*public void testAvg35() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg35");
 
         setToDefault();
@@ -15971,11 +15989,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 165, 247);
         checkHistogramDetails(hdrHistogramDetails, 0, 169, 248);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg36".
      */
-    public void testAvg36() throws IOException, InterruptedException {
+    /*public void testAvg36() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg36");
 
         setToDefault();
@@ -15987,10 +16006,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         inputs.add(TestUtils.avg_images_path + "testAvg36/IMG_20180709_114831_2.jpg");
         inputs.add(TestUtils.avg_images_path + "testAvg36/IMG_20180709_114831_3.jpg");
         // only test 4 images, to reflect latest behaviour that we take 4 images for this ISO/exposure time
-        /*inputs.add(TestUtils.avg_images_path + "testAvg36/IMG_20180709_114831_4.jpg");
-        inputs.add(TestUtils.avg_images_path + "testAvg36/IMG_20180709_114831_5.jpg");
-        inputs.add(TestUtils.avg_images_path + "testAvg36/IMG_20180709_114831_6.jpg");
-        inputs.add(TestUtils.avg_images_path + "testAvg36/IMG_20180709_114831_7.jpg");*/
+        //inputs.add(TestUtils.avg_images_path + "testAvg36/IMG_20180709_114831_4.jpg");
+        //inputs.add(TestUtils.avg_images_path + "testAvg36/IMG_20180709_114831_5.jpg");
+        //inputs.add(TestUtils.avg_images_path + "testAvg36/IMG_20180709_114831_6.jpg");
+        //inputs.add(TestUtils.avg_images_path + "testAvg36/IMG_20180709_114831_7.jpg");
 
         TestUtils.HistogramDetails hdrHistogramDetails = subTestAvg(inputs, "testAvg36_output.jpg", 752, 1000000000L/10, 1.0f, new TestUtils.TestAvgCallback() {
             @Override
@@ -16010,11 +16029,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 86, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg37".
      */
-    public void testAvg37() throws IOException, InterruptedException {
+    /*public void testAvg37() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg37");
 
         setToDefault();
@@ -16039,11 +16059,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 0, 125, 255);
         //checkHistogramDetails(hdrHistogramDetails, 0, 94, 255);
         checkHistogramDetails(hdrHistogramDetails, 6, 94, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg38".
      */
-    public void testAvg38() throws IOException, InterruptedException {
+    /*public void testAvg38() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg38");
 
         setToDefault();
@@ -16066,11 +16087,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
                 Log.d(TAG, "doneProcessAvg: " + index);
             }
         });
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg39".
      */
-    public void testAvg39() throws IOException, InterruptedException {
+    /*public void testAvg39() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg39");
 
         setToDefault();
@@ -16100,11 +16122,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 64, 255);
         checkHistogramDetails(hdrHistogramDetails, 0, 25, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg40".
      */
-    public void testAvg40() throws IOException, InterruptedException {
+    /*public void testAvg40() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg40");
 
         setToDefault();
@@ -16135,11 +16158,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 0, 19, 255);
         //checkHistogramDetails(hdrHistogramDetails, 0, 50, 255);
         checkHistogramDetails(hdrHistogramDetails, 0, 67, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg41".
      */
-    public void testAvg41() throws IOException, InterruptedException {
+    /*public void testAvg41() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg41");
 
         setToDefault();
@@ -16170,11 +16194,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         //checkHistogramDetails(hdrHistogramDetails, 0, 49, 255);
         //checkHistogramDetails(hdrHistogramDetails, 0, 37, 255);
         checkHistogramDetails(hdrHistogramDetails, 0, 59, 254);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg42".
      */
-    public void testAvg42() throws IOException, InterruptedException {
+    /*public void testAvg42() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg42");
 
         setToDefault();
@@ -16194,11 +16219,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 67, 254);
         checkHistogramDetails(hdrHistogramDetails, 0, 61, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg43".
      */
-    public void testAvg43() throws IOException, InterruptedException {
+    /*public void testAvg43() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg43");
 
         setToDefault();
@@ -16217,11 +16243,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         checkHistogramDetails(hdrHistogramDetails, 0, 69, 253);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg44".
      */
-    public void testAvg44() throws IOException, InterruptedException {
+    /*public void testAvg44() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg44");
 
         setToDefault();
@@ -16240,11 +16267,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         checkHistogramDetails(hdrHistogramDetails, 0, 75, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg45".
      */
-    public void testAvg45() throws IOException, InterruptedException {
+    /*public void testAvg45() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg45");
 
         setToDefault();
@@ -16263,11 +16291,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 75, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg46".
      */
-    public void testAvg46() throws IOException, InterruptedException {
+    /*public void testAvg46() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg46");
 
         setToDefault();
@@ -16291,11 +16320,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         checkHistogramDetails(hdrHistogramDetails, 0, 30, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg47".
      */
-    public void testAvg47() throws IOException, InterruptedException {
+    /*public void testAvg47() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg47");
 
         setToDefault();
@@ -16315,11 +16345,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 30, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg48".
      */
-    public void testAvg48() throws IOException, InterruptedException {
+    /*public void testAvg48() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg48");
 
         setToDefault();
@@ -16343,11 +16374,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 30, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg49".
      */
-    public void testAvg49() throws IOException, InterruptedException {
+    /*public void testAvg49() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg49");
 
         setToDefault();
@@ -16371,11 +16403,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 30, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg50".
      */
-    public void testAvg50() throws IOException, InterruptedException {
+    /*public void testAvg50() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg50");
 
         setToDefault();
@@ -16395,11 +16428,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         checkHistogramDetails(hdrHistogramDetails, 0, 91, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg51".
      */
-    public void testAvg51() throws IOException, InterruptedException {
+    /*public void testAvg51() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg51");
 
         setToDefault();
@@ -16434,11 +16468,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 91, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvg52".
      */
-    public void testAvg52() throws IOException, InterruptedException {
+    /*public void testAvg52() throws IOException, InterruptedException {
         Log.d(TAG, "testAvg52");
 
         setToDefault();
@@ -16457,13 +16492,14 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 0, 91, 255);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests Avg algorithm on test samples "testAvgtemp".
      *  Used for one-off testing, or to recreate NR images from the base exposures to test an updated alorithm.
      *  The test images should be copied to the test device into DCIM/testOpenCamera/testdata/hdrsamples/testAvgtemp/ .
      */
-    public void testAvgtemp() throws IOException, InterruptedException {
+    /*public void testAvgtemp() throws IOException, InterruptedException {
         Log.d(TAG, "testAvgtemp");
 
         setToDefault();
@@ -16471,14 +16507,14 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         // list assets
         List<String> inputs = new ArrayList<>();
         inputs.add(TestUtils.avg_images_path + "testAvgtemp/input0.png");
-        /*inputs.add(TestUtils.avg_images_path + "testAvgtemp/input0.jpg");
-        inputs.add(TestUtils.avg_images_path + "testAvgtemp/input1.jpg");
-        inputs.add(TestUtils.avg_images_path + "testAvgtemp/input2.jpg");
-        inputs.add(TestUtils.avg_images_path + "testAvgtemp/input3.jpg");*/
-        /*inputs.add(TestUtils.avg_images_path + "testAvgtemp/input4.jpg");
-        inputs.add(TestUtils.avg_images_path + "testAvgtemp/input5.jpg");
-        inputs.add(TestUtils.avg_images_path + "testAvgtemp/input6.jpg");
-        inputs.add(TestUtils.avg_images_path + "testAvgtemp/input7.jpg");*/
+        //inputs.add(TestUtils.avg_images_path + "testAvgtemp/input0.jpg");
+        //inputs.add(TestUtils.avg_images_path + "testAvgtemp/input1.jpg");
+        //inputs.add(TestUtils.avg_images_path + "testAvgtemp/input2.jpg");
+        //inputs.add(TestUtils.avg_images_path + "testAvgtemp/input3.jpg");*
+        //inputs.add(TestUtils.avg_images_path + "testAvgtemp/input4.jpg");
+        //inputs.add(TestUtils.avg_images_path + "testAvgtemp/input5.jpg");
+        //inputs.add(TestUtils.avg_images_path + "testAvgtemp/input6.jpg");
+        //inputs.add(TestUtils.avg_images_path + "testAvgtemp/input7.jpg");
 
         TestUtils.HistogramDetails hdrHistogramDetails = subTestAvg(inputs, "testAvgtemp_output.jpg", 250, 1000000000L/33, 1.0f, new TestUtils.TestAvgCallback() {
             @Override
@@ -16488,7 +16524,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         });
 
         //checkHistogramDetails(hdrHistogramDetails, 1, 39, 253);
-    }
+    }*/
 
     // moved to InstrumentedTest
     /*private TestUtils.HistogramDetails subTestLogProfile(String image_path, String output_name) throws IOException, InterruptedException {
@@ -16675,10 +16711,11 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         TestUtils.subTestPanorama(mActivity, inputs, output_name, gyro_debug_info_filename, panorama_pics_per_screen, camera_angle_x, camera_angle_y, gyro_tol_degrees);
     }
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanoramaWhite".
      *  This tests that auto-alignment fails gracefully if we can't find any matches.
      */
-    public void testPanoramaWhite() throws IOException, InterruptedException {
+    /*public void testPanoramaWhite() throws IOException, InterruptedException {
         Log.d(TAG, "testPanoramaWhite");
 
         setToDefault();
@@ -16694,11 +16731,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         String output_name = "testPanoramaWhite_output.jpg";
 
         subTestPanorama(inputs, output_name, null, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 2.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama1".
      */
-    public void testPanorama1() throws IOException, InterruptedException {
+    /*public void testPanorama1() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama1");
 
         setToDefault();
@@ -16718,11 +16756,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         String output_name = "testPanorama1_output.jpg";
 
         subTestPanorama(inputs, output_name, null, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 2.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama2".
      */
-    public void testPanorama2() throws IOException, InterruptedException {
+    /*public void testPanorama2() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama2");
 
         setToDefault();
@@ -16730,16 +16769,16 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         // list assets
         List<String> inputs = new ArrayList<>();
 
-        /*final float panorama_pics_per_screen = 1.0f;
+        //final float panorama_pics_per_screen = 1.0f;
         //inputs.add(TestUtils.panorama_images_path + "testPanorama2xxx/input0.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama2xxx/input1.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama2xxx/input2.jpg");*/
-        /*final float panorama_pics_per_screen = 2.0f;
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama2xxx/input1.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama2xxx/input2.jpg");
+        //final float panorama_pics_per_screen = 2.0f;
         //inputs.add(TestUtils.panorama_images_path + "testPanorama1/input0.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama1/input1.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama1/input2.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama1/input3.jpg");
-        String output_name = "testPanorama1_output.jpg";*/
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama1/input1.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama1/input2.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama1/input3.jpg");
+        //String output_name = "testPanorama1_output.jpg";
         float panorama_pics_per_screen = 4.0f;
         inputs.add(TestUtils.panorama_images_path + "testPanorama2/input0.jpg");
         inputs.add(TestUtils.panorama_images_path + "testPanorama2/input1.jpg");
@@ -16754,11 +16793,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         panorama_pics_per_screen *= (float)(50.282097/52.26029);
 
         subTestPanorama(inputs, output_name, null, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 2.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama3".
      */
-    public void testPanorama3() throws IOException, InterruptedException {
+    /*public void testPanorama3() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama3");
 
         setToDefault();
@@ -16785,12 +16825,13 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         panorama_pics_per_screen *= (float)(50.282097/52.26029);
 
         subTestPanorama(inputs, output_name, null, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama3", with panorama_pics_per_screen set
      *  to 4.0.
      */
-    public void testPanorama3_picsperscreen2() throws IOException, InterruptedException {
+    /*public void testPanorama3_picsperscreen2() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama3_picsperscreen2");
 
         setToDefault();
@@ -16817,11 +16858,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         panorama_pics_per_screen *= (float)(50.282097/52.26029);
 
         subTestPanorama(inputs, output_name, null, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama4".
      */
-    public void testPanorama4() throws IOException, InterruptedException {
+    /*public void testPanorama4() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama4");
 
         setToDefault();
@@ -16846,11 +16888,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         panorama_pics_per_screen *= (float)(50.282097/52.26029);
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama5".
      */
-    public void testPanorama5() throws IOException, InterruptedException {
+    /*public void testPanorama5() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama5");
 
         setToDefault();
@@ -16875,11 +16918,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         panorama_pics_per_screen *= (float)(50.282097/52.26029);
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 0.5f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama6".
      */
-    public void testPanorama6() throws IOException, InterruptedException {
+    /*public void testPanorama6() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama6");
 
         setToDefault();
@@ -16904,11 +16948,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         panorama_pics_per_screen *= (float)(50.282097/52.26029);
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 0.5f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama7".
      */
-    public void testPanorama7() throws IOException, InterruptedException {
+    /*public void testPanorama7() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama7");
 
         setToDefault();
@@ -16934,11 +16979,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         panorama_pics_per_screen *= (float)(50.282097/52.26029);
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 0.5f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama8".
      */
-    public void testPanorama8() throws IOException, InterruptedException {
+    /*public void testPanorama8() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama8");
 
         setToDefault();
@@ -16959,11 +17005,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         panorama_pics_per_screen *= (float)(50.282097/52.26029);
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 0.5f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama9".
      */
-    public void testPanorama9() throws IOException, InterruptedException {
+    /*public void testPanorama9() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama9");
 
         setToDefault();
@@ -16989,11 +17036,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 0.5f);
 
         Thread.sleep(1000); // need to wait for debug images to be saved/broadcast?
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama10".
      */
-    public void testPanorama10() throws IOException, InterruptedException {
+    /*public void testPanorama10() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama10");
 
         setToDefault();
@@ -17024,11 +17072,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         panorama_pics_per_screen *= (float)(50.282097/50.44399);
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 0.5f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama11".
      */
-    public void testPanorama11() throws IOException, InterruptedException {
+    /*public void testPanorama11() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama11");
 
         setToDefault();
@@ -17052,11 +17101,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         panorama_pics_per_screen *= (float)(50.282097/50.44399);
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 0.5f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama12".
      */
-    public void testPanorama12() throws IOException, InterruptedException {
+    /*public void testPanorama12() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama12");
 
         setToDefault();
@@ -17083,11 +17133,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         panorama_pics_per_screen *= (float)(50.282097/50.44399);
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 0.5f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama13".
      */
-    public void testPanorama13() throws IOException, InterruptedException {
+    /*public void testPanorama13() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama13");
 
         setToDefault();
@@ -17112,11 +17163,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 50.282097f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 0.5f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama14".
      */
-    public void testPanorama14() throws IOException, InterruptedException {
+    /*public void testPanorama14() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama14");
 
         setToDefault();
@@ -17142,11 +17194,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 50.282097f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 0.5f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama15".
      */
-    public void testPanorama15() throws IOException, InterruptedException {
+    /*public void testPanorama15() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama15");
 
         setToDefault();
@@ -17172,11 +17225,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 50.282097f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 0.5f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama16".
      */
-    public void testPanorama16() throws IOException, InterruptedException {
+    /*public void testPanorama16() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama16");
 
         setToDefault();
@@ -17202,11 +17256,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 50.282097f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 0.5f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama17".
      */
-    public void testPanorama17() throws IOException, InterruptedException {
+    /*public void testPanorama17() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama17");
 
         setToDefault();
@@ -17232,11 +17287,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 50.282097f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 0.5f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama18".
      */
-    public void testPanorama18() throws IOException, InterruptedException {
+    /*public void testPanorama18() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama18");
 
         setToDefault();
@@ -17262,11 +17318,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 50.282097f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 0.5f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama19".
      */
-    public void testPanorama19() throws IOException, InterruptedException {
+    /*public void testPanorama19() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama19");
 
         setToDefault();
@@ -17292,11 +17349,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 50.282097f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama20".
      */
-    public void testPanorama20() throws IOException, InterruptedException {
+    /*public void testPanorama20() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama20");
 
         setToDefault();
@@ -17322,11 +17380,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 50.282097f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 0.5f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama21".
      */
-    public void testPanorama21() throws IOException, InterruptedException {
+    /*public void testPanorama21() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama21");
 
         setToDefault();
@@ -17352,11 +17411,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 50.282097f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 0.5f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama22".
      */
-    public void testPanorama22() throws IOException, InterruptedException {
+    /*public void testPanorama22() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama22");
 
         setToDefault();
@@ -17379,11 +17439,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 50.282097f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama23".
      */
-    public void testPanorama23() throws IOException, InterruptedException {
+    /*public void testPanorama23() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama23");
 
         setToDefault();
@@ -17403,11 +17464,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 50.282097f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama24".
      */
-    public void testPanorama24() throws IOException, InterruptedException {
+    /*public void testPanorama24() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama24");
 
         setToDefault();
@@ -17433,11 +17495,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 47.44656f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama25".
      */
-    public void testPanorama25() throws IOException, InterruptedException {
+    /*public void testPanorama25() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama25");
 
         setToDefault();
@@ -17461,11 +17524,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 50.282097f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama26".
      */
-    public void testPanorama26() throws IOException, InterruptedException {
+    /*public void testPanorama26() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama26");
 
         setToDefault();
@@ -17488,11 +17552,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 50.282097f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama27".
      */
-    public void testPanorama27() throws IOException, InterruptedException {
+    /*public void testPanorama27() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama27");
 
         setToDefault();
@@ -17515,11 +17580,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 50.282097f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama28".
      */
-    public void testPanorama28() throws IOException, InterruptedException {
+    /*public void testPanorama28() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama28");
 
         setToDefault();
@@ -17529,16 +17595,16 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         float panorama_pics_per_screen = 3.33333f;
         // right-to-left:
-        /*inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_9.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_8.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_7.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_6.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_5.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_4.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_3.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_2.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_1.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_0.jpg");*/
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_9.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_8.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_7.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_6.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_5.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_4.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_3.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_2.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_1.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_0.jpg");
         // converted from original JPEGs to PNG using Nokia 8:
         inputs.add(TestUtils.panorama_images_path + "testPanorama28/input_bitmap_0.png");
         inputs.add(TestUtils.panorama_images_path + "testPanorama28/input_bitmap_1.png");
@@ -17557,14 +17623,15 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 50.04736f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama28", but with a nbnq similar set of
      *  input images. Instead of converting the original JPEGs to PNG on Nokia 8, this was done on
      *  the Samsung Galaxy S10e, which gives small differences, but enough to show up potential
      *  stability issues.
      */
-    public void testPanorama28_galaxys10e() throws IOException, InterruptedException {
+    /*public void testPanorama28_galaxys10e() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama28_galaxys10e");
 
         setToDefault();
@@ -17574,16 +17641,16 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         float panorama_pics_per_screen = 3.33333f;
         // right-to-left:
-        /*inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_9.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_8.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_7.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_6.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_5.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_4.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_3.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_2.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_1.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_0.jpg");*/
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_9.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_8.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_7.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_6.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_5.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_4.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_3.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_2.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_1.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama28/IMG_20190725_134756_0.jpg");
         // converted from original JPEGs to PNG using Samsung Galaxy S10e:
         inputs.add(TestUtils.panorama_images_path + "testPanorama28/galaxys10e_input_bitmap_0.png");
         inputs.add(TestUtils.panorama_images_path + "testPanorama28/galaxys10e_input_bitmap_1.png");
@@ -17602,11 +17669,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 50.04736f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama29".
      */
-    public void testPanorama29() throws IOException, InterruptedException {
+    /*public void testPanorama29() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama29");
 
         setToDefault();
@@ -17633,11 +17701,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 49.88347f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama30".
      */
-    public void testPanorama30() throws IOException, InterruptedException {
+    /*public void testPanorama30() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama30");
 
         setToDefault();
@@ -17646,16 +17715,16 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         List<String> inputs = new ArrayList<>();
 
         float panorama_pics_per_screen = 3.33333f;
-        /*inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_0.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_1.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_2.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_3.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_4.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_5.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_6.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_7.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_8.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_9.jpg");*/
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_0.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_1.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_2.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_3.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_4.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_5.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_6.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_7.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_8.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_9.jpg");
         // converted from original JPEGs to PNG using Nokia 8:
         inputs.add(TestUtils.panorama_images_path + "testPanorama30/nokia8_input_bitmap_0.png");
         inputs.add(TestUtils.panorama_images_path + "testPanorama30/nokia8_input_bitmap_1.png");
@@ -17675,14 +17744,15 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 50.04736f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama30", but with a nbnq similar set of
      *  input images. Instead of converting the original JPEGs to PNG on Nokia 8, this was done on
      *  the Samsung Galaxy S10e, which gives small differences, but enough to show up potential
      *  stability issues.
      */
-    public void testPanorama30_galaxys10e() throws IOException, InterruptedException {
+    /*public void testPanorama30_galaxys10e() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama30_galaxys10e");
 
         setToDefault();
@@ -17691,16 +17761,16 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         List<String> inputs = new ArrayList<>();
 
         float panorama_pics_per_screen = 3.33333f;
-        /*inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_0.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_1.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_2.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_3.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_4.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_5.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_6.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_7.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_8.jpg");
-        inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_9.jpg");*/
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_0.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_1.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_2.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_3.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_4.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_5.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_6.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_7.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_8.jpg");
+        //inputs.add(TestUtils.panorama_images_path + "testPanorama30/IMG_20190723_142934_9.jpg");
         // converted from original JPEGs to PNG using Samsung Galaxy S10e:
         inputs.add(TestUtils.panorama_images_path + "testPanorama30/galaxys10e_input_bitmap_0.png");
         inputs.add(TestUtils.panorama_images_path + "testPanorama30/galaxys10e_input_bitmap_1.png");
@@ -17720,11 +17790,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 50.04736f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama31".
      */
-    public void testPanorama31() throws IOException, InterruptedException {
+    /*public void testPanorama31() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama31");
 
         setToDefault();
@@ -17747,11 +17818,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 47.44656f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama3".
      */
-    public void testPanorama32() throws IOException, InterruptedException {
+    /*public void testPanorama32() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama32");
 
         setToDefault();
@@ -17776,11 +17848,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 45.0f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama33".
      */
-    public void testPanorama33() throws IOException, InterruptedException {
+    /*public void testPanorama33() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama33");
 
         setToDefault();
@@ -17802,11 +17875,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 49.88347f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama34".
      */
-    public void testPanorama34() throws IOException, InterruptedException {
+    /*public void testPanorama34() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama34");
 
         setToDefault();
@@ -17833,11 +17907,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 47.298824f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama35".
      */
-    public void testPanorama35() throws IOException, InterruptedException {
+    /*public void testPanorama35() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama35");
 
         setToDefault();
@@ -17863,11 +17938,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 41.401073f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama36".
      */
-    public void testPanorama36() throws IOException, InterruptedException {
+    /*public void testPanorama36() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama36");
 
         setToDefault();
@@ -17891,11 +17967,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 81.008804f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama37".
      */
-    public void testPanorama37() throws IOException, InterruptedException {
+    /*public void testPanorama37() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama37");
 
         setToDefault();
@@ -17921,11 +17998,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 50.04736f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests panorama algorithm on test samples "testPanorama38".
      */
-    public void testPanorama38() throws IOException, InterruptedException {
+    /*public void testPanorama38() throws IOException, InterruptedException {
         Log.d(TAG, "testPanorama38");
 
         setToDefault();
@@ -17951,5 +18029,5 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         float camera_angle_y = 50.04736f;
 
         subTestPanorama(inputs, output_name, gyro_name, panorama_pics_per_screen, camera_angle_x, camera_angle_y, 1.0f);
-    }
+    }*/
 }
