@@ -11113,6 +11113,58 @@ public class InstrumentedTest {
         subTestTakePhoto(false, false, true, true, false, false, true, true);
     }
 
+    /** Test taking multiple RAW photos.
+     */
+    @Category(PhotoCamera2Tests.class)
+    @Test
+    public void testTakePhotoRawMulti() {
+        Log.d(TAG, "testTakePhotoRawMulti");
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsRaw()) ) {
+            Log.d(TAG, "test requires RAW");
+            return;
+        }
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.RawPreferenceKey, "preference_raw_yes");
+            editor.apply();
+        });
+        updateForSettings();
+
+        // count initial files in folder
+        int n_files = getNFiles();
+        Log.d(TAG, "n_files at start: " + n_files);
+
+        int start_count = getActivityValue(activity -> activity.getPreview().count_cameraTakePicture);
+        final int n_photos = 5;
+        for(int i=0;i<n_photos;i++) {
+            final int i_f = i;
+            mActivityRule.getScenario().onActivity(activity -> {
+                View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+                Log.d(TAG, "about to click take photo count: " + i_f);
+                clickView(takePhotoButton);
+            });
+            Log.d(TAG, "wait until finished taking photo count: " + i);
+            waitForTakePhoto();
+            Log.d(TAG, "done taking photo count: " + i);
+            getInstrumentation().waitForIdleSync();
+
+            mActivityRule.getScenario().onActivity(activity -> {
+                /*int n_new_files = folder.listFiles().length - n_files;
+                Log.d(TAG, "n_new_files: " + n_new_files);
+                assertTrue(n_new_files == mPreview.count_cameraTakePicture - start_count);*/
+                assertEquals(i_f + 1, activity.getPreview().count_cameraTakePicture - start_count);
+            });
+        }
+
+        mActivityRule.getScenario().onActivity(MainActivity::waitUntilImageQueueEmpty);
+        int n_new_files = getNFiles() - n_files;
+        Log.d(TAG, "n_new_files: " + n_new_files);
+        assertEquals(n_new_files, 2 * n_photos); // if we fail here, be careful we haven't lost images (i.e., waitUntilImageQueueEmpty() returns before all images are saved)
+    }
+
     /** Test taking photo with DNG (RAW) only.
      */
     @Category(PhotoCamera2Tests.class)
@@ -12396,6 +12448,398 @@ public class InstrumentedTest {
         subTestTakePhoto(false, false, true, true, false, false, false, false);
     }
 
+    @Category(PhotoCamera2Tests.class)
+    @Test
+    public void testTakePhotoManualISOExposure() throws InterruptedException {
+        Log.d(TAG, "testTakePhotoManualISOExposure");
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().usingCamera2API()) ) {
+            Log.d(TAG, "test requires camera2 api");
+            return;
+        }
+        else if( !getActivityValue(activity -> activity.getPreview().supportsISORange()) ) {
+            Log.d(TAG, "test requires manual iso range");
+            return;
+        }
+
+        switchToISO(100);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View exposureButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure);
+            View exposureContainer = activity.findViewById(net.sourceforge.opencamera.R.id.manual_exposure_container);
+            assertEquals(exposureButton.getVisibility(), View.VISIBLE);
+            assertEquals(exposureContainer.getVisibility(), View.GONE);
+
+            clickView(exposureButton);
+        });
+        mActivityRule.getScenario().onActivity(activity -> {
+            View exposureButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure);
+            View exposureContainer = activity.findViewById(net.sourceforge.opencamera.R.id.manual_exposure_container);
+            //SeekBar isoSeekBar = activity.findViewById(net.sourceforge.opencamera.R.id.iso_seekbar);
+            //SeekBar exposureTimeSeekBar = activity.findViewById(net.sourceforge.opencamera.R.id.exposure_time_seekbar);
+            HorizontalWheelView isoWheel = activity.findViewById(net.sourceforge.opencamera.R.id.iso_wheel);
+            HorizontalWheelView exposureTimeWheel = activity.findViewById(net.sourceforge.opencamera.R.id.exposure_time_wheel);
+
+            assertEquals(exposureButton.getVisibility(), View.VISIBLE);
+            assertEquals(exposureContainer.getVisibility(), View.VISIBLE);
+            assertEquals(isoWheel.getVisibility(), View.VISIBLE);
+            assertEquals(exposureTimeWheel.getVisibility(), (activity.getPreview().supportsExposureTime() ? View.VISIBLE : View.GONE));
+        });
+        subTestISOButtonAvailability();
+
+        /*final int manual_n = 1000; // should match MainActivity.manual_n
+        assertTrue( isoSeekBar.getMax() == manual_n );
+        if( mPreview.supportsExposureTime() )
+            assertTrue( exposureTimeSeekBar.getMax() == manual_n );*/
+
+        Log.d(TAG, "change ISO to min");
+        mActivityRule.getScenario().onActivity(activity -> {
+            HorizontalWheelView isoWheel = activity.findViewById(net.sourceforge.opencamera.R.id.iso_wheel);
+            isoWheel.setProgress(0);
+        });
+        getInstrumentation().waitForIdleSync();
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertEquals(activity.getPreview().getCameraController().getISO(), activity.getPreview().getMinimumISO());
+        });
+
+        if( getActivityValue(activity -> activity.getPreview().supportsExposureTime()) ) {
+            Log.d(TAG, "change exposure time to min");
+            mActivityRule.getScenario().onActivity(activity -> {
+                HorizontalWheelView exposureTimeWheel = activity.findViewById(net.sourceforge.opencamera.R.id.exposure_time_wheel);
+                exposureTimeWheel.setProgress(0);
+            });
+            getInstrumentation().waitForIdleSync();
+            mActivityRule.getScenario().onActivity(activity -> {
+                assertEquals(activity.getPreview().getCameraController().getISO(), activity.getPreview().getMinimumISO());
+                assertEquals(activity.getPreview().getCameraController().getExposureTime(), activity.getPreview().getMinimumExposureTime());
+            });
+        }
+
+        Log.d(TAG, "camera_controller ISO: " + getActivityValue(activity -> activity.getPreview().getCameraController().getISO()));
+        Log.d(TAG, "change ISO to max");
+        mActivityRule.getScenario().onActivity(activity -> {
+            HorizontalWheelView isoWheel = activity.findViewById(net.sourceforge.opencamera.R.id.iso_wheel);
+            isoWheel.setProgress(isoWheel.getMax());
+        });
+        getInstrumentation().waitForIdleSync();
+        Log.d(TAG, "camera_controller ISO: " + getActivityValue(activity -> activity.getPreview().getCameraController().getISO()));
+        Log.d(TAG, "reported max ISO: " + getActivityValue(activity -> activity.getPreview().getMaximumISO()));
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertEquals(activity.getPreview().getCameraController().getISO(), activity.getPreview().getMaximumISO());
+        });
+
+        // n.b., currently don't test this on devices with long shutter times (e.g., OnePlus 3T)
+        if( getActivityValue(activity -> activity.getPreview().supportsExposureTime()) && getActivityValue(activity -> activity.getPreview().getMaximumExposureTime()) < 1000000000 ) {
+            Log.d(TAG, "change exposure time to max");
+            mActivityRule.getScenario().onActivity(activity -> {
+                HorizontalWheelView exposureTimeWheel = activity.findViewById(net.sourceforge.opencamera.R.id.exposure_time_wheel);
+                exposureTimeWheel.setProgress(exposureTimeWheel.getMax());
+            });
+            getInstrumentation().waitForIdleSync();
+            mActivityRule.getScenario().onActivity(activity -> {
+                assertEquals(activity.getPreview().getCameraController().getISO(), activity.getPreview().getMaximumISO());
+                assertEquals(activity.getPreview().getCameraController().getExposureTime(), activity.getPreview().getMaximumExposureTime());
+            });
+        }
+        else {
+            Log.d(TAG, "change exposure time to middle");
+            //mActivity.setProgressSeekbarExponential(exposureTimeSeekBar, mPreview.getMinimumExposureTime(), mPreview.getMaximumExposureTime(), 1000000000);
+            mActivityRule.getScenario().onActivity(activity -> {
+                HorizontalWheelView exposureTimeWheel = activity.findViewById(net.sourceforge.opencamera.R.id.exposure_time_wheel);
+                exposureTimeWheel.setProgress(exposureTimeWheel.getMax()/2);
+            });
+            getInstrumentation().waitForIdleSync();
+            mActivityRule.getScenario().onActivity(activity -> {
+                assertEquals(activity.getPreview().getCameraController().getISO(), activity.getPreview().getMaximumISO());
+                assertTrue( activity.getPreview().getCameraController().getExposureTime() != activity.getPreview().getMaximumExposureTime() );
+            });
+        }
+        long saved_exposure_time = getActivityValue(activity -> activity.getPreview().getCameraController().getExposureTime());
+
+        // test the exposure button clears and reopens without changing exposure level
+        mActivityRule.getScenario().onActivity(activity -> {
+            View exposureButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure);
+            clickView(exposureButton);
+        });
+        mActivityRule.getScenario().onActivity(activity -> {
+            View exposureButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure);
+            View exposureContainer = activity.findViewById(net.sourceforge.opencamera.R.id.manual_exposure_container);
+            assertEquals(exposureButton.getVisibility(), View.VISIBLE);
+            assertEquals(exposureContainer.getVisibility(), View.GONE);
+            clickView(exposureButton);
+        });
+        final long saved_exposure_time_f1 = saved_exposure_time;
+        mActivityRule.getScenario().onActivity(activity -> {
+            View exposureButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure);
+            View exposureContainer = activity.findViewById(net.sourceforge.opencamera.R.id.manual_exposure_container);
+            HorizontalWheelView isoWheel = activity.findViewById(net.sourceforge.opencamera.R.id.iso_wheel);
+            HorizontalWheelView exposureTimeWheel = activity.findViewById(net.sourceforge.opencamera.R.id.exposure_time_wheel);
+
+            assertEquals(exposureButton.getVisibility(), View.VISIBLE);
+            assertEquals(exposureContainer.getVisibility(), View.VISIBLE);
+            assertEquals(isoWheel.getVisibility(), View.VISIBLE);
+            assertEquals(exposureTimeWheel.getVisibility(), (activity.getPreview().supportsExposureTime() ? View.VISIBLE : View.GONE));
+            assertEquals(activity.getPreview().getCameraController().getISO(), activity.getPreview().getMaximumISO());
+            if( activity.getPreview().supportsExposureTime() )
+                assertEquals(activity.getPreview().getCameraController().getExposureTime(), saved_exposure_time_f1);
+        });
+
+        // test touch to focus clears the exposure controls
+        int [] gui_location = new int[2];
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.getPreview().getView().getLocationOnScreen(gui_location);
+        });
+        final int step_dist_c = 2;
+        final float scale = getActivityValue(activity -> activity.getResources().getDisplayMetrics().density);
+        final int offset_dist_c = (int) (80 * scale + 0.5f); // convert dps to pixels
+        final int step_count_c = 10;
+        drag(net.sourceforge.opencamera.R.id.preview, gui_location[0] + offset_dist_c + step_dist_c, gui_location[0] + offset_dist_c, gui_location[1] + offset_dist_c + step_dist_c, gui_location[1] + offset_dist_c, step_count_c);
+        mActivityRule.getScenario().onActivity(activity -> {
+            View exposureButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure);
+            View exposureContainer = activity.findViewById(net.sourceforge.opencamera.R.id.manual_exposure_container);
+            assertEquals(exposureButton.getVisibility(), View.VISIBLE);
+            assertEquals(exposureContainer.getVisibility(), View.GONE);
+            clickView(exposureButton);
+        });
+        final long saved_exposure_time_f2 = saved_exposure_time;
+        mActivityRule.getScenario().onActivity(activity -> {
+            View exposureButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure);
+            View exposureContainer = activity.findViewById(net.sourceforge.opencamera.R.id.manual_exposure_container);
+            HorizontalWheelView isoWheel = activity.findViewById(net.sourceforge.opencamera.R.id.iso_wheel);
+            HorizontalWheelView exposureTimeWheel = activity.findViewById(net.sourceforge.opencamera.R.id.exposure_time_wheel);
+            assertEquals(exposureButton.getVisibility(), View.VISIBLE);
+            assertEquals(exposureContainer.getVisibility(), View.VISIBLE);
+            assertEquals(isoWheel.getVisibility(), View.VISIBLE);
+            assertEquals(exposureTimeWheel.getVisibility(), (activity.getPreview().supportsExposureTime() ? View.VISIBLE : View.GONE));
+            assertEquals(activity.getPreview().getCameraController().getISO(), activity.getPreview().getMaximumISO());
+            if( activity.getPreview().supportsExposureTime() )
+                assertEquals(activity.getPreview().getCameraController().getExposureTime(), saved_exposure_time_f2);
+        });
+
+        // clear again so as to not interfere with take photo routine
+        drag(net.sourceforge.opencamera.R.id.preview, gui_location[0] + offset_dist_c + step_dist_c, gui_location[0] + offset_dist_c, gui_location[1] + offset_dist_c + step_dist_c, gui_location[1] + offset_dist_c, step_count_c);
+        mActivityRule.getScenario().onActivity(activity -> {
+            View exposureButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure);
+            View exposureContainer = activity.findViewById(net.sourceforge.opencamera.R.id.manual_exposure_container);
+            assertEquals(exposureButton.getVisibility(), View.VISIBLE);
+            assertEquals(exposureContainer.getVisibility(), View.GONE);
+        });
+
+        subTestTakePhoto(false, false, true, true, false, false, false, false);
+
+        if( getActivityValue(activity -> activity.getPreview().getCameraControllerManager().getNumberOfCameras()) > 1 ) {
+            Log.d(TAG, "switch camera");
+            int old_max = getActivityValue(activity -> activity.getPreview().getMaximumISO());
+            mActivityRule.getScenario().onActivity(activity -> {
+                View switchCameraButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_camera);
+                clickView(switchCameraButton);
+            });
+            waitUntilCameraOpened();
+
+            mActivityRule.getScenario().onActivity(activity -> {
+                View exposureButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure);
+                View exposureContainer = activity.findViewById(net.sourceforge.opencamera.R.id.manual_exposure_container);
+                assertEquals(exposureButton.getVisibility(), View.VISIBLE);
+                assertEquals(exposureContainer.getVisibility(), View.GONE);
+            });
+            // we use same ISO for all cameras, but if new camera has lower max, it should automatically reduce
+            mActivityRule.getScenario().onActivity(activity -> {
+                assertEquals(Math.min(old_max, activity.getPreview().getMaximumISO()), activity.getPreview().getCameraController().getISO());
+                if( activity.getPreview().supportsExposureTime() ) {
+                    Log.d(TAG, "exposure time: " + activity.getPreview().getCameraController().getExposureTime());
+                    Log.d(TAG, "min exposure time: " + activity.getPreview().getMinimumExposureTime());
+                    Log.d(TAG, "max exposure time: " + activity.getPreview().getMaximumExposureTime());
+                }
+            });
+            if( getActivityValue(activity -> activity.getPreview().supportsExposureTime()) ) {
+                if( saved_exposure_time < getActivityValue(activity -> activity.getPreview().getMinimumExposureTime()) )
+                    saved_exposure_time = getActivityValue(activity -> activity.getPreview().getMinimumExposureTime());
+                if( saved_exposure_time > getActivityValue(activity -> activity.getPreview().getMaximumExposureTime()) )
+                    saved_exposure_time = getActivityValue(activity -> activity.getPreview().getMaximumExposureTime());
+                final long saved_exposure_time_f = saved_exposure_time;
+                mActivityRule.getScenario().onActivity(activity -> {
+                    assertEquals(activity.getPreview().getCameraController().getExposureTime(), saved_exposure_time_f);
+                });
+            }
+
+            mActivityRule.getScenario().onActivity(activity -> {
+                View exposureButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure);
+                clickView(exposureButton);
+            });
+            final long saved_exposure_time_f = saved_exposure_time;
+            mActivityRule.getScenario().onActivity(activity -> {
+                View exposureButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure);
+                View exposureContainer = activity.findViewById(net.sourceforge.opencamera.R.id.manual_exposure_container);
+                HorizontalWheelView isoWheel = activity.findViewById(net.sourceforge.opencamera.R.id.iso_wheel);
+                HorizontalWheelView exposureTimeWheel = activity.findViewById(net.sourceforge.opencamera.R.id.exposure_time_wheel);
+                assertEquals(exposureButton.getVisibility(), View.VISIBLE);
+                assertEquals(exposureContainer.getVisibility(), View.VISIBLE);
+                assertEquals(isoWheel.getVisibility(), View.VISIBLE);
+                assertEquals(exposureTimeWheel.getVisibility(), (activity.getPreview().supportsExposureTime() ? View.VISIBLE : View.GONE));
+                assertEquals(Math.min(old_max, activity.getPreview().getMaximumISO()), activity.getPreview().getCameraController().getISO());
+                if( activity.getPreview().supportsExposureTime() )
+                    assertEquals(activity.getPreview().getCameraController().getExposureTime(), saved_exposure_time_f);
+            });
+        }
+    }
+
+    @Category(PhotoCamera2Tests.class)
+    @Test
+    public void testTakePhotoManualWB() throws InterruptedException {
+        Log.d(TAG, "testTakePhotoManualWB");
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().usingCamera2API()) ) {
+            Log.d(TAG, "test requires camera2 api");
+            return;
+        }
+        else if( !getActivityValue(activity -> activity.getPreview().supportsWhiteBalanceTemperature()) ) {
+            Log.d(TAG, "test requires manual white balance");
+            return;
+        }
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View exposureButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure);
+            View exposureContainer = activity.findViewById(net.sourceforge.opencamera.R.id.exposure_container);
+            View manualWBContainer = activity.findViewById(net.sourceforge.opencamera.R.id.manual_white_balance_container);
+            // check manual exposure icon is available
+            assertEquals(exposureButton.getVisibility(), View.VISIBLE);
+            // check exposure UI starts off closed
+            assertEquals(exposureContainer.getVisibility(), View.GONE);
+            assertEquals(manualWBContainer.getVisibility(), View.GONE);
+            assertEquals("auto", activity.getPreview().getCameraController().getWhiteBalance());
+        });
+
+        int initial_temperature = getActivityValue(activity -> activity.getPreview().getCameraController().getWhiteBalanceTemperature());
+        int initial_temperature_setting = getActivityValue(activity -> PreferenceManager.getDefaultSharedPreferences(activity).getInt(PreferenceKeys.WhiteBalanceTemperaturePreferenceKey, 5000));
+        assertEquals(initial_temperature, initial_temperature_setting);
+        //SeekBar white_balance_seek_bar = mActivity.findViewById(net.sourceforge.opencamera.R.id.white_balance_seekbar);
+        int initial_white_balance_seek_bar_pos = getActivityValue(activity -> {
+            HorizontalWheelView white_balance_wheel = activity.findViewById(net.sourceforge.opencamera.R.id.white_balance_wheel);
+            return white_balance_wheel.getProgress();
+        });
+
+        /*SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(mActivity);
+        SharedPreferences.Editor editor = settings.edit();
+        editor.putString(PreferenceKeys.getWhiteBalancePreferenceKey(), "manual");
+        editor.apply();
+        updateForSettings();*/
+
+        // simulate having changed this through popup view:
+        openPopupMenu();
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.WhiteBalancePreferenceKey, "manual");
+            editor.apply();
+            activity.getMainUI().getPopupView().switchToWhiteBalance("manual");
+        });
+        getInstrumentation().waitForIdleSync();
+
+        /*openPopupMenu();
+        // first need to open the white balance sub-menu
+        View wbButton = mActivity.getUIButton("TEST_WHITE_BALANCE");
+        assertTrue(wbButton != null);
+        ScrollView popupContainer = (ScrollView)mActivity.findViewById(net.sourceforge.opencamera.R.id.popup_container);
+        popupContainer.scrollTo(0, wbButton.getBottom());
+        this.getInstrumentation().waitForIdleSync();
+        Thread.sleep(1000);
+
+        clickView(wbButton);
+        Log.d(TAG, "clicked wb button");
+        // check popup still opened
+        assertTrue( mActivity.popupIsOpen() );
+
+        RadioButton manualWBButton = (RadioButton)mActivity.getUIButton("TEST_WHITE_BALANCE_manual");
+        assertTrue(manualWBButton != null);
+        assertTrue(!manualWBButton.isChecked());
+        clickView(manualWBButton);
+        Log.d(TAG, "clicked manual wb button");
+        // check popup still opened
+        assertTrue( mActivity.popupIsOpen() );
+        // check now selected
+        assertTrue(manualWBButton.isChecked());
+        */
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            // check we switched to manual mode
+            assertEquals("manual", activity.getPreview().getCameraController().getWhiteBalance());
+
+            // check exposure UI automatically opened
+            View exposureButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure);
+            View exposureContainer = activity.findViewById(net.sourceforge.opencamera.R.id.exposure_container);
+            View manualWBContainer = activity.findViewById(net.sourceforge.opencamera.R.id.manual_white_balance_container);
+            assertEquals(exposureButton.getVisibility(), View.VISIBLE);
+            assertEquals(exposureContainer.getVisibility(), View.VISIBLE);
+            assertEquals(manualWBContainer.getVisibility(), View.VISIBLE);
+
+            // check that the wb temperature has been updated, both in preferences, and the camera controller
+            int new_temperature = activity.getPreview().getCameraController().getWhiteBalanceTemperature();
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            int new_temperature_setting = settings.getInt(PreferenceKeys.WhiteBalanceTemperaturePreferenceKey, 5000);
+            assertEquals(new_temperature, new_temperature_setting);
+            Log.d(TAG, "initial_temperature: " + initial_temperature);
+            Log.d(TAG, "new_temperature: " + new_temperature);
+            assertTrue(new_temperature != initial_temperature);
+            // check we moved the wb slider too
+            HorizontalWheelView white_balance_wheel = activity.findViewById(net.sourceforge.opencamera.R.id.white_balance_wheel);
+            int new_white_balance_seek_bar_pos = white_balance_wheel.getProgress();
+            Log.d(TAG, "initial_white_balance_seek_bar_pos: " + initial_white_balance_seek_bar_pos);
+            Log.d(TAG, "new_white_balance_seek_bar_pos: " + new_white_balance_seek_bar_pos);
+            assertTrue(new_white_balance_seek_bar_pos != initial_white_balance_seek_bar_pos);
+
+            // close exposure UI
+            clickView(exposureButton);
+        });
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View exposureButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure);
+            View exposureContainer = activity.findViewById(net.sourceforge.opencamera.R.id.exposure_container);
+            View manualWBContainer = activity.findViewById(net.sourceforge.opencamera.R.id.manual_white_balance_container);
+            assertEquals(exposureButton.getVisibility(), View.VISIBLE);
+            assertEquals(exposureContainer.getVisibility(), View.GONE);
+            assertEquals(manualWBContainer.getVisibility(), View.GONE);
+        });
+
+        subTestTakePhoto(false, false, true, true, false, false, false, false);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View exposureButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure);
+            View exposureContainer = activity.findViewById(net.sourceforge.opencamera.R.id.exposure_container);
+            View manualWBContainer = activity.findViewById(net.sourceforge.opencamera.R.id.manual_white_balance_container);
+
+            assertEquals(exposureButton.getVisibility(), (activity.getPreview().supportsExposures() ? View.VISIBLE : View.GONE));
+            assertEquals(exposureContainer.getVisibility(), View.GONE);
+            assertEquals(manualWBContainer.getVisibility(), View.GONE);
+        });
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsExposures()) ) {
+            return;
+        }
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            // reopen exposure UI
+            View exposureButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure);
+            clickView(exposureButton);
+        });
+        subTestISOButtonAvailability();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View exposureButton = activity.findViewById(net.sourceforge.opencamera.R.id.exposure);
+            View exposureContainer = activity.findViewById(net.sourceforge.opencamera.R.id.exposure_container);
+            //SeekBar seekBar = activity.findViewById(net.sourceforge.opencamera.R.id.exposure_seekbar);
+            HorizontalWheelView exposure_wheel = activity.findViewById(net.sourceforge.opencamera.R.id.exposure_wheel);
+            View manualWBContainer = activity.findViewById(net.sourceforge.opencamera.R.id.manual_white_balance_container);
+            HorizontalWheelView white_balance_wheel = activity.findViewById(net.sourceforge.opencamera.R.id.white_balance_wheel);
+            assertEquals(exposureButton.getVisibility(), View.VISIBLE);
+            assertEquals(exposureContainer.getVisibility(), View.VISIBLE);
+            assertEquals(exposure_wheel.getVisibility(), View.VISIBLE);
+            assertEquals(manualWBContainer.getVisibility(), View.VISIBLE);
+            assertEquals(white_balance_wheel.getVisibility(), View.VISIBLE);
+        });
+    }
+
     @Category(PhotoTests.class)
     @Test
     public void testTakePhotoLockedLandscape() throws InterruptedException {
@@ -13501,6 +13945,98 @@ public class InstrumentedTest {
             Log.d(TAG, "test_capture_results: " + activity.getPreview().getCameraController().test_capture_results);
             assertEquals(1, activity.getPreview().getCameraController().test_capture_results);
         });
+    }
+
+    private void subTestTakePhotoContinuousBurst(boolean is_slow) throws InterruptedException {
+        Log.d(TAG, "subTestTakePhotoContinuousBurst");
+
+        // count initial files in folder
+        int n_files = getNFiles();
+        Log.d(TAG, "n_files at start: " + n_files);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            final View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            Log.d(TAG, "about to click take photo");
+            assertTrue(takePhotoButton.performLongClick());
+        });
+        getInstrumentation().waitForIdleSync();
+
+        Thread.sleep(3000);
+
+        mActivityRule.getScenario().onActivity(MainActivity::takePhotoButtonLongClickCancelled);
+        getInstrumentation().waitForIdleSync();
+
+        waitForTakePhoto();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            if( activity.getPreview().usingCamera2API() ) {
+                Log.d(TAG, "test_capture_results: " + activity.getPreview().getCameraController().test_capture_results);
+                assertEquals(1, activity.getPreview().getCameraController().test_capture_results);
+            }
+
+            assertFalse(activity.getApplicationInterface().getImageSaver().test_queue_blocked);
+        });
+
+        int n_new_files = getNFiles() - n_files;
+        Log.d(TAG, "n_new_files: " + n_new_files);
+        if( is_slow ) {
+            // with limited queue, won't be able to save as many files
+            assertTrue(n_new_files >= 3 && n_new_files <= 31);
+        }
+        else {
+            // at one photo per 100ms, should have approximately 30 - note that long press can take longer to kick in on some devices, e.g., OnePlus 3T
+            assertTrue(n_new_files >= 12 && n_new_files <= 31);
+        }
+
+        mActivityRule.getScenario().onActivity(MainActivity::waitUntilImageQueueEmpty);
+    }
+
+    /** Tests continuous burst.
+     *  Fails on Android emulator with Camera2 API, due to a serious camera error occurring for
+     *  fast burst with more than 5 images!
+     */
+    @Category(PhotoCamera2Tests.class)
+    @Test
+    public void testTakePhotoContinuousBurst() throws InterruptedException {
+        Log.d(TAG, "testTakePhotoContinuousBurst");
+
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.supportsFastBurst()) ) {
+            return;
+        }
+
+        subTestTakePhotoContinuousBurst(false);
+
+        Thread.sleep(1000);
+
+        // now take a regular photo
+        subTestTakePhoto(false, false, false, false, false, false, false, false);
+    }
+
+    /** Tests continuous burst, but with flags set for slow saving and shorter queue.
+     *  Fails on Android emulator with Camera2 API, due to a serious camera error occurring for
+     *  fast burst with more than 5 images!
+     */
+    @Category(PhotoCamera2Tests.class)
+    @Test
+    public void testTakePhotoContinuousBurstSlow() throws InterruptedException {
+        Log.d(TAG, "testTakePhotoContinuousBurstSlow");
+
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.supportsFastBurst()) ) {
+            return;
+        }
+
+        ImageSaver.test_small_queue_size = true;
+        mActivityRule.getScenario().onActivity(activity -> {
+            activity.getApplicationInterface().getImageSaver().test_slow_saving = true;
+        });
+        // need to restart for test_small_queue_size to take effect
+        restart();
+
+        subTestTakePhotoContinuousBurst(true);
     }
 
     private static void testExif(MainActivity activity, String file, Uri uri, boolean expect_device_tags, boolean expect_datetime, boolean expect_gps) {

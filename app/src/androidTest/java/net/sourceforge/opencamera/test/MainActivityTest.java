@@ -19,7 +19,7 @@ import net.sourceforge.opencamera.TestUtils;
 //import net.sourceforge.opencamera.cameracontroller.CameraController2;
 import net.sourceforge.opencamera.HDRProcessor;
 import net.sourceforge.opencamera.HDRProcessorException;
-import net.sourceforge.opencamera.ImageSaver;
+//import net.sourceforge.opencamera.ImageSaver;
 import net.sourceforge.opencamera.MainActivity;
 //import net.sourceforge.opencamera.MyApplicationInterface;
 import net.sourceforge.opencamera.PreferenceKeys;
@@ -30,7 +30,7 @@ import net.sourceforge.opencamera.cameracontroller.CameraController;
 import net.sourceforge.opencamera.preview.Preview;
 import net.sourceforge.opencamera.ui.DrawPreview;
 import net.sourceforge.opencamera.ui.FolderChooserDialog;
-import net.sourceforge.opencamera.ui.HorizontalWheelView;
+//import net.sourceforge.opencamera.ui.HorizontalWheelView;
 //import net.sourceforge.opencamera.ui.MainUI;
 import net.sourceforge.opencamera.ui.PopupView;
 
@@ -2935,7 +2935,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
     }*/
 
-    public void testTakePhotoManualISOExposure() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*public void testTakePhotoManualISOExposure() throws InterruptedException {
         Log.d(TAG, "testTakePhotoManualISOExposure");
         setToDefault();
 
@@ -2966,10 +2967,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(exposureTimeWheel.getVisibility(), (mPreview.supportsExposureTime() ? View.VISIBLE : View.GONE));
         subTestISOButtonAvailability();
 
-        /*final int manual_n = 1000; // should match MainActivity.manual_n
-        assertTrue( isoSeekBar.getMax() == manual_n );
-        if( mPreview.supportsExposureTime() )
-            assertTrue( exposureTimeSeekBar.getMax() == manual_n );*/
+        //final int manual_n = 1000; // should match MainActivity.manual_n
+        //assertTrue( isoSeekBar.getMax() == manual_n );
+        //if( mPreview.supportsExposureTime() )
+        //    assertTrue( exposureTimeSeekBar.getMax() == manual_n );
 
         Log.d(TAG, "change ISO to min");
         isoWheel.setProgress(0);
@@ -3080,9 +3081,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             if( mPreview.supportsExposureTime() )
                 assertEquals(mPreview.getCameraController().getExposureTime(), saved_exposure_time);
         }
-    }
+    }*/
 
-    public void testTakePhotoManualWB() throws InterruptedException {
+    // moved to InstrumentedTest
+    /*public void testTakePhotoManualWB() throws InterruptedException {
         Log.d(TAG, "testTakePhotoManualWB");
         setToDefault();
 
@@ -3111,11 +3113,11 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         HorizontalWheelView white_balance_wheel = mActivity.findViewById(net.sourceforge.opencamera.R.id.white_balance_wheel);
         int initial_white_balance_seek_bar_pos = white_balance_wheel.getProgress();
 
-        /*SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(mActivity);
-        SharedPreferences.Editor editor = settings.edit();
-        editor.putString(PreferenceKeys.getWhiteBalancePreferenceKey(), "manual");
-        editor.apply();
-        updateForSettings();*/
+        //SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(mActivity);
+        //SharedPreferences.Editor editor = settings.edit();
+        //editor.putString(PreferenceKeys.getWhiteBalancePreferenceKey(), "manual");
+        //editor.apply();
+        //updateForSettings();
 
         // simulate having changed this through popup view:
         openPopupMenu();
@@ -3128,31 +3130,6 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             }
         });
         this.getInstrumentation().waitForIdleSync();
-
-        /*openPopupMenu();
-        // first need to open the white balance sub-menu
-        View wbButton = mActivity.getUIButton("TEST_WHITE_BALANCE");
-        assertTrue(wbButton != null);
-        ScrollView popupContainer = (ScrollView)mActivity.findViewById(net.sourceforge.opencamera.R.id.popup_container);
-        popupContainer.scrollTo(0, wbButton.getBottom());
-        this.getInstrumentation().waitForIdleSync();
-        Thread.sleep(1000);
-
-        clickView(wbButton);
-        Log.d(TAG, "clicked wb button");
-        // check popup still opened
-        assertTrue( mActivity.popupIsOpen() );
-
-        RadioButton manualWBButton = (RadioButton)mActivity.getUIButton("TEST_WHITE_BALANCE_manual");
-        assertTrue(manualWBButton != null);
-        assertTrue(!manualWBButton.isChecked());
-        clickView(manualWBButton);
-        Log.d(TAG, "clicked manual wb button");
-        // check popup still opened
-        assertTrue( mActivity.popupIsOpen() );
-        // check now selected
-        assertTrue(manualWBButton.isChecked());
-        */
 
         // check we switched to manual mode
         assertEquals("manual", mPreview.getCameraController().getWhiteBalance());
@@ -3203,7 +3180,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(exposure_wheel.getVisibility(), View.VISIBLE);
         assertEquals(manualWBContainer.getVisibility(), View.VISIBLE);
         assertEquals(white_balance_wheel.getVisibility(), View.VISIBLE);
-    }
+    }*/
 
     // moved to InstrumentedTest
     /** Tests that the audio control icon is visible or not as expect (guards against bug fixed in 1.30)
@@ -3503,9 +3480,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestTakePhoto(false, false, true, true, false, false, true, true);
     }*/
 
+    // moved to InstrumentedTest
     /** Test taking multiple RAW photos.
      */
-    public void testTakePhotoRawMulti() {
+    /*public void testTakePhotoRawMulti() {
         Log.d(TAG, "testTakePhotoRawMulti");
         setToDefault();
 
@@ -3534,9 +3512,9 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             Log.d(TAG, "done taking photo count: " + i);
             this.getInstrumentation().waitForIdleSync();
 
-            /*int n_new_files = folder.listFiles().length - n_files;
-            Log.d(TAG, "n_new_files: " + n_new_files);
-            assertTrue(n_new_files == mPreview.count_cameraTakePicture - start_count);*/
+            //int n_new_files = folder.listFiles().length - n_files;
+            //Log.d(TAG, "n_new_files: " + n_new_files);
+            //assertTrue(n_new_files == mPreview.count_cameraTakePicture - start_count);
             assertEquals(i + 1, mPreview.count_cameraTakePicture - start_count);
         }
 
@@ -3544,7 +3522,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int n_new_files = getNFiles() - n_files;
         Log.d(TAG, "n_new_files: " + n_new_files);
         assertEquals(n_new_files, 2 * n_photos); // if we fail here, be careful we haven't lost images (i.e., waitUntilImageQueueEmpty() returns before all images are saved)
-    }
+    }*/
 
     /** Test taking photo with JPEG + DNG (RAW) and repeat mode.
      */
@@ -12154,7 +12132,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
     }*/
 
-    private void subTestTakePhotoContinuousBurst(boolean is_slow) throws InterruptedException {
+    // moved to InstrumentedTest
+    /*private void subTestTakePhotoContinuousBurst(boolean is_slow) throws InterruptedException {
         Log.d(TAG, "subTestTakePhotoContinuousBurst");
 
         // count initial files in folder
@@ -12200,13 +12179,14 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
 
         mActivity.waitUntilImageQueueEmpty();
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests continuous burst.
      *  Fails on Android emulator with Camera2 API, due to a serious camera error occurring for
      *  fast burst with more than 5 images!
      */
-    public void testTakePhotoContinuousBurst() throws InterruptedException {
+    /*public void testTakePhotoContinuousBurst() throws InterruptedException {
         Log.d(TAG, "testTakePhotoContinuousBurst");
 
         setToDefault();
@@ -12221,13 +12201,14 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         // now take a regular photo
         subTestTakePhoto(false, false, false, false, false, false, false, false);
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests continuous burst, but with flags set for slow saving and shorter queue.
      *  Fails on Android emulator with Camera2 API, due to a serious camera error occurring for
      *  fast burst with more than 5 images!
      */
-    public void testTakePhotoContinuousBurstSlow() throws InterruptedException {
+    /*public void testTakePhotoContinuousBurstSlow() throws InterruptedException {
         Log.d(TAG, "testTakePhotoContinuousBurstSlow");
 
         setToDefault();
@@ -12242,7 +12223,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         restart();
 
         subTestTakePhotoContinuousBurst(true);
-    }
+    }*/
 
     // moved to InstrumentedTest
     /*private void subTestTakePhotoPanorama(boolean to_max, boolean cancel, boolean cancel_by_settings) throws InterruptedException {

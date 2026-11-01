@@ -9,11 +9,11 @@ public class PhotoCamera2Tests {
         TestSuite suite = new TestSuite(MainTests.class.getName());
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoAutoFocusReleaseDuringPhoto"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoManualFocus"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoManualISOExposure"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoManualWB"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoManualISOExposure"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoManualWB"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoRaw"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoRawWaitCaptureResult"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoRawMulti"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoRawMulti"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoRawOnly"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoRawExpo"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoRawExpoWaitCaptureResult"));
@@ -30,8 +30,8 @@ public class PhotoCamera2Tests {
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoRawFocusBracketing"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoRawOnlyFocusBracketing"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoFastBurst"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoContinuousBurst"));
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoContinuousBurstSlow"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoContinuousBurst"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoContinuousBurstSlow"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoNR"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoFlashAutoFakeMode"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoFlashOnFakeMode"));
