@@ -8651,7 +8651,6 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
         for(int i=0;i<50;i++) {
             View popup_container = mActivity.findViewById(net.sourceforge.opencamera.R.id.popup_container);
-            View popupButton = mActivity.findViewById(net.sourceforge.opencamera.R.id.popup);
             final float scale = mActivity.getResources().getDisplayMetrics().density;
             int max_width = (int) (280 * scale + 0.5f); // convert dps to pixels;
 
