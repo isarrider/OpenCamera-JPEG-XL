@@ -11556,6 +11556,68 @@ public class InstrumentedTest {
         //mPreview.getCameraController().count_precapture_timeout = 0; // hack - precapture timeouts are more common with fake flash precapture mode, especially when phone is face down during testing
     }
 
+    /** Test taking photo with JPEG + DNG (RAW) and repeat mode.
+     */
+    @Category(PhotoCamera2Tests.class)
+    @Test
+    public void testTakePhotoRawRepeat() {
+        Log.d(TAG, "testTakePhotoRawRepeat");
+        setToDefault();
+
+        if( !getActivityValue(activity -> activity.getPreview().supportsRaw()) ) {
+            Log.d(TAG, "test requires RAW");
+            return;
+        }
+
+        final int n_repeat = 10;
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.RawPreferenceKey, "preference_raw_yes");
+            editor.putString(PreferenceKeys.RepeatModePreferenceKey, "" + n_repeat);
+            editor.apply();
+        });
+        updateForSettings();
+
+        // count initial files in folder
+        int n_files = getNFiles();
+        Log.d(TAG, "n_files at start: " + n_files);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            Log.d(TAG, "about to click take photo");
+            clickView(takePhotoButton);
+        });
+        Log.d(TAG, "wait until finished taking photo");
+        waitForTakePhoto();
+        Log.d(TAG, "done taking photo");
+        getInstrumentation().waitForIdleSync();
+
+        // wait until photos taken
+        // wait, and test that we've taken the photos by then
+        long time_s = System.currentTimeMillis();
+        while( getActivityValue(activity -> activity.getPreview().count_cameraTakePicture) < n_repeat ) {
+            // Nexus 6 needs a lot more time than OnePlus 3T or Nokia 8! Needs more like 50s rather than 22s.
+            assertTrue( System.currentTimeMillis() - time_s < 52000 );
+        }
+        // since we're in repeat mode, the original waitForTakePhoto() call above will only have waited for the first photo
+        Log.d(TAG, "wait until finished taking final photo");
+        waitForTakePhoto();
+        Log.d(TAG, "done taking final photo");
+        getInstrumentation().waitForIdleSync();
+        mActivityRule.getScenario().onActivity(MainActivity::waitUntilImageQueueEmpty);
+        //Thread.sleep(500); // wait a bit longer just in case
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertTrue(activity.getPreview().isPreviewStarted()); // check preview restarted
+            Log.d(TAG, "count_cameraTakePicture: " + activity.getPreview().count_cameraTakePicture);
+            assertEquals(activity.getPreview().count_cameraTakePicture, n_repeat);
+        });
+
+        int n_new_files = getNFiles() - n_files;
+        Log.d(TAG, "n_new_files: " + n_new_files);
+        assertEquals(n_new_files, 2 * n_repeat); // if we fail here, be careful we haven't lost images (i.e., waitUntilImageQueueEmpty() returns before all images are saved)
+    }
+
     @Category(PhotoTests.class)
     @Test
     public void testTakePhotoSingleTap() throws InterruptedException {

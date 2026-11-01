@@ -3524,9 +3524,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(n_new_files, 2 * n_photos); // if we fail here, be careful we haven't lost images (i.e., waitUntilImageQueueEmpty() returns before all images are saved)
     }*/
 
+    // moved to InstrumentedTest
     /** Test taking photo with JPEG + DNG (RAW) and repeat mode.
      */
-    public void testTakePhotoRawRepeat() {
+    /*public void testTakePhotoRawRepeat() {
         Log.d(TAG, "testTakePhotoRawRepeat");
         setToDefault();
 
@@ -3576,7 +3577,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int n_new_files = getNFiles() - n_files;
         Log.d(TAG, "n_new_files: " + n_new_files);
         assertEquals(n_new_files, 2 * n_repeat); // if we fail here, be careful we haven't lost images (i.e., waitUntilImageQueueEmpty() returns before all images are saved)
-    }
+    }*/
 
     // moved to InstrumentedTest
     /** Test taking photo with DNG (RAW) only.

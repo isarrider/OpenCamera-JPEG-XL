@@ -36,7 +36,7 @@ public class PhotoCamera2Tests {
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoFlashAutoFakeMode"));
         //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoFlashOnFakeMode"));
         // do testTakePhotoRawRepeat last, and is an intensive test, and if it fails for any reason it seems to cause the following test to crash, terminating the run (at least on Nexus 6)!
-        suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoRawRepeat"));
+        //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testTakePhotoRawRepeat"));
         return suite;
     }
 }
