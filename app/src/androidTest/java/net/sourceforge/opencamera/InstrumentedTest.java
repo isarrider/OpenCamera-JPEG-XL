@@ -14030,11 +14030,11 @@ public class InstrumentedTest {
         }
 
         ImageSaver.test_small_queue_size = true;
+        // need to restart for test_small_queue_size to take effect
+        restart();
         mActivityRule.getScenario().onActivity(activity -> {
             activity.getApplicationInterface().getImageSaver().test_slow_saving = true;
         });
-        // need to restart for test_small_queue_size to take effect
-        restart();
 
         subTestTakePhotoContinuousBurst(true);
     }
