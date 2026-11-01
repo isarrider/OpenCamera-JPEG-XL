@@ -3282,14 +3282,15 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(View.GONE, cycleRawButton.getVisibility());
     }*/
 
-    private void waitForTakePhoto() {
+    // moved to InstrumentedTest
+    /*private void waitForTakePhoto() {
         Log.d(TAG, "wait until finished taking photo");
         long time_s = System.currentTimeMillis();
         while( mPreview.isTakingPhoto() || !mActivity.getApplicationInterface().canTakeNewPhoto() ) {
             TestUtils.waitForTakePhotoChecks(mActivity, time_s);
         }
         Log.d(TAG, "done taking photo");
-    }
+    }*/
 
     // moved to InstrumentedTest
     /*private void subTestTouchToFocus(final boolean wait_after_focus, final boolean single_tap_photo, final boolean double_tap_photo, final boolean manual_can_auto_focus, final boolean can_focus_area, final String focus_value, final String focus_value_ui) throws InterruptedException {
@@ -9947,9 +9948,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         subTestPhotoStamp();
     }*/
 
+    // moved to InstrumentedTest
     /* Tests we can stamp custom text to photo.
      */
-    public void testCustomTextStamp() {
+    /*public void testCustomTextStamp() {
         Log.d(TAG, "testCustomTextStamp");
 
         setToDefault();
@@ -9991,7 +9993,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertEquals(2, mPreview.count_cameraTakePicture);
 
         mActivity.waitUntilImageQueueEmpty();
-    }
+    }*/
 
     // moved to InstrumentedTest
     /* Tests zoom.
@@ -12448,6 +12450,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
     }*/
 
     /* Tests restarting a large number of times - can be useful for testing for memory/resource leaks.
+     * Intentionally not autotested.
      */
     public void testRestart() {
         Log.d(TAG, "testRestart");

@@ -20430,6 +20430,63 @@ public class InstrumentedTest {
         subTestPhotoStamp();
     }
 
+    /* Tests we can stamp custom text to photo.
+     */
+    @Category(PhotoTests.class)
+    @Test
+    public void testCustomTextStamp() {
+        Log.d(TAG, "testCustomTextStamp");
+
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.TextStampPreferenceKey, "Test stamp!£$");
+            editor.apply();
+        });
+        updateForSettings();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            assertEquals(0, activity.getPreview().count_cameraTakePicture);
+
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            clickView(takePhotoButton);
+        });
+
+        Log.d(TAG, "wait until finished taking photo");
+        waitForTakePhoto();
+        getInstrumentation().waitForIdleSync();
+        mActivityRule.getScenario().onActivity(activity -> {
+            Log.d(TAG, "photo count: " + activity.getPreview().count_cameraTakePicture);
+            assertEquals(1, activity.getPreview().count_cameraTakePicture);
+        });
+
+        // now test with auto-stabilise
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putBoolean(PreferenceKeys.AutoStabilisePreferenceKey, true);
+            editor.apply();
+        });
+        updateForSettings();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View takePhotoButton = activity.findViewById(net.sourceforge.opencamera.R.id.take_photo);
+            clickView(takePhotoButton);
+        });
+
+        Log.d(TAG, "wait until finished taking photo");
+        waitForTakePhoto();
+        getInstrumentation().waitForIdleSync();
+        mActivityRule.getScenario().onActivity(activity -> {
+            Log.d(TAG, "photo count: " + activity.getPreview().count_cameraTakePicture);
+            assertEquals(2, activity.getPreview().count_cameraTakePicture);
+
+            activity.waitUntilImageQueueEmpty();
+        });
+    }
+
     /* Test for taking HDR photo then going to background[, also tests notifications].
      * [Note test is unstable on Android emulator when testing for the notification, unclear why.]
      */
