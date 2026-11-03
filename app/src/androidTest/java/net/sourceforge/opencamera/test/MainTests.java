@@ -76,8 +76,8 @@ public class MainTests {
             //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testGallery"));
             //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSettings"));
             //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSettingsSaveLoad"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFolderChooserNew"));
-            suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFolderChooserInvalid"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFolderChooserNew"));
+            //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testFolderChooserInvalid"));
             //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSaveFolderHistory"));
             //suite.addTest(TestSuite.createTest(MainActivityTest.class, "testSaveFolderHistorySAF"));
         }

@@ -2,7 +2,7 @@ package net.sourceforge.opencamera.test;
 
 //import static org.junit.Assert.assertNotEquals;
 
-import java.io.File;
+//import java.io.File;
 //import java.io.FileInputStream;
 //import java.io.FileNotFoundException;
 //import java.io.InputStream;
@@ -29,7 +29,7 @@ import net.sourceforge.opencamera.PreferenceKeys;
 //import net.sourceforge.opencamera.cameracontroller.CameraController;
 import net.sourceforge.opencamera.preview.Preview;
 import net.sourceforge.opencamera.ui.DrawPreview;
-import net.sourceforge.opencamera.ui.FolderChooserDialog;
+//import net.sourceforge.opencamera.ui.FolderChooserDialog;
 //import net.sourceforge.opencamera.ui.HorizontalWheelView;
 //import net.sourceforge.opencamera.ui.MainUI;
 import net.sourceforge.opencamera.ui.PopupView;
@@ -48,7 +48,7 @@ import android.content.SharedPreferences;
 //import android.hardware.camera2.params.TonemapCurve;
 //import android.location.Location;
 import android.media.CamcorderProfile;
-import android.media.MediaScannerConnection;
+//import android.media.MediaScannerConnection;
 //import android.net.Uri;
 import android.os.Build;
 import android.preference.PreferenceManager;
@@ -10775,9 +10775,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
     }*/
 
+    // moved to InstrumentedTest
     /** Tests launching the folder chooser on a new folder.
      */
-    public void testFolderChooserNew() throws InterruptedException {
+    /*public void testFolderChooserNew() throws InterruptedException {
         Log.d(TAG, "testFolderChooserNew");
 
         if( MainActivity.useScopedStorage() ) {
@@ -10822,12 +10823,13 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertNotNull(fragment.getCurrentFolder());
         assertEquals(fragment.getCurrentFolder(), folder);
         assertTrue(folder.exists());
-    }
+    }*/
 
+    // moved to InstrumentedTest
     /** Tests launching the folder chooser on a folder we don't have access to.
      * (Shouldn't be possible to get into this state, but just in case.)
      */
-    public void testFolderChooserInvalid() throws InterruptedException {
+    /*public void testFolderChooserInvalid() throws InterruptedException {
         Log.d(TAG, "testFolderChooserInvalid");
 
         if( MainActivity.useScopedStorage() ) {
@@ -10853,7 +10855,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertNotNull(fragment.getCurrentFolder());
         Log.d(TAG, "current folder: " + fragment.getCurrentFolder());
         assertTrue(fragment.getCurrentFolder().exists());
-    }
+    }*/
 
     // moved to InstrumentedTest
     /*private void subTestSaveFolderHistory(final boolean use_saf) {

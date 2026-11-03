@@ -55,6 +55,7 @@ import net.sourceforge.opencamera.preview.ApplicationInterface;
 import net.sourceforge.opencamera.preview.Preview;
 import net.sourceforge.opencamera.preview.VideoProfile;
 import net.sourceforge.opencamera.ui.DrawPreview;
+import net.sourceforge.opencamera.ui.FolderChooserDialog;
 import net.sourceforge.opencamera.ui.HorizontalWheelView;
 import net.sourceforge.opencamera.ui.MainUI;
 import net.sourceforge.opencamera.ui.PopupView;
@@ -9635,6 +9636,96 @@ public class InstrumentedTest {
         new_string = settings.getString(PreferenceKeys.TextStampPreferenceKey, "");
         Log.d(TAG, "new_string: " + new_string);
         assertEquals(test_string, new_string);
+    }
+
+    /** Tests launching the folder chooser on a new folder.
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testFolderChooserNew() throws InterruptedException {
+        Log.d(TAG, "testFolderChooserNew");
+
+        if( MainActivity.useScopedStorage() ) {
+            Log.d(TAG, "folder chooser not relevant for scoped storage");
+            return;
+        }
+
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.SaveLocationPreferenceKey, "OpenCameraTest");
+            editor.apply();
+        });
+        updateForSettings();
+
+        File folder = getActivityValue(activity -> activity.getImageFolder());
+        mActivityRule.getScenario().onActivity(activity -> {
+            if( folder.exists() ) {
+                assertTrue(folder.isDirectory());
+                // delete folder - need to delete contents first
+                if( folder.isDirectory() ) {
+                    String [] children = folder.list();
+                    if( children != null ) {
+                        for(String child : children) {
+                            File file = new File(folder, child);
+                            //noinspection ResultOfMethodCallIgnored
+                            file.delete();
+                            MediaScannerConnection.scanFile(activity, new String[] { file.getAbsolutePath() }, null, null);
+                        }
+                    }
+                }
+                //noinspection ResultOfMethodCallIgnored
+                folder.delete();
+            }
+        });
+
+        FolderChooserDialog fragment = new FolderChooserDialog();
+        mActivityRule.getScenario().onActivity(activity -> {
+            fragment.setStartFolder(activity.getImageFolder());
+            fragment.show(activity.getFragmentManager(), "FOLDER_FRAGMENT");
+        });
+        Thread.sleep(1000); // wait until folderchooser started up
+        Log.d(TAG, "started folderchooser");
+        assertNotNull(fragment.getCurrentFolder());
+        assertEquals(fragment.getCurrentFolder(), folder);
+        assertTrue(folder.exists());
+    }
+
+    /** Tests launching the folder chooser on a folder we don't have access to.
+     * (Shouldn't be possible to get into this state, but just in case.)
+     */
+    @Category(MainTests.class)
+    @Test
+    public void testFolderChooserInvalid() throws InterruptedException {
+        Log.d(TAG, "testFolderChooserInvalid");
+
+        if( MainActivity.useScopedStorage() ) {
+            Log.d(TAG, "folder chooser not relevant for scoped storage");
+            return;
+        }
+
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putString(PreferenceKeys.SaveLocationPreferenceKey, "/OpenCameraTest");
+            editor.apply();
+        });
+        updateForSettings();
+
+        FolderChooserDialog fragment = new FolderChooserDialog();
+        mActivityRule.getScenario().onActivity(activity -> {
+            fragment.setStartFolder(activity.getImageFolder());
+            fragment.show(activity.getFragmentManager(), "FOLDER_FRAGMENT");
+        });
+        Thread.sleep(1000); // wait until folderchooser started up
+        Log.d(TAG, "started folderchooser");
+        assertNotNull(fragment.getCurrentFolder());
+        Log.d(TAG, "current folder: " + fragment.getCurrentFolder());
+        assertTrue(fragment.getCurrentFolder().exists());
     }
 
     private void subTestSaveFolderHistory(final boolean use_saf) {
