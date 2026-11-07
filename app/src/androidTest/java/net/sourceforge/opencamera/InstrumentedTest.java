@@ -11113,6 +11113,13 @@ public class InstrumentedTest {
 
         // allow time to scan the file, for the failed_to_scan check in TestUtils.checkFilesAfterTakePhoto;
         // needs to be before onActivity
+        mActivityRule.getScenario().onActivity(activity -> {
+            if( activity.getApplicationInterface().getImageSaver().test_slow_saving ) {
+                // needed for Nokia 8 and testTakePhotoFocusBracketingHeavy
+                // possibly we should do the waitUntilImageQueueEmpty() before the Thread.sleep always...
+                activity.waitUntilImageQueueEmpty();
+            }
+        });
         Thread.sleep(1500);
 
         mActivityRule.getScenario().onActivity(activity -> {
@@ -12412,8 +12419,10 @@ public class InstrumentedTest {
         assertEquals(1, (int)getActivityValue(activity -> activity.getPreview().getCurrentExposure()));
         assertEquals((int)getActivityValue(activity -> activity.getPreview().getCurrentExposure()),
                 (int)getActivityValue(activity -> activity.getExposureSeekbarValue(wheel.getProgress())));
-        Log.d(TAG, "set exposure to min");
-        wheel.setProgress(0);
+        mActivityRule.getScenario().onActivity(activity -> {
+            Log.d(TAG, "set exposure to min");
+            wheel.setProgress(0);
+        });
         getInstrumentation().waitForIdleSync();
         Log.d(TAG, "actual exposure is now " + getActivityValue(activity -> activity.getPreview().getCurrentExposure()));
         Log.d(TAG, "expected exposure to be " + getActivityValue(activity -> activity.getPreview().getMinimumExposure()));
@@ -12486,8 +12495,10 @@ public class InstrumentedTest {
         assertEquals((int)getActivityValue(activity -> activity.getPreview().getCurrentExposure()),
                 (int)getActivityValue(activity -> activity.getExposureSeekbarValue(wheel.getProgress())));
 
-        Log.d(TAG, "set exposure to -1");
-        wheel.setProgress(-1 - getActivityValue(activity -> activity.getPreview().getMinimumExposure()));
+        mActivityRule.getScenario().onActivity(activity -> {
+            Log.d(TAG, "set exposure to -1");
+            wheel.setProgress(-1 - activity.getPreview().getMinimumExposure());
+        });
         getInstrumentation().waitForIdleSync();
         assertEquals((int)getActivityValue(activity -> activity.getPreview().getCurrentExposure()), -1);
         assertEquals((int)getActivityValue(activity -> activity.getPreview().getCurrentExposure() - activity.getPreview().getMinimumExposure()),
@@ -16894,7 +16905,8 @@ public class InstrumentedTest {
 
         // wait until flash on
         time_s = System.currentTimeMillis();
-        while( !getActivityValue(activity -> activity.getPreview().getCameraController().getFlashValue()).equals("flash_torch") ) {
+        //while( !getActivityValue(activity -> activity.getPreview().getCameraController().getFlashValue()).equals("flash_torch") ) {
+        while( !camera_controller.getFlashValue().equals("flash_torch") ) {
             assertTrue(System.currentTimeMillis() - time_s <= 1100);
         }
 
@@ -16905,8 +16917,12 @@ public class InstrumentedTest {
         }
 
         // wait until flash on
+        CameraController camera_controller = getActivityValue(activity -> activity.getPreview().getCameraController());
+        // note, since Preview.flashVideo() turns flash on and off whilst on the UI thread, we need to check on the test thread
+        // rather than via an onActivity() or getActivityValue() call
         time_s = System.currentTimeMillis();
-        while( !getActivityValue(activity -> activity.getPreview().getCameraController().getFlashValue()).equals("flash_torch") ) {
+        //while( !getActivityValue(activity -> activity.getPreview().getCameraController().getFlashValue()).equals("flash_torch") ) {
+        while( !camera_controller.getFlashValue().equals("flash_torch") ) {
             assertTrue(System.currentTimeMillis() - time_s <= 1100);
         }
 
@@ -21261,6 +21277,10 @@ public class InstrumentedTest {
     @Test
     public void testLogProfile2_extra_strong() throws IOException, InterruptedException {
         Log.d(TAG, "testLogProfile2_extra_strong");
+        if( !getActivityValue(activity -> activity.getPreview().usingCamera2API()) ) {
+            Log.d(TAG, "test requires camera2 api");
+            return;
+        }
 
         setToDefault();
         mActivityRule.getScenario().onActivity(activity -> {
@@ -21296,6 +21316,10 @@ public class InstrumentedTest {
     @Test
     public void testLogProfile3_extra_strong() throws IOException, InterruptedException {
         Log.d(TAG, "testLogProfile3_extra_strong");
+        if( !getActivityValue(activity -> activity.getPreview().usingCamera2API()) ) {
+            Log.d(TAG, "test requires camera2 api");
+            return;
+        }
 
         setToDefault();
         mActivityRule.getScenario().onActivity(activity -> {

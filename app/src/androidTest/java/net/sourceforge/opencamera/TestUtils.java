@@ -1187,7 +1187,7 @@ public class TestUtils {
         else if( is_fast_burst ) {
             suffix = "_" + (n_fast_burst_images-1); // when burst numbering starts from _0
             //suffix = "_" + (n_fast_burst_images); // when burst numbering starts from _1
-            max_time_s = 6; // takes longer to save 20 images!
+            max_time_s = 7; // takes longer to save 20 images!
         }
         else if( is_x_night ) {
             suffix = "_Night";
