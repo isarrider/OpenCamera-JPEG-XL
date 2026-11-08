@@ -89,6 +89,8 @@ interface PhotoCamera2Tests {}
 
 interface OldDeviceTests {}
 
+interface MultiCameraTests {}
+
 interface Nexus7Tests {}
 
 interface HDRTests {}
@@ -6398,7 +6400,7 @@ public class InstrumentedTest {
      * Also tests content descriptions of <> buttons on the popup menu.
      */
     // named "aaa_" to run test earlier as it requires various permissions be allowed, that can only be set by user action
-    @Category(MainTests.class)
+    @Category({MainTests.class, OldDeviceTests.class, Nexus7Tests.class})
     @Test
     public void aaa_testSwitchVideo() {
         Log.d(TAG, "testSwitchVideo");
@@ -6927,7 +6929,7 @@ public class InstrumentedTest {
 
     /* Ensures that shut down properly when pausing.
      */
-    @Category(MainTests.class)
+    @Category({MainTests.class, OldDeviceTests.class})
     @Test
     public void testPause() throws InterruptedException {
         Log.d(TAG, "testPause");
@@ -7249,7 +7251,7 @@ public class InstrumentedTest {
 
     /** Tests for things which should (or shouldn't) be saved.
      */
-    @Category(MainTests.class)
+    @Category({MainTests.class, OldDeviceTests.class})
     @Test
     public void testSaveModes() throws InterruptedException {
         Log.d(TAG, "testSaveModes");
@@ -8500,7 +8502,7 @@ public class InstrumentedTest {
      * For each camera, test that visibility of flash and focus etc buttons matches the availability of those camera parameters.
      * Added to guard against a bug where on Nexus 7, the flash and focus buttons were made visible by showGUI, even though they aren't supported by Nexus 7 front camera.
      */
-    @Category(MainTests.class)
+    @Category({MainTests.class, Nexus7Tests.class, OldDeviceTests.class})
     @Test
     public void testFocusFlashAvailability() {
         Log.d(TAG, "testFocusFlashAvailability");
@@ -9519,7 +9521,7 @@ public class InstrumentedTest {
         }
     }
 
-    @Category(MainTests.class)
+    @Category({MainTests.class, OldDeviceTests.class})
     @Test
     public void testGallery() {
         Log.d(TAG, "testGallery");
@@ -9538,7 +9540,7 @@ public class InstrumentedTest {
 
     /* Tests going to settings, and back.
      */
-    @Category(MainTests.class)
+    @Category({MainTests.class, OldDeviceTests.class})
     @Test
     public void testSettings() throws InterruptedException {
         Log.d(TAG, "testSettings");
@@ -9576,7 +9578,7 @@ public class InstrumentedTest {
 
     /* Tests save and load settings.
      */
-    @Category(MainTests.class)
+    @Category({MainTests.class, OldDeviceTests.class})
     @Test
     public void testSettingsSaveLoad() throws InterruptedException {
         Log.d(TAG, "testSettingsSaveLoad");
@@ -9640,7 +9642,7 @@ public class InstrumentedTest {
 
     /** Tests launching the folder chooser on a new folder.
      */
-    @Category(MainTests.class)
+    @Category({MainTests.class, OldDeviceTests.class})
     @Test
     public void testFolderChooserNew() throws InterruptedException {
         Log.d(TAG, "testFolderChooserNew");
@@ -9696,7 +9698,7 @@ public class InstrumentedTest {
     /** Tests launching the folder chooser on a folder we don't have access to.
      * (Shouldn't be possible to get into this state, but just in case.)
      */
-    @Category(MainTests.class)
+    @Category({MainTests.class, OldDeviceTests.class})
     @Test
     public void testFolderChooserInvalid() throws InterruptedException {
         Log.d(TAG, "testFolderChooserInvalid");
@@ -9831,7 +9833,7 @@ public class InstrumentedTest {
         assertEquals(save_location_history.get(0), current_folder);
     }
 
-    @Category(MainTests.class)
+    @Category({MainTests.class, OldDeviceTests.class})
     @Test
     public void testSaveFolderHistory() {
         Log.d(TAG, "testSaveFolderHistory");
@@ -9878,7 +9880,7 @@ public class InstrumentedTest {
 
     /* Tests going to settings and opening the privacy policy window.
      */
-    @Category(MainTests.class)
+    @Category({MainTests.class, OldDeviceTests.class})
     @Test
     public void testSettingsPrivacyPolicy() throws InterruptedException {
         Log.d(TAG, "testSettingsPrivacyPolicy");
@@ -10499,7 +10501,7 @@ public class InstrumentedTest {
      *  PreferenceKeys.MultiCamButtonPreferenceKey devices, so the switch camera icon still cycles
      *  through all cameras.
      */
-    @Category(MainTests.class)
+    @Category({MainTests.class, MultiCameraTests.class})
     @Test
     public void testIconsAgainstCameras()  {
         Log.d(TAG, "testIconsAgainstCameras");
@@ -12104,7 +12106,7 @@ public class InstrumentedTest {
      * Can be unstable on Android emulator if the time taken to focus means we've already switched
      * back from auto to continuous focus (after touch to focus).
      */
-    @Category(PhotoTests.class)
+    @Category({PhotoTests.class, MultiCameraTests.class})
     @Test
     public void testTakePhotoFrontCameraAll() throws InterruptedException {
         Log.d(TAG, "testTakePhotoFrontCameraAll");
@@ -12125,7 +12127,7 @@ public class InstrumentedTest {
 
     /* Tests taking a photo on multi-camera devices with front and back cameras.
      */
-    @Category(PhotoTests.class)
+    @Category({PhotoTests.class, MultiCameraTests.class})
     @Test
     public void testTakePhotoFrontCamera() throws InterruptedException {
         Log.d(TAG, "testTakePhotoFrontCamera");
@@ -12140,7 +12142,7 @@ public class InstrumentedTest {
 
     /* Tests taking a photo on multi-camera devices, using both icons to switch between cameras.
      */
-    @Category(PhotoTests.class)
+    @Category({PhotoTests.class, MultiCameraTests.class})
     @Test
     public void testTakePhotoFrontCameraMulti() throws InterruptedException {
         Log.d(TAG, "testTakePhotoFrontCameraMulti");
@@ -14810,7 +14812,7 @@ public class InstrumentedTest {
     }
 
     // named "aaa_" to run test earlier as it requires various permissions be allowed, that can only be set by user action
-    @Category(VideoTests.class)
+    @Category({VideoTests.class, Nexus7Tests.class, OldDeviceTests.class})
     @Test
     public void aaa_testTakeVideo() throws InterruptedException {
         Log.d(TAG, "testTakeVideo");
@@ -14874,7 +14876,7 @@ public class InstrumentedTest {
 
     /** Tests video subtitles option.
      */
-    @Category(VideoTests.class)
+    @Category({VideoTests.class, OldDeviceTests.class})
     @Test
     public void testTakeVideoSubtitles() throws InterruptedException {
         Log.d(TAG, "testTakeVideoSubtitles");
@@ -14995,7 +14997,7 @@ public class InstrumentedTest {
     /* Tests launching with ACTION_VIDEO_CAPTURE intent, along with EXTRA_SIZE_LIMIT and
      * EXTRA_VIDEO_QUALITY.
      */
-    @Category(VideoTests.class)
+    @Category({VideoTests.class, OldDeviceTests.class})
     @Test
     public void testIntentVideo() {
         Log.d(TAG, "testIntentVideo");
@@ -15076,7 +15078,7 @@ public class InstrumentedTest {
      * Fails on Android emulator, for some reason EXTRA_DURATION_LIMIT makes the video stop due to
      * hitting max duration immediately.
      */
-    @Category(VideoTests.class)
+    @Category({VideoTests.class, OldDeviceTests.class})
     @Test
     public void testIntentVideoDurationLimit() throws InterruptedException {
         Log.d(TAG, "testIntentVideo");
@@ -17878,7 +17880,7 @@ public class InstrumentedTest {
      * May fail on devices without mobile network, especially if we don't even have wifi.
      */
     // named "aaa_" to run test earlier as it requires various permissions be allowed, that can only be set by user action
-    @Category(PhotoTests.class)
+    @Category({PhotoTests.class, OldDeviceTests.class})
     @Test
     public void aaa_testLocationOn() {
         Log.d(TAG, "testLocationOn");
@@ -18110,7 +18112,7 @@ public class InstrumentedTest {
      * framework).
      */
     // named "aaa_" to run test earlier as it requires various permissions be allowed, that can only be set by user action
-    @Category(PhotoTests.class)
+    @Category({PhotoTests.class, Nexus7Tests.class})
     @Test
     public void aaa_testDirectionOnSAF() throws IOException {
         Log.d(TAG, "testDirectionOnSAF");
@@ -18224,7 +18226,7 @@ public class InstrumentedTest {
      * Tests with front and back.
      */
     // named "aab_" to run test earlier as it memory intensive.
-    @Category(PhotoTests.class)
+    @Category({PhotoTests.class, OldDeviceTests.class})
     @Test
     public void aab_testTakePhotoAutoLevel() {
         Log.d(TAG, "testTakePhotoAutoLevel");
@@ -18235,7 +18237,7 @@ public class InstrumentedTest {
     /* As testTakePhotoAutoLevel(), but with test_low_memory set.
      */
     // named "aab_" to run test earlier as it memory intensive.
-    @Category(PhotoTests.class)
+    @Category({PhotoTests.class, OldDeviceTests.class})
     @Test
     public void aab_testTakePhotoAutoLevelLowMemory() {
         Log.d(TAG, "testTakePhotoAutoLevelLowMemory");
@@ -18346,7 +18348,7 @@ public class InstrumentedTest {
      * Tests with front and back.
      */
     // named "aab_" to run test earlier as it memory intensive.
-    @Category(PhotoTests.class)
+    @Category({PhotoTests.class, OldDeviceTests.class})
     @Test
     public void aab_testTakePhotoAutoLevelAngles() throws InterruptedException {
         Log.d(TAG, "testTakePhotoAutoLevel");
@@ -18357,7 +18359,7 @@ public class InstrumentedTest {
     /* As testTakePhotoAutoLevelAngles(), but with test_low_memory set.
      */
     // named "aab_" to run test earlier as it memory intensive.
-    @Category(PhotoTests.class)
+    @Category({PhotoTests.class, OldDeviceTests.class})
     @Test
     public void aab_testTakePhotoAutoLevelAnglesLowMemory() throws InterruptedException {
         Log.d(TAG, "testTakePhotoAutoLevelAnglesLowMemory");
@@ -20517,7 +20519,7 @@ public class InstrumentedTest {
      *  If this test fails, make sure we've manually selected that folder (as permission can't be given through the test
      *  framework).
      */
-    @Category(PhotoTests.class)
+    @Category({PhotoTests.class, Nexus7Tests.class})
     @Test
     public void testPhotoStampSAF() throws IOException {
         Log.d(TAG, "testPhotoStampSAF");
