@@ -4348,7 +4348,7 @@ public class CameraController2 extends CameraController {
         if( value < 0 || value > zoom_ratios.size() ) {
             if( MyDebug.LOG )
                 Log.e(TAG, "invalid zoom value" + value);
-            throw new RuntimeException(); // throw as RuntimeException, as this is a programming error
+            throw new RuntimeException("invalid zoom value: " + value + " zoom ratios size:" + zoom_ratios.size()); // throw as RuntimeException, as this is a programming error
         }
         if( smooth_zoom > 0.0f ) {
             if( smooth_zoom < zoom_ratios.get(0)/100.0f ) {
