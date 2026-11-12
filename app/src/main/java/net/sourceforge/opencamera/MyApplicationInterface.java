@@ -3847,7 +3847,8 @@ public class MyApplicationInterface extends BasicApplicationInterface {
                     done = false;
                 }
                 else {
-                    Intent intent = new Intent(Intent.ACTION_SEND);
+                    // FLAG_GRANT_READ_URI_PERMISSION will be needed for ACTION_SEND from Android 18+ (Android 17 gives warning)
+                    Intent intent = new Intent(Intent.ACTION_SEND).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     intent.setType("image/jpeg");
                     intent.putExtra(Intent.EXTRA_STREAM, last_image_uri);
                     main_activity.startActivity(Intent.createChooser(intent, "Photo"));
