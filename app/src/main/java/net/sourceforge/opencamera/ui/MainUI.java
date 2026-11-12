@@ -60,6 +60,10 @@ public class MainUI {
     private final static boolean cache_popup = true; // if false, we recreate the popup each time
     private boolean force_destroy_popup = false; // if true, then the popup isn't cached for only the next time the popup is closed
 
+    public int test_layoutTopIconsPanelSize_count; // for testing
+    public int test_layoutUI_call_count; // for testing
+    public int test_layoutTopIconsPanelSize_call_count; // for testing
+
     private int current_orientation;
     enum UIPlacement {
         UIPLACEMENT_RIGHT,
@@ -217,6 +221,7 @@ public class MainUI {
     public int layoutUI_display_h = -1;
 
     private void layoutUI(boolean popup_container_only) {
+        test_layoutUI_call_count++;
         long debug_time = 0;
         if( MyDebug.LOG ) {
             Log.d(TAG, "layoutUI");
@@ -879,6 +884,7 @@ public class MainUI {
     }
 
     void layoutTopIconsPanelSize(List<View> buttons_permanent) {
+        test_layoutTopIconsPanelSize_call_count++;
         if( ui_placement == UIPlacement.UIPLACEMENT_TOP ) {
             final int display_height = Math.min(layoutUI_display_w, layoutUI_display_h);
             final int navigation_gap_landscape = main_activity.getNavigationGapLandscape();
@@ -898,6 +904,7 @@ public class MainUI {
                 }
             }
             //count = 10; // test
+            this.test_layoutTopIconsPanelSize_count = count;
             if( MyDebug.LOG ) {
                 Log.d(TAG, "count: " + count);
                 Log.d(TAG, "display_height: " + display_height);
