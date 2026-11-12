@@ -14819,9 +14819,24 @@ public class InstrumentedTest {
 
         setToDefault();
 
+        mActivityRule.getScenario().onActivity(activity -> {
+            // reset:
+            activity.getMainUI().test_layoutUI_call_count = 0;
+            activity.getMainUI().test_layoutTopIconsPanelSize_call_count = 0;
+        });
+
         int n_new_files = subTestTakeVideo(false, false, false, false, null, 5000, false, 0);
 
         assertEquals(1, n_new_files);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            // for performance reasons, check we don't call layoutUI functions too often
+            Log.d(TAG, "test_layoutUI_call_count: " +  activity.getMainUI().test_layoutUI_call_count);
+            Log.d(TAG, "test_layoutTopIconsPanelSize_call_count: " +  activity.getMainUI().test_layoutTopIconsPanelSize_call_count);
+            // n.b., 2 calls for test_layoutUI_call_count expected due to using popup menu
+            assertEquals(2, activity.getMainUI().test_layoutUI_call_count);
+            assertEquals(7, activity.getMainUI().test_layoutTopIconsPanelSize_call_count);
+        });
     }
 
     @Category(VideoTests.class)
@@ -15518,6 +15533,9 @@ public class InstrumentedTest {
         mActivityRule.getScenario().onActivity(activity -> {
             View pauseVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.pause_video);
             assertEquals(pauseVideoButton.getVisibility(), View.GONE);
+            // reset:
+            activity.getMainUI().test_layoutUI_call_count = 0;
+            activity.getMainUI().test_layoutTopIconsPanelSize_call_count = 0;
         });
 
         subTestTakeVideo(false, false, false, false, new TestUtils.VideoTestCallback() {
@@ -15633,6 +15651,14 @@ public class InstrumentedTest {
                 return 1;
             }
         }, 5000, false, 0);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            // for performance reasons, check we don't call layoutUI functions too often
+            Log.d(TAG, "test_layoutUI_call_count: " +  activity.getMainUI().test_layoutUI_call_count);
+            Log.d(TAG, "test_layoutTopIconsPanelSize_call_count: " +  activity.getMainUI().test_layoutTopIconsPanelSize_call_count);
+            assertEquals(0, activity.getMainUI().test_layoutUI_call_count);
+            assertEquals(7, activity.getMainUI().test_layoutTopIconsPanelSize_call_count);
+        });
     }
 
     /** Test pausing and resuming video via the Bluetooth remote control command.
@@ -19141,6 +19167,96 @@ public class InstrumentedTest {
         assertEquals(takePhotoButton.getVisibility(), View.VISIBLE);
         assertEquals(pauseVideoButton.getVisibility(), View.GONE);
         assertEquals(takePhotoVideoButton.getVisibility(), View.GONE);
+    }
+
+    @Category(VideoTests.class)
+    @Test
+    public void testTakeVideoOnScreenIcons() throws InterruptedException {
+        Log.d(TAG, "testTakeVideoOnScreenIcons");
+
+        setToDefault();
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            View storeLocationButton = activity.findViewById(net.sourceforge.opencamera.R.id.store_location);
+            assertEquals(View.GONE, storeLocationButton.getVisibility());
+            assertEquals(4, activity.getMainUI().test_layoutTopIconsPanelSize_count);
+        });
+        mActivityRule.getScenario().onActivity(activity -> {
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+            SharedPreferences.Editor editor = settings.edit();
+            editor.putBoolean(PreferenceKeys.ShowStoreLocationPreferenceKey, true);
+            editor.apply();
+        });
+        updateForSettings();
+        mActivityRule.getScenario().onActivity(activity -> {
+            View storeLocationButton = activity.findViewById(net.sourceforge.opencamera.R.id.store_location);
+            assertEquals(View.VISIBLE, storeLocationButton.getVisibility());
+            assertEquals(5, activity.getMainUI().test_layoutTopIconsPanelSize_count);
+            // reset:
+            activity.getMainUI().test_layoutUI_call_count = 0;
+            activity.getMainUI().test_layoutTopIconsPanelSize_call_count = 0;
+        });
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            // switch to video in advance of subTestTakeVideo(), so we can check call counts more finely
+            if( !activity.getPreview().isVideo() ) {
+                View switchVideoButton = activity.findViewById(net.sourceforge.opencamera.R.id.switch_video);
+                clickView(switchVideoButton);
+            }
+        });
+        waitUntilCameraOpened();
+        mActivityRule.getScenario().onActivity(activity -> {
+            // for performance reasons, check we don't call layoutUI functions too often
+            Log.d(TAG, "test_layoutUI_call_count: " +  activity.getMainUI().test_layoutUI_call_count);
+            Log.d(TAG, "test_layoutTopIconsPanelSize_call_count: " +  activity.getMainUI().test_layoutTopIconsPanelSize_call_count);
+            assertEquals(0, activity.getMainUI().test_layoutUI_call_count);
+            assertEquals(4, activity.getMainUI().test_layoutTopIconsPanelSize_call_count);
+        });
+
+
+        int n_new_files = subTestTakeVideo(false, false, false, false, new TestUtils.VideoTestCallback() {
+                @Override
+                public int doTest() {
+                    try {
+                        Thread.sleep(3000);
+                    }
+                    catch(InterruptedException e) {
+                        Log.e(TAG, "InterruptedException from sleep", e);
+                        fail();
+                    }
+
+                    mActivityRule.getScenario().onActivity(activity -> {
+                        // on-screen location icon should disappear when recording video
+                        // if we ever decide to show this icon for video recording, update the test by replacing with an
+                        // icon that isn't shown during video recording
+                        View storeLocationButton = activity.findViewById(net.sourceforge.opencamera.R.id.store_location);
+                        assertEquals(View.GONE, storeLocationButton.getVisibility());
+                        assertEquals(4, activity.getMainUI().test_layoutTopIconsPanelSize_count);
+                        // for performance reasons, check we don't call layoutUI functions too often
+                        Log.d(TAG, "test_layoutUI_call_count: " +  activity.getMainUI().test_layoutUI_call_count);
+                        Log.d(TAG, "test_layoutTopIconsPanelSize_call_count: " +  activity.getMainUI().test_layoutTopIconsPanelSize_call_count);
+                        assertEquals(0, activity.getMainUI().test_layoutUI_call_count);
+                        assertEquals(5, activity.getMainUI().test_layoutTopIconsPanelSize_call_count);
+                    });
+
+                    return 1;
+                }
+            },
+            5000, false, 0);
+
+        assertEquals(1, n_new_files);
+
+        mActivityRule.getScenario().onActivity(activity -> {
+            // check location icon appears again
+            View storeLocationButton = activity.findViewById(net.sourceforge.opencamera.R.id.store_location);
+            assertEquals(View.VISIBLE, storeLocationButton.getVisibility());
+            assertEquals(5, activity.getMainUI().test_layoutTopIconsPanelSize_count);
+            // for performance reasons, check we don't call layoutUI functions too often
+            Log.d(TAG, "test_layoutUI_call_count: " +  activity.getMainUI().test_layoutUI_call_count);
+            Log.d(TAG, "test_layoutTopIconsPanelSize_call_count: " +  activity.getMainUI().test_layoutTopIconsPanelSize_call_count);
+            assertEquals(0, activity.getMainUI().test_layoutUI_call_count);
+            assertEquals(7, activity.getMainUI().test_layoutTopIconsPanelSize_call_count);
+        });
     }
 
     /* Tests that we don't do an extra autofocus when taking a photo, if recently touch-focused.
