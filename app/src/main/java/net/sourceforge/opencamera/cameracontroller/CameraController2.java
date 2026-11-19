@@ -74,6 +74,8 @@ import android.view.WindowMetrics;
 public class CameraController2 extends CameraController {
     private static final String TAG = "CameraController2";
 
+    //public static boolean use_autoframing = false;
+
     private final Context context;
     // Whether activity is paused - although the camera should be released when the app is paused,
     // will be a short period before that happens (especially if closing camera on background thread).
@@ -2021,14 +2023,14 @@ public class CameraController2 extends CameraController {
             Log.d(TAG, "capabilities_10bit?: " + capabilities_10bit);
         }
 
-        /*if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE ) {
-            boolean supports_autoframing = false;
+        /*camera_features.supports_autoframing = false;
+        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE ) {
             Boolean bool = characteristics.get(CameraCharacteristics.CONTROL_AUTOFRAMING_AVAILABLE);
             if( bool != null && bool) {
-                supports_autoframing = true;
+                camera_features.supports_autoframing = true;
             }
             if( MyDebug.LOG )
-                Log.d(TAG, "supports_autoframing?: " + supports_autoframing);
+                Log.d(TAG, "supports_autoframing?: " + camera_features.supports_autoframing);
         }*/
 
         StreamConfigurationMap configs;
@@ -7629,7 +7631,7 @@ public class CameraController2 extends CameraController {
             previewIsVideoMode = true;
             previewBuilder.set(CaptureRequest.CONTROL_CAPTURE_INTENT, CaptureRequest.CONTROL_CAPTURE_INTENT_VIDEO_RECORD);
             camera_settings.setupBuilder(previewBuilder, false);
-            /*if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE ) {
+            /*if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && use_autoframing ) {
                 previewBuilder.set(CaptureRequest.CONTROL_AUTOFRAMING, CaptureRequest.CONTROL_AUTOFRAMING_ON); // test
             }*/
             createCaptureSession(true, null, null, video_recorder, want_photo_video_recording);

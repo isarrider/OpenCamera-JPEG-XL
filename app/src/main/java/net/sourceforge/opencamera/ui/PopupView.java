@@ -6,6 +6,7 @@ import net.sourceforge.opencamera.MyDebug;
 import net.sourceforge.opencamera.PreferenceKeys;
 import net.sourceforge.opencamera.R;
 import net.sourceforge.opencamera.cameracontroller.CameraController;
+//import net.sourceforge.opencamera.cameracontroller.CameraController2;
 import net.sourceforge.opencamera.preview.Preview;
 
 import java.text.DecimalFormat;
@@ -375,6 +376,33 @@ public class PopupView extends LinearLayout {
             }
             if( MyDebug.LOG )
                 Log.d(TAG, "PopupView time 8: " + (System.nanoTime() - debug_time));
+
+            /*if( preview.isVideo() ) {
+                CheckBox checkBox = new CheckBox(main_activity);
+                checkBox.setText("Autoframing");
+                checkBox.setTextSize(TypedValue.COMPLEX_UNIT_SP, standard_text_size_dip);
+                checkBox.setTextColor(Color.WHITE);
+                {
+                    // align the checkbox a bit better
+                    LayoutParams params = new LayoutParams(
+                            LayoutParams.MATCH_PARENT,
+                            LayoutParams.MATCH_PARENT
+                    );
+                    final int left_padding = (int) (10 * scale + 0.5f); // convert dps to pixels
+                    params.setMargins(left_padding, 0, 0, 0);
+                    checkBox.setLayoutParams(params);
+                }
+
+                checkBox.setChecked(CameraController2.use_autoframing);
+                checkBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                    public void onCheckedChanged(@NonNull CompoundButton buttonView,
+                                                 boolean isChecked) {
+                        CameraController2.use_autoframing = isChecked;
+                    }
+                });
+
+                this.addView(checkBox);
+            }*/
 
             if( !preview.isVideo() && photo_mode != MyApplicationInterface.PhotoMode.Panorama ) {
                 // Only show photo resolutions in photo mode - even if photo snapshots whilst recording video is supported, the
