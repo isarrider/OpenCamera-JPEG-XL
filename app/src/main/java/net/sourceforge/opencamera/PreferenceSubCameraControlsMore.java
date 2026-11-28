@@ -11,6 +11,9 @@ import android.preference.PreferenceManager;
 import android.util.Log;
 import android.widget.Toast;
 
+//import androidx.annotation.NonNull;
+//import androidx.fragment.app.DialogFragment;
+
 import net.sourceforge.opencamera.remotecontrol.DeviceScanner;
 import net.sourceforge.opencamera.ui.FolderChooserDialog;
 
@@ -18,6 +21,25 @@ import java.io.File;
 
 public class PreferenceSubCameraControlsMore extends PreferenceSubScreen {
     private static final String TAG = "PfSubCameraControlsMore";
+
+    /*public static class SaveFolderDialogFragment extends DialogFragment {
+        @NonNull
+        @Override
+        public AlertDialog onCreateDialog(Bundle savedInstanceState) {
+            MainActivity main_activity = (MainActivity)this.getActivity();
+            AlertDialog.Builder alertDialog = main_activity.getSaveLocationHandler().createSaveFolderDialog();
+            final AlertDialog alert = alertDialog.create();
+            return alert;
+        }
+
+        //@Override
+        //public void onDismiss(@NonNull DialogInterface dialog) {
+        //    if( MyDebug.LOG )
+        //        Log.d(TAG, "save folder dialog dismissed");
+        //    AlertDialog alert = (AlertDialog) getDialog();
+        //    dialogs.remove(alert);
+        //}
+    }*/
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -86,6 +108,9 @@ public class PreferenceSubCameraControlsMore extends PreferenceSubScreen {
                     else if( MainActivity.useScopedStorage() ) {
                         // we can't use an EditTextPreference (or MyEditTextPreference) due to having to support non-scoped-storage, or when SAF is enabled...
                         // anyhow, this means we can share code when called from gallery long-press anyway
+                        /*DialogFragment dialog_fragment = new SaveFolderDialogFragment();
+                        dialog_fragment.show(main_activity.getSupportFragmentManager(),"SaveFolderDialogFragment");*/
+
                         AlertDialog.Builder alertDialog = main_activity.getSaveLocationHandler().createSaveFolderDialog();
                         final AlertDialog alert = alertDialog.create();
                         // AlertDialog.Builder.setOnDismissListener() requires API level 17, so do it this way instead
@@ -99,6 +124,7 @@ public class PreferenceSubCameraControlsMore extends PreferenceSubScreen {
                         });
                         alert.show();
                         dialogs.add(alert);
+
                         return true;
                     }
                     else {
