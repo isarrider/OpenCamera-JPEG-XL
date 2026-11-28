@@ -14816,6 +14816,11 @@ public class InstrumentedTest {
     @Test
     public void aaa_testTakeVideo() throws InterruptedException {
         Log.d(TAG, "testTakeVideo");
+        if( TestUtils.isEmulator() && (  Build.VERSION.SDK_INT == Build.VERSION_CODES.LOLLIPOP || Build.VERSION.SDK_INT == Build.VERSION_CODES.M ) ) {
+            // video doesn't work on Android 5 or 6 emulator!
+            // we have this check as this test is part of OldDeviceTests
+            return;
+        }
 
         setToDefault();
 
@@ -14833,8 +14838,8 @@ public class InstrumentedTest {
             // for performance reasons, check we don't call layoutUI functions too often
             Log.d(TAG, "test_layoutUI_call_count: " +  activity.getMainUI().test_layoutUI_call_count);
             Log.d(TAG, "test_layoutTopIconsPanelSize_call_count: " +  activity.getMainUI().test_layoutTopIconsPanelSize_call_count);
-            // n.b., 2 calls for test_layoutUI_call_count expected due to using popup menu
-            assertEquals(2, activity.getMainUI().test_layoutUI_call_count);
+            // n.b., 2 calls for test_layoutUI_call_count expected due to using popup menu for flash
+            assertEquals(activity.getPreview().supportsFlash() ? 2 : 0, activity.getMainUI().test_layoutUI_call_count);
             assertEquals(7, activity.getMainUI().test_layoutTopIconsPanelSize_call_count);
         });
     }
@@ -14895,6 +14900,11 @@ public class InstrumentedTest {
     @Test
     public void testTakeVideoSubtitles() throws InterruptedException {
         Log.d(TAG, "testTakeVideoSubtitles");
+        if( TestUtils.isEmulator() && (  Build.VERSION.SDK_INT == Build.VERSION_CODES.LOLLIPOP || Build.VERSION.SDK_INT == Build.VERSION_CODES.M ) ) {
+            // video doesn't work on Android 5 or 6 emulator!
+            // we have this check as this test is part of OldDeviceTests
+            return;
+        }
         if( TestUtils.test_camera2 ) {
             // don't bother running for Camera2 testing
             return;
@@ -15016,6 +15026,11 @@ public class InstrumentedTest {
     @Test
     public void testIntentVideo() {
         Log.d(TAG, "testIntentVideo");
+        if( TestUtils.isEmulator() && (  Build.VERSION.SDK_INT == Build.VERSION_CODES.LOLLIPOP || Build.VERSION.SDK_INT == Build.VERSION_CODES.M ) ) {
+            // video doesn't work on Android 5 or 6 emulator!
+            // we have this check as this test is part of OldDeviceTests
+            return;
+        }
 
         setToDefault();
 
@@ -15096,7 +15111,12 @@ public class InstrumentedTest {
     @Category({VideoTests.class, OldDeviceTests.class})
     @Test
     public void testIntentVideoDurationLimit() throws InterruptedException {
-        Log.d(TAG, "testIntentVideo");
+        Log.d(TAG, "testIntentVideoDurationLimit");
+        if( TestUtils.isEmulator() && (  Build.VERSION.SDK_INT == Build.VERSION_CODES.LOLLIPOP || Build.VERSION.SDK_INT == Build.VERSION_CODES.M ) ) {
+            // video doesn't work on Android 5 or 6 emulator!
+            // we have this check as this test is part of OldDeviceTests
+            return;
+        }
 
         setToDefault();
 
@@ -19179,7 +19199,7 @@ public class InstrumentedTest {
         mActivityRule.getScenario().onActivity(activity -> {
             View storeLocationButton = activity.findViewById(net.sourceforge.opencamera.R.id.store_location);
             assertEquals(View.GONE, storeLocationButton.getVisibility());
-            assertEquals(4, activity.getMainUI().test_layoutTopIconsPanelSize_count);
+            assertEquals(activity.getPreview().supportsExposureLock() ? 4 : 3, activity.getMainUI().test_layoutTopIconsPanelSize_count);
         });
         mActivityRule.getScenario().onActivity(activity -> {
             SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
@@ -19191,7 +19211,7 @@ public class InstrumentedTest {
         mActivityRule.getScenario().onActivity(activity -> {
             View storeLocationButton = activity.findViewById(net.sourceforge.opencamera.R.id.store_location);
             assertEquals(View.VISIBLE, storeLocationButton.getVisibility());
-            assertEquals(5, activity.getMainUI().test_layoutTopIconsPanelSize_count);
+            assertEquals(activity.getPreview().supportsExposureLock() ? 5 : 4, activity.getMainUI().test_layoutTopIconsPanelSize_count);
             // reset:
             activity.getMainUI().test_layoutUI_call_count = 0;
             activity.getMainUI().test_layoutTopIconsPanelSize_call_count = 0;
@@ -19213,7 +19233,6 @@ public class InstrumentedTest {
             assertEquals(4, activity.getMainUI().test_layoutTopIconsPanelSize_call_count);
         });
 
-
         int n_new_files = subTestTakeVideo(false, false, false, false, new TestUtils.VideoTestCallback() {
                 @Override
                 public int doTest() {
@@ -19231,7 +19250,12 @@ public class InstrumentedTest {
                         // icon that isn't shown during video recording
                         View storeLocationButton = activity.findViewById(net.sourceforge.opencamera.R.id.store_location);
                         assertEquals(View.GONE, storeLocationButton.getVisibility());
-                        assertEquals(4, activity.getMainUI().test_layoutTopIconsPanelSize_count);
+                        int n_expected_icons = 2;
+                        if( activity.getPreview().supportsExposureLock() )
+                            n_expected_icons++;
+                        if( activity.getPreview().supportsFlash() )
+                            n_expected_icons++; // popup icon only shows in video mode if flash is supported
+                        assertEquals(n_expected_icons, activity.getMainUI().test_layoutTopIconsPanelSize_count);
                         // for performance reasons, check we don't call layoutUI functions too often
                         Log.d(TAG, "test_layoutUI_call_count: " +  activity.getMainUI().test_layoutUI_call_count);
                         Log.d(TAG, "test_layoutTopIconsPanelSize_call_count: " +  activity.getMainUI().test_layoutTopIconsPanelSize_call_count);
@@ -19250,7 +19274,7 @@ public class InstrumentedTest {
             // check location icon appears again
             View storeLocationButton = activity.findViewById(net.sourceforge.opencamera.R.id.store_location);
             assertEquals(View.VISIBLE, storeLocationButton.getVisibility());
-            assertEquals(5, activity.getMainUI().test_layoutTopIconsPanelSize_count);
+            assertEquals(activity.getPreview().supportsExposureLock() ? 5 : 4, activity.getMainUI().test_layoutTopIconsPanelSize_count);
             // for performance reasons, check we don't call layoutUI functions too often
             Log.d(TAG, "test_layoutUI_call_count: " +  activity.getMainUI().test_layoutUI_call_count);
             Log.d(TAG, "test_layoutTopIconsPanelSize_call_count: " +  activity.getMainUI().test_layoutTopIconsPanelSize_call_count);
