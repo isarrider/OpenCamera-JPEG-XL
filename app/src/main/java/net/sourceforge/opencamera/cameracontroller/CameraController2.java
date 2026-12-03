@@ -5016,7 +5016,7 @@ public class CameraController2 extends CameraController {
             throw new RuntimeException(); // throw as RuntimeException, as this is a programming error
         }
         // maxImages only needs to be 2, as we always read the image data and close the image straight away in the imageReader
-        boolean use_yuv = want_yuv && !want_jpeg_r && !previewIsVideoMode && !isCameraExtension() && isYuvSizeSupported(picture_width, picture_height);
+        boolean use_yuv = want_yuv && !want_jpeg_r && !want_raw && !previewIsVideoMode && !isCameraExtension() && isYuvSizeSupported(picture_width, picture_height);
         int imageFormat;
         if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && want_jpeg_r ) {
             imageFormat = ImageFormat.JPEG_R;

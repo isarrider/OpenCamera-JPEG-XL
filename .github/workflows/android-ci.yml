@@ -69,13 +69,46 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
-      - name: Build Debug & Release APKs
-        run: ./gradlew assembleDebug assembleRelease
+      - name: Decode release keystore (if configured)
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "${RUNNER_TEMP}/release.keystore"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "path=${RUNNER_TEMP}/release.keystore" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build signed Release APK
+        if: steps.keystore.outputs.signed == 'true'
+        env:
+          KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleRelease
+
+      - name: Build Debug APK (fallback when release keystore secrets are not set)
+        if: steps.keystore.outputs.signed != 'true'
+        run: ./gradlew assembleDebug
+
+      - name: Prepare release assets & SHA256SUMS.txt
+        run: |
+          mkdir -p release-assets
+          if [ "${{ steps.keystore.outputs.signed }}" = "true" ]; then
+            cp app/build/outputs/apk/release/*-release.apk release-assets/
+          else
+            cp app/build/outputs/apk/debug/*.apk release-assets/
+          fi
+          (cd release-assets && sha256sum *.apk > SHA256SUMS.txt)
 
       - name: Publish Release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
           files: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/outputs/apk/release/*.apk
+            release-assets/*.apk
+            release-assets/SHA256SUMS.txt

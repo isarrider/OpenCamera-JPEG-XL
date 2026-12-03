@@ -129,7 +129,8 @@ public class YuvImageData {
         }
     }
 
-    /** Decodes a packed YUV420 packet into an ARGB_8888 Bitmap using full-range BT.601 YCbCr->RGB.
+    /** Decodes a packed YUV420 packet into an ARGB_8888 Bitmap using full-range BT.601 YCbCr->RGB
+     *  with bilinear chroma upsampling and row-by-row setPixels() to avoid large heap allocations.
      */
     public static Bitmap decodeToBitmap(byte[] data, boolean mutable, int inSampleSize) {
         Header h = parseHeader(data);
@@ -149,23 +150,61 @@ public class YuvImageData {
         int step = Math.max(1, inSampleSize);
         int outW = Math.max(1, width / step);
         int outH = Math.max(1, height / step);
-        int[] pixels = new int[outW * outH];
+
+        Bitmap bitmap = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888);
+        int[] rowPixels = new int[outW];
 
         int yBase = HEADER_SIZE;
         int uBase = HEADER_SIZE + ySize;
         int vBase = uBase + uvSize;
+        int maxUvX = uvWidth - 1;
+        int maxUvY = uvHeight - 1;
 
-        int dstIdx = 0;
         for(int oy = 0; oy < outH; oy++) {
             int sy = oy * step;
             int yRow = yBase + sy * width;
-            int uvRow = (sy >> 1) * uvWidth;
+
+            int uvY0 = sy >> 1;
+            int uvY1 = Math.min(uvY0 + 1, maxUvY);
+            int wy = ((sy & 1) == 0) ? 0 : 1; // 0 for even row, 1 for odd row
+            int uvRow0 = uvY0 * uvWidth;
+            int uvRow1 = uvY1 * uvWidth;
+
             for(int ox = 0; ox < outW; ox++) {
                 int sx = ox * step;
                 int yVal = data[yRow + sx] & 0xFF;
-                int uvIdx = uvRow + (sx >> 1);
-                int uVal = (data[uBase + uvIdx] & 0xFF) - 128;
-                int vVal = (data[vBase + uvIdx] & 0xFF) - 128;
+
+                int uvX0 = sx >> 1;
+                int uvX1 = Math.min(uvX0 + 1, maxUvX);
+                int wx = ((sx & 1) == 0) ? 0 : 1;
+
+                int idx00 = uvRow0 + uvX0;
+                int idx10 = uvRow0 + uvX1;
+                int idx01 = uvRow1 + uvX0;
+                int idx11 = uvRow1 + uvX1;
+
+                int uRaw, vRaw;
+                if( wx == 0 && wy == 0 ) {
+                    uRaw = data[uBase + idx00] & 0xFF;
+                    vRaw = data[vBase + idx00] & 0xFF;
+                }
+                else if( wy == 0 ) {
+                    uRaw = ((data[uBase + idx00] & 0xFF) + (data[uBase + idx10] & 0xFF) + 1) >> 1;
+                    vRaw = ((data[vBase + idx00] & 0xFF) + (data[vBase + idx10] & 0xFF) + 1) >> 1;
+                }
+                else if( wx == 0 ) {
+                    uRaw = ((data[uBase + idx00] & 0xFF) + (data[uBase + idx01] & 0xFF) + 1) >> 1;
+                    vRaw = ((data[vBase + idx00] & 0xFF) + (data[vBase + idx01] & 0xFF) + 1) >> 1;
+                }
+                else {
+                    uRaw = ((data[uBase + idx00] & 0xFF) + (data[uBase + idx10] & 0xFF)
+                            + (data[uBase + idx01] & 0xFF) + (data[uBase + idx11] & 0xFF) + 2) >> 2;
+                    vRaw = ((data[vBase + idx00] & 0xFF) + (data[vBase + idx10] & 0xFF)
+                            + (data[vBase + idx01] & 0xFF) + (data[vBase + idx11] & 0xFF) + 2) >> 2;
+                }
+
+                int uVal = uRaw - 128;
+                int vVal = vRaw - 128;
 
                 int r = yVal + ((1436 * vVal) >> 10);
                 int g = yVal - ((352 * uVal + 731 * vVal) >> 10);
@@ -175,12 +214,11 @@ public class YuvImageData {
                 if( g < 0 ) g = 0; else if( g > 255 ) g = 255;
                 if( b < 0 ) b = 0; else if( b > 255 ) b = 255;
 
-                pixels[dstIdx++] = 0xFF000000 | (r << 16) | (g << 8) | b;
+                rowPixels[ox] = 0xFF000000 | (r << 16) | (g << 8) | b;
             }
+            bitmap.setPixels(rowPixels, 0, outW, 0, oy, outW, 1);
         }
 
-        Bitmap bitmap = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888);
-        bitmap.setPixels(pixels, 0, outW, 0, 0, outW, outH);
         return bitmap;
     }
 }

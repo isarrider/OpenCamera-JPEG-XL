@@ -1786,7 +1786,10 @@ public class MyApplicationInterface extends BasicApplicationInterface {
 
     @Override
     public boolean getYuvCapturePref() {
-        if( main_activity.getPreview().isVideo() ) {
+        if( main_activity.getPreview().isVideo() || isImageCaptureIntent() ) {
+            return false;
+        }
+        if( getPhotoMode() != PhotoMode.Standard ) {
             return false;
         }
         ImageSaver.Request.ImageFormat format = getImageFormatPref();

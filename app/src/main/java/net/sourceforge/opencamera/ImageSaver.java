@@ -3288,7 +3288,7 @@ public class ImageSaver extends Thread {
                                         if( picFile != null )
                                             outputStream = new FileOutputStream(picFile);
                                         else
-                                            outputStream = main_activity.getContentResolver().openOutputStream(saveUri);
+                                            outputStream = main_activity.getContentResolver().openOutputStream(saveUri, "wt");
                                         byte[] avifBytes = new Coder().encodeAvif(bitmap, null, new AvifEncodingOptions(request.image_quality));
                                         if( avifBytes == null ) {
                                             Log.e(TAG, "Coder.encodeAvif returned null");
@@ -3700,51 +3700,52 @@ public class ImageSaver extends Thread {
     }
 
     /** Extracts EXIF bytes suitable for embedding into a container (JXL/HEIC/AVIF) whose pixel data
-     *  comes from an already-oriented Bitmap. Handles Camera2 YUV_420_888 packets as well as JPEG
-     *  source bytes, and resets EXIF orientation to NORMAL so viewers do not double-rotate portraits.
+     *  comes from an already-oriented Bitmap. Uses a tiny 1x1 stub JPEG + setExifFromData() so
+     *  remove_device_exif privacy is respected without writing multi-MB temp files to cache, and
+     *  resets EXIF orientation to NORMAL so viewers do not double-rotate portraits.
      */
     private byte[] extractExifBytesForBitmap(Request request, byte[] data, Bitmap bitmap) {
         java.io.File tempPicFile = null;
         try {
             tempPicFile = java.io.File.createTempFile("temp_exif", ".jpg", main_activity.getCacheDir());
+            Bitmap stub = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+            try( java.io.FileOutputStream fos = new java.io.FileOutputStream(tempPicFile) ) {
+                stub.compress(android.graphics.Bitmap.CompressFormat.JPEG, 100, fos);
+            }
+            finally {
+                stub.recycle();
+            }
+
             if( YuvImageData.isYuvPacket(data) ) {
-                Bitmap stub = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
-                try( java.io.FileOutputStream fos = new java.io.FileOutputStream(tempPicFile) ) {
-                    stub.compress(android.graphics.Bitmap.CompressFormat.JPEG, 100, fos);
-                }
-                finally {
-                    stub.recycle();
-                }
                 writeYuvMetadataToExif(tempPicFile, YuvImageData.parseHeader(data), request, bitmap);
+                updateExif(request, tempPicFile, null);
             }
             else if( data != null ) {
-                try( java.io.FileOutputStream fos = new java.io.FileOutputStream(tempPicFile) ) {
-                    fos.write(data);
-                }
-            }
-            else if( bitmap != null ) {
-                try( java.io.FileOutputStream fos = new java.io.FileOutputStream(tempPicFile) ) {
-                    bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, request.image_quality, fos);
-                }
+                setExifFromData(request, data, tempPicFile);
             }
             else {
-                return null;
+                updateExif(request, tempPicFile, null);
             }
-            updateExif(request, tempPicFile, null);
+
             ExifInterface exif = new ExifInterface(tempPicFile.getAbsolutePath());
             int orientation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_UNDEFINED);
-            if( orientation != ExifInterface.ORIENTATION_NORMAL && orientation != ExifInterface.ORIENTATION_UNDEFINED ) {
+            boolean modified = false;
+            if( orientation != ExifInterface.ORIENTATION_NORMAL ) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "resetting EXIF orientation from " + orientation + " to ORIENTATION_NORMAL for already-rotated bitmap");
                 exif.setAttribute(ExifInterface.TAG_ORIENTATION, String.valueOf(ExifInterface.ORIENTATION_NORMAL));
-                if( bitmap != null ) {
-                    String widthStr = String.valueOf(bitmap.getWidth());
-                    String heightStr = String.valueOf(bitmap.getHeight());
-                    exif.setAttribute(ExifInterface.TAG_IMAGE_WIDTH, widthStr);
-                    exif.setAttribute(ExifInterface.TAG_IMAGE_LENGTH, heightStr);
-                    exif.setAttribute(ExifInterface.TAG_PIXEL_X_DIMENSION, widthStr);
-                    exif.setAttribute(ExifInterface.TAG_PIXEL_Y_DIMENSION, heightStr);
-                }
+                modified = true;
+            }
+            if( bitmap != null ) {
+                String widthStr = String.valueOf(bitmap.getWidth());
+                String heightStr = String.valueOf(bitmap.getHeight());
+                exif.setAttribute(ExifInterface.TAG_IMAGE_WIDTH, widthStr);
+                exif.setAttribute(ExifInterface.TAG_IMAGE_LENGTH, heightStr);
+                exif.setAttribute(ExifInterface.TAG_PIXEL_X_DIMENSION, widthStr);
+                exif.setAttribute(ExifInterface.TAG_PIXEL_Y_DIMENSION, heightStr);
+                modified = true;
+            }
+            if( modified ) {
                 exif.saveAttributes();
             }
             return getExifBytesFromJpeg(tempPicFile);
@@ -3842,38 +3843,64 @@ public class ImageSaver extends Thread {
                 baos.write(buf, 0, n);
             }
             byte[] jpegData = baos.toByteArray();
-            Log.d(TAG, "getExifBytesFromJpeg: read " + jpegData.length + " bytes from jpeg");
-            
+            if( MyDebug.LOG )
+                Log.d(TAG, "getExifBytesFromJpeg: read " + jpegData.length + " bytes from jpeg");
+
             int i = 0;
             if (jpegData.length >= 2 && (jpegData[i] & 0xFF) == 0xFF && (jpegData[i+1] & 0xFF) == 0xD8) {
                 i += 2;
-                while (i + 3 < jpegData.length) {
-                    if ((jpegData[i] & 0xFF) == 0xFF) {
-                        int marker = jpegData[i+1] & 0xFF;
-                        int len = ((jpegData[i+2] & 0xFF) << 8) | (jpegData[i+3] & 0xFF);
-                        Log.d(TAG, "getExifBytesFromJpeg: found marker " + Integer.toHexString(marker) + " len " + len);
-                        if (marker == 0xE1) {
-                            if (i + 4 + 5 < jpegData.length &&
-                                jpegData[i+4] == 'E' && jpegData[i+5] == 'x' && jpegData[i+6] == 'i' && jpegData[i+7] == 'f' && jpegData[i+8] == 0 && jpegData[i+9] == 0) {
-                                byte[] exifBytes = new byte[len - 2];
-                                System.arraycopy(jpegData, i + 4, exifBytes, 0, len - 2);
-                                Log.d(TAG, "getExifBytesFromJpeg: successfully extracted " + exifBytes.length + " bytes");
-                                return exifBytes;
-                            } else {
-                                Log.d(TAG, "getExifBytesFromJpeg: E1 marker but no Exif header");
-                            }
-                        }
-                        i += len + 2;
-                    } else {
-                        Log.d(TAG, "getExifBytesFromJpeg: expected FF but got " + Integer.toHexString(jpegData[i] & 0xFF));
+                while (i + 1 < jpegData.length) {
+                    if ((jpegData[i] & 0xFF) != 0xFF) {
+                        if( MyDebug.LOG )
+                            Log.d(TAG, "getExifBytesFromJpeg: expected FF but got " + Integer.toHexString(jpegData[i] & 0xFF));
                         break;
                     }
+                    // Skip any 0xFF fill bytes
+                    while (i < jpegData.length && (jpegData[i] & 0xFF) == 0xFF) {
+                        i++;
+                    }
+                    if (i >= jpegData.length) {
+                        break;
+                    }
+                    int marker = jpegData[i] & 0xFF;
+                    i++;
+                    // Stop at SOS (0xDA) or EOI (0xD9)
+                    if (marker == 0xDA || marker == 0xD9) {
+                        break;
+                    }
+                    // Standalone markers without length field (TEM 0x01, RST0..7 0xD0..0xD7, SOI 0xD8)
+                    if (marker == 0x01 || (marker >= 0xD0 && marker <= 0xD8)) {
+                        continue;
+                    }
+                    if (i + 1 >= jpegData.length) {
+                        break;
+                    }
+                    int len = ((jpegData[i] & 0xFF) << 8) | (jpegData[i + 1] & 0xFF);
+                    if (len < 2 || i + len > jpegData.length) {
+                        if( MyDebug.LOG )
+                            Log.d(TAG, "getExifBytesFromJpeg: invalid segment length " + len + " for marker " + Integer.toHexString(marker));
+                        break;
+                    }
+                    if (marker == 0xE1 && len >= 8) {
+                        int payloadStart = i + 2;
+                        if (jpegData[payloadStart] == 'E' && jpegData[payloadStart + 1] == 'x'
+                                && jpegData[payloadStart + 2] == 'i' && jpegData[payloadStart + 3] == 'f'
+                                && jpegData[payloadStart + 4] == 0 && jpegData[payloadStart + 5] == 0) {
+                            int payloadLen = len - 2;
+                            byte[] exifBytes = new byte[payloadLen];
+                            System.arraycopy(jpegData, payloadStart, exifBytes, 0, payloadLen);
+                            if( MyDebug.LOG )
+                                Log.d(TAG, "getExifBytesFromJpeg: successfully extracted " + exifBytes.length + " bytes");
+                            return exifBytes;
+                        }
+                    }
+                    i += len;
                 }
-            } else {
+            } else if( MyDebug.LOG ) {
                 Log.d(TAG, "getExifBytesFromJpeg: not a valid JPEG header");
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            MyDebug.logStackTrace(TAG, "getExifBytesFromJpeg failed", e);
         }
         Log.e(TAG, "getExifBytesFromJpeg: failed to find EXIF data");
         return null;
