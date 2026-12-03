@@ -1,43 +1,56 @@
-# OpenCamera - Extended Formats Edition
+# Open Camera JXL — Extended Formats Edition
 
-This repository is a friendly fork of the main [OpenCamera](https://sourceforge.net/projects/opencamera/) project, introducing support for modern, high-efficiency image formats. The goal is to merge into OpenCamera when it is good enough.
+A fork of [OpenCamera](https://sourceforge.net/projects/opencamera/) (forked from `nicolas-raoul/OpenCamera-JPEG-XL`) adding modern image format capture and encoding with EXIF metadata preservation.
 
-## Divergence from the Main Repository
+- **Application ID:** `io.github.isarrider.opencamera.jxl` (installs cleanly alongside stock OpenCamera)
+- **App Name:** `Open Camera JXL`
+- **Minimum Android Version:** Android 10 (API 29)
 
-This version diverges from the upstream OpenCamera repository by adding capabilities to capture and save photos in the following formats:
-*   **JPEG XL (JXL) - Fast**
-*   **JPEG XL (JXL) - High Compression**
-*   **AVIF**
-*   **HEIC**
+## Supported Modern Formats
 
-### Key Modifications:
-1.  **Dependencies:** Added external libraries to `app/build.gradle` to handle the new encodings:
-    *   `io.github.awxkee:jxl-coder` for JPEG XL encoding.
-    *   `com.github.awxkee:avif-coder` as a software fallback for AVIF encoding.
-    *   `androidx.heifwriter:heifwriter` for native HEIC (and hardware-accelerated AVIF) encoding.
-2.  **Manifest:** Removed `android:extractNativeLibs="true"` from `AndroidManifest.xml`. By default in AGP 8.3+, native libraries are packaged uncompressed and natively 16KB aligned, which fixes 16KB alignment issues on newer Android 15 devices while still allowing the C++ encoders to function correctly.
-3.  **Image Saver (`ImageSaver.java`):** Completely overhauled the image saving pipeline to intercept the camera's raw byte output, decode it into a `Bitmap`, and re-encode it using the selected modern format (JxlCoder, HeifCoder, or HeifWriter) before writing it to storage.
-4.  **Storage Utilities (`StorageUtils.java`):** Registered the new MIME types (`image/jxl`, `image/avif`, `image/heic`) to ensure proper integration with the Android MediaStore and gallery applications.
+- **JPEG XL (JXL) — Fast** (default effort: `Falcon` / level 3)
+- **JPEG XL (JXL) — High Compression** (default effort: `Squirrel` / level 7)
+- **JPEG XL (JXL) — Lossless** (`JxlCompressionOption.LOSSLESS`, default effort: `Squirrel` / level 7)
+- **AVIF** (hardware `AvifWriter` on Android 14+ with EXIF; software `avif-coder` fallback on older devices)
+- **HEIC** (hardware `HeifWriter` with EXIF)
+
+### Key Features & Modifications
+
+1. **Direct Camera2 `YUV_420_888` Capture for JXL (`CameraController2.java`, `YuvImageData.java`):**
+   - Captures uncompressed `YUV_420_888` frames directly from the Camera2 ISP when saving JXL (Fast, High Compression, or Lossless), eliminating double lossy JPEG→Bitmap→JXL compression.
+   - Automatically falls back to JPEG capture when `YUV_420_888` is unavailable (e.g., video snapshots, Camera Extensions, or JPEG-only high-res sensor modes).
+2. **Configurable JXL Encoder Effort:**
+   - Added a **JPEG XL encoder effort** preference in Photo Settings (`Auto`, or explicit levels `1 - Lightning` through `9 - Tortoise`).
+   - Encodes opaque camera photos using `JxlChannelsConfiguration.RGB` (no wasted alpha channel).
+3. **Low-Memory Streaming JXL Container Writer (`ImageSaver.java`):**
+   - Streams the ISO BMFF `JXL `, `ftyp`, `Exif`, and `jxlc` box headers directly to the output stream followed by the JXL codestream, avoiding duplicate heap allocations on high-megapixel sensors.
+4. **EXIF Orientation Normalization:**
+   - Resets `ExifInterface.TAG_ORIENTATION` to `ORIENTATION_NORMAL` (and updates EXIF pixel dimensions) whenever pixel data comes from an already-rotated `Bitmap`, preventing double-rotation on portrait photos across JXL, HEIC, and hardware AVIF.
+5. **Dependencies (`app/build.gradle`):**
+   - `io.github.awxkee:jxl-coder:2.6.1` for JPEG XL encoding.
+   - `io.github.awxkee:avif-coder:3.0.0` as software fallback for AVIF encoding.
+   - `androidx.heifwriter:heifwriter:1.2.0-alpha01` for native HEIC and hardware-accelerated AVIF encoding.
+6. **Storage Utilities (`StorageUtils.java`):**
+   - Registered `image/jxl`, `image/avif`, and `image/heic` MIME types.
+   - On Android 10+ scoped storage, `.jxl` files are saved via `MediaStore.Files` (under `Download/`) to avoid `MediaStore.Images` rejections on devices without native JXL indexing.
 
 ---
 
-## Technical Limitations Regarding EXIF Metadata
+## EXIF Metadata Support
 
-While integrating these new formats, several technical limitations were encountered specifically regarding the preservation of EXIF metadata (such as GPS location, timestamps, and camera settings). 
+| Format | EXIF & GPS | Implementation |
+| :--- | :--- | :--- |
+| **JPEG XL (JXL)** | ✅ Full | Captures Camera2 metadata (ISO, exposure time, aperture, focal length, timestamp, GPS, orientation normalized) and streams an ISO BMFF `Exif` box alongside `jxlc`. |
+| **HEIC** | ✅ Full | Extracts & normalizes EXIF and injects it via `androidx.heifwriter.HeifWriter.addExifData()` with safe cleanup and a 10s stop timeout. |
+| **AVIF (Android 14+ w/ HW AV1)** | ✅ Full | Uses `androidx.heifwriter.AvifWriter` with `addExifData()`. |
+| **AVIF (Software fallback)** | ❌ Lost | Devices without a hardware AV1 encoder (e.g., Pixel 5) catch `IllegalArgumentException` from `AvifWriter` and fall back to `avif-coder`, which does not yet support EXIF injection. |
 
-In standard OpenCamera operation (JPEG), EXIF data is managed via Android's `androidx.exifinterface.media.ExifInterface`. However, this interface and the underlying encoding libraries present challenges for newer formats.
+---
 
-### 1. HEIC - Fully Supported ✅
-HEIC successfully preserves all EXIF data, including GPS location. 
-**Implementation:** OpenCamera intercepts the original JPEG EXIF bytes from the camera hardware. It writes these bytes to a temporary `.jpg` file, modifies them using the standard `ExifInterface` (to add GPS, etc.), reads the modified bytes back, and explicitly injects them into the HEIC container using `androidx.heifwriter.HeifWriter.addExifData()`.
+## Building & Releases
 
-### 2. JPEG XL (JXL) - Fully Supported ✅
-Images saved in JXL (both Fast and High Compression variants) successfully preserve all EXIF metadata, including GPS location.
-**Implementation:** The `io.github.awxkee:jxl-coder` library encodes a raw JXL codestream directly from an Android `Bitmap`. To preserve metadata, OpenCamera creates a temporary `.jpg` file, modifies it using `ExifInterface` (ensuring GPS location is added), and extracts the raw TIFF EXIF payload. It then manually constructs an ISO Base Media File Format (BMFF) container, wrapping both the extracted EXIF payload and the JXL codestream into a fully compliant `.jxl` file.
+GitHub Actions (`.github/workflows/android-ci.yml`) builds and tests the debug APK on every push/PR to `main`, and automatically publishes a GitHub Release with APKs attached when a `v*` tag is pushed.
 
-### 3. AVIF - EXIF Lost ❌
-Images saved in AVIF format currently lose all EXIF metadata on most devices.
-**Technical Details:**
-*   **Hardware Path (Failed):** The ideal implementation would use Android's `androidx.heifwriter.AvifWriter`, which supports `addExifData()` exactly like the HEIC implementation. However, `AvifWriter` requires a compatible hardware AV1 encoder. On devices without one (e.g., Pixel 5), `AvifWriter.Builder.build()` crashes with an `IllegalArgumentException` (*"Cannot find capable encoder with the current encoder preference"*).
-*   **Software Fallback (Current):** To prevent crashes and ensure the photo is saved, the app falls back to using `com.radzivon.bartoshyk.avif.coder.HeifCoder`. Like the JXL encoder, this software encoder takes a `Bitmap` but lacks a mechanism to inject raw EXIF bytes.
-*   **Post-Processing (Failed):** Similar to JXL, Android's `ExifInterface` refuses to write to `.avif` files, throwing the same format-restriction `IOException` if attempted post-save.
+```bash
+./gradlew assembleDebug
+```
