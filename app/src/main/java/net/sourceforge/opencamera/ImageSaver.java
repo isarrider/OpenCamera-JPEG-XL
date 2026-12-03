@@ -167,6 +167,7 @@ public class ImageSaver extends Thread {
             PNG,
             JXL_FAST,
             JXL_HIGH_COMPRESSION,
+            JXL_LOSSLESS,
             AVIF,
             HEIC
         }
@@ -3041,6 +3042,7 @@ public class ImageSaver extends Thread {
                 break;
             case JXL_FAST:
             case JXL_HIGH_COMPRESSION:
+            case JXL_LOSSLESS:
                 extension = "jxl";
                 break;
             case AVIF:
@@ -3224,11 +3226,12 @@ public class ImageSaver extends Thread {
                         if( bitmap != null ) {
                             if( MyDebug.LOG )
                                 Log.d(TAG, "compress bitmap, quality " + request.image_quality + " format " + request.image_format);
-                            if( request.image_format == Request.ImageFormat.JXL_FAST || request.image_format == Request.ImageFormat.JXL_HIGH_COMPRESSION ) {
-                                JxlEffort effort = request.image_format == Request.ImageFormat.JXL_FAST ? JxlEffort.FALCON : JxlEffort.TORTOISE;
+                            if( request.image_format == Request.ImageFormat.JXL_FAST || request.image_format == Request.ImageFormat.JXL_HIGH_COMPRESSION || request.image_format == Request.ImageFormat.JXL_LOSSLESS ) {
+                                JxlEffort effort = resolveJxlEffort(request.image_format, main_activity.getApplicationInterface().getJxlEffortPref());
+                                JxlCompressionOption compression = request.image_format == Request.ImageFormat.JXL_LOSSLESS ? JxlCompressionOption.LOSSLESS : JxlCompressionOption.LOSSY;
                                 JxlDecodingSpeed speed = request.image_format == Request.ImageFormat.JXL_FAST ? JxlDecodingSpeed.FAST : JxlDecodingSpeed.SLOWEST;
                                 if( MyDebug.LOG )
-                                    Log.d(TAG, "encode JXL with effort " + effort + " speed " + speed + " bitmap: " + bitmap.getWidth() + "x" + bitmap.getHeight() + " config " + bitmap.getConfig());
+                                    Log.d(TAG, "encode JXL with compression " + compression + " effort " + effort + " speed " + speed + " bitmap: " + bitmap.getWidth() + "x" + bitmap.getHeight() + " config " + bitmap.getConfig());
                                 try {
                                     byte[] exifBytes = null;
                                     java.io.File tempPicFile = null;
@@ -3257,7 +3260,7 @@ public class ImageSaver extends Thread {
                                             tempPicFile.delete();
                                         }
                                     }
-                                    byte[] jxlBytes = JxlCoder.INSTANCE.encode(bitmap, JxlChannelsConfiguration.RGBA, JxlCompressionOption.LOSSY, effort, request.image_quality, speed);
+                                    byte[] jxlBytes = JxlCoder.INSTANCE.encode(bitmap, JxlChannelsConfiguration.RGB, compression, effort, request.image_quality, speed);
                                     if( jxlBytes == null ) {
                                         Log.e(TAG, "JxlCoder.encode returned null");
                                         throw new IOException();
@@ -3611,6 +3614,34 @@ public class ImageSaver extends Thread {
             Log.d(TAG, "Save single image performance: total time: " + (System.currentTimeMillis() - time_s));
         }
         return success;
+    }
+
+    private static JxlEffort resolveJxlEffort(Request.ImageFormat format, String effortPref) {
+        if( effortPref != null ) {
+            switch( effortPref ) {
+                case "lightning":
+                    return JxlEffort.LIGHTNING;
+                case "thunder":
+                    return JxlEffort.THUNDER;
+                case "falcon":
+                    return JxlEffort.FALCON;
+                case "cheetah":
+                    return JxlEffort.CHEETAH;
+                case "hare":
+                    return JxlEffort.HARE;
+                case "wombat":
+                    return JxlEffort.WOMBAT;
+                case "squirrel":
+                    return JxlEffort.SQUIRREL;
+                case "kitten":
+                    return JxlEffort.KITTEN;
+                case "tortoise":
+                    return JxlEffort.TORTOISE;
+                default:
+                    break;
+            }
+        }
+        return format == Request.ImageFormat.JXL_FAST ? JxlEffort.FALCON : JxlEffort.SQUIRREL;
     }
 
     private byte[] getExifBytesFromJpeg(java.io.File jpegFile) {

@@ -1794,6 +1794,8 @@ public class MyApplicationInterface extends BasicApplicationInterface {
                 return ImageSaver.Request.ImageFormat.JXL_FAST;
             case "preference_image_format_jxl_high_comp":
                 return ImageSaver.Request.ImageFormat.JXL_HIGH_COMPRESSION;
+            case "preference_image_format_jxl_lossless":
+                return ImageSaver.Request.ImageFormat.JXL_LOSSLESS;
             case "preference_image_format_avif":
                 return ImageSaver.Request.ImageFormat.AVIF;
             case "preference_image_format_heic":
@@ -1801,6 +1803,10 @@ public class MyApplicationInterface extends BasicApplicationInterface {
             default:
                 return ImageSaver.Request.ImageFormat.STD;
         }
+    }
+
+    public String getJxlEffortPref() {
+        return sharedPreferences.getString(PreferenceKeys.JxlEffortPreferenceKey, "auto");
     }
 
     /** Returns whether RAW is currently allowed, even if RAW is enabled in the preference (RAW

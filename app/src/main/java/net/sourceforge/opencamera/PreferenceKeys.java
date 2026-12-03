@@ -71,6 +71,8 @@ public class PreferenceKeys {
 
     public static final String ImageFormatPreferenceKey = "preference_image_format";
 
+    public static final String JxlEffortPreferenceKey = "preference_jxl_effort";
+
     public static final String IsVideoPreferenceKey = "is_video";
 
     public static final String ExposurePreferenceKey = "preference_exposure";

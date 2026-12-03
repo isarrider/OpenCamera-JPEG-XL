@@ -862,6 +862,7 @@
         <item>@string/preference_image_format_png</item>
         <item>@string/preference_image_format_jxl_fast</item>
         <item>@string/preference_image_format_jxl_high_comp</item>
+        <item>@string/preference_image_format_jxl_lossless</item>
         <item>@string/preference_image_format_avif</item>
         <item>@string/preference_image_format_heic</item>
     </string-array>
@@ -872,6 +873,7 @@
         <item>preference_image_format_png</item>
         <item>preference_image_format_jxl_fast</item>
         <item>preference_image_format_jxl_high_comp</item>
+        <item>preference_image_format_jxl_lossless</item>
         <item>preference_image_format_avif</item>
         <item>preference_image_format_heic</item>
     </string-array>
@@ -881,6 +883,7 @@
         <item>@string/preference_image_format_png</item>
         <item>@string/preference_image_format_jxl_fast</item>
         <item>@string/preference_image_format_jxl_high_comp</item>
+        <item>@string/preference_image_format_jxl_lossless</item>
         <item>@string/preference_image_format_avif</item>
         <item>@string/preference_image_format_heic</item>
     </string-array>
@@ -890,8 +893,33 @@
         <item>preference_image_format_png</item>
         <item>preference_image_format_jxl_fast</item>
         <item>preference_image_format_jxl_high_comp</item>
+        <item>preference_image_format_jxl_lossless</item>
         <item>preference_image_format_avif</item>
         <item>preference_image_format_heic</item>
+    </string-array>
+    <string-array name="preference_jxl_effort_entries">
+        <item>@string/preference_jxl_effort_auto</item>
+        <item>@string/preference_jxl_effort_lightning</item>
+        <item>@string/preference_jxl_effort_thunder</item>
+        <item>@string/preference_jxl_effort_falcon</item>
+        <item>@string/preference_jxl_effort_cheetah</item>
+        <item>@string/preference_jxl_effort_hare</item>
+        <item>@string/preference_jxl_effort_wombat</item>
+        <item>@string/preference_jxl_effort_squirrel</item>
+        <item>@string/preference_jxl_effort_kitten</item>
+        <item>@string/preference_jxl_effort_tortoise</item>
+    </string-array>
+    <string-array name="preference_jxl_effort_values">
+        <item>auto</item>
+        <item>lightning</item>
+        <item>thunder</item>
+        <item>falcon</item>
+        <item>cheetah</item>
+        <item>hare</item>
+        <item>wombat</item>
+        <item>squirrel</item>
+        <item>kitten</item>
+        <item>tortoise</item>
     </string-array>
     <string-array name="preference_nr_mode_entries">
         <item>@string/preference_nr_mode_normal</item>
