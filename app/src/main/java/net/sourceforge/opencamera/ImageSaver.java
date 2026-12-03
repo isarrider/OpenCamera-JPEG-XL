@@ -3307,31 +3307,55 @@ public class ImageSaver extends Thread {
                                 byte[] exifBytes = extractExifBytesForBitmap(request, data, bitmap);
                                 try {
                                     if (picFile != null) {
-                                        androidx.heifwriter.HeifWriter heifWriter = new androidx.heifwriter.HeifWriter.Builder(picFile.getAbsolutePath(), bitmap.getWidth(), bitmap.getHeight(), androidx.heifwriter.HeifWriter.INPUT_MODE_BITMAP).setQuality(request.image_quality).build();
-                                        heifWriter.start();
-                                        heifWriter.addBitmap(bitmap);
-                                        if (exifBytes != null) {
-                                            heifWriter.addExifData(0, exifBytes, 0, exifBytes.length);
-                                        }
-                                        heifWriter.stop(0);
-                                        heifWriter.close();
-                                    } else if (saveUri != null) {
-                                        android.os.ParcelFileDescriptor pfd = main_activity.getContentResolver().openFileDescriptor(saveUri, "rw");
+                                        androidx.heifwriter.HeifWriter heifWriter = null;
                                         try {
-                                            androidx.heifwriter.HeifWriter heifWriter = new androidx.heifwriter.HeifWriter.Builder(pfd.getFileDescriptor(), bitmap.getWidth(), bitmap.getHeight(), androidx.heifwriter.HeifWriter.INPUT_MODE_BITMAP).setQuality(request.image_quality).build();
+                                            heifWriter = new androidx.heifwriter.HeifWriter.Builder(
+                                                    picFile.getAbsolutePath(),
+                                                    bitmap.getWidth(),
+                                                    bitmap.getHeight(),
+                                                    androidx.heifwriter.HeifWriter.INPUT_MODE_BITMAP)
+                                                    .setQuality(request.image_quality)
+                                                    .build();
                                             heifWriter.start();
                                             heifWriter.addBitmap(bitmap);
                                             if (exifBytes != null) {
                                                 heifWriter.addExifData(0, exifBytes, 0, exifBytes.length);
                                             }
-                                            heifWriter.stop(0);
-                                            heifWriter.close();
+                                            heifWriter.stop(10000);
                                         } finally {
+                                            if (heifWriter != null) {
+                                                heifWriter.close();
+                                            }
+                                        }
+                                    } else if (saveUri != null) {
+                                        android.os.ParcelFileDescriptor pfd = main_activity.getContentResolver().openFileDescriptor(saveUri, "rw");
+                                        if (pfd == null) {
+                                            throw new IOException("failed to open ParcelFileDescriptor for HEIC saveUri: " + saveUri);
+                                        }
+                                        androidx.heifwriter.HeifWriter heifWriter = null;
+                                        try {
+                                            heifWriter = new androidx.heifwriter.HeifWriter.Builder(
+                                                    pfd.getFileDescriptor(),
+                                                    bitmap.getWidth(),
+                                                    bitmap.getHeight(),
+                                                    androidx.heifwriter.HeifWriter.INPUT_MODE_BITMAP)
+                                                    .setQuality(request.image_quality)
+                                                    .build();
+                                            heifWriter.start();
+                                            heifWriter.addBitmap(bitmap);
+                                            if (exifBytes != null) {
+                                                heifWriter.addExifData(0, exifBytes, 0, exifBytes.length);
+                                            }
+                                            heifWriter.stop(10000);
+                                        } finally {
+                                            if (heifWriter != null) {
+                                                heifWriter.close();
+                                            }
                                             pfd.close();
                                         }
                                     }
                                 } catch (Exception e) {
-                                    e.printStackTrace();
+                                    MyDebug.logStackTrace(TAG, "failed to encode HEIC", e);
                                     throw new IOException();
                                 }
                             }
