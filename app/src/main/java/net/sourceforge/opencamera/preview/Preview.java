@@ -2219,6 +2219,13 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
             camera_controller.setJpegR(false);
         }
 
+        if( !is_extension && !this.isVideo() && applicationInterface.getYuvCapturePref() ) {
+            camera_controller.setYuvCapture(true);
+        }
+        else {
+            camera_controller.setYuvCapture(false);
+        }
+
         if( this.supports_raw && applicationInterface.getRawPref() != ApplicationInterface.RawPref.RAWPREF_JPEG_ONLY ) {
             camera_controller.setRaw(true, applicationInterface.getMaxRawImages());
         }

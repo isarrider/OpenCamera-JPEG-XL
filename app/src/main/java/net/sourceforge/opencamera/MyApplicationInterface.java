@@ -1784,6 +1784,15 @@ public class MyApplicationInterface extends BasicApplicationInterface {
         return false;
     }
 
+    @Override
+    public boolean getYuvCapturePref() {
+        if( main_activity.getPreview().isVideo() ) {
+            return false;
+        }
+        ImageSaver.Request.ImageFormat format = getImageFormatPref();
+        return format == ImageSaver.Request.ImageFormat.JXL_FAST || format == ImageSaver.Request.ImageFormat.JXL_HIGH_COMPRESSION;
+    }
+
     private ImageSaver.Request.ImageFormat getImageFormatPref() {
         switch( sharedPreferences.getString(PreferenceKeys.ImageFormatPreferenceKey, "preference_image_format_jxl_fast") ) {
             case "preference_image_format_webp":
