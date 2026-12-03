@@ -3225,11 +3225,11 @@ public class ImageSaver extends Thread {
                 Log.d(TAG, "saveUri: " + saveUri);
 
             if( picFile != null || saveUri != null ) {
-                    boolean use_heif_writer = request.image_format == Request.ImageFormat.HEIC;
+                    boolean defer_output_stream = request.image_format == Request.ImageFormat.HEIC || request.image_format == Request.ImageFormat.AVIF;
                     OutputStream outputStream = null;
 
                     try {
-                        if (!use_heif_writer) {
+                        if (!defer_output_stream) {
                             if( picFile != null )
                                 outputStream = new FileOutputStream(picFile);
                             else
@@ -3271,18 +3271,36 @@ public class ImageSaver extends Thread {
                                 }
                             }
                             else if( request.image_format == Request.ImageFormat.AVIF ) {
+                                boolean saved_with_hw = false;
                                 try {
-                                    byte[] avifBytes = new Coder().encodeAvif(bitmap, null, new AvifEncodingOptions(request.image_quality));
-                                    if( avifBytes == null ) {
-                                        Log.e(TAG, "Coder.encodeAvif returned null");
-                                        throw new IOException();
-                                    }
-                                    outputStream.write(avifBytes);
+                                    saved_with_hw = writeAvifWithHardwareWriter(request, data, bitmap, picFile, saveUri);
+                                }
+                                catch(IllegalArgumentException e) {
+                                    if( MyDebug.LOG )
+                                        Log.d(TAG, "Hardware AvifWriter unavailable, falling back to avif-coder: " + e.getMessage());
                                 }
                                 catch(Exception e) {
-                                    Log.e(TAG, "failed to encode AVIF");
-                                    MyDebug.logStackTrace(TAG, "failed to encode AVIF", e);
-                                    throw new IOException();
+                                    Log.w(TAG, "Hardware AvifWriter failed, falling back to avif-coder", e);
+                                }
+
+                                if( !saved_with_hw ) {
+                                    try {
+                                        if( picFile != null )
+                                            outputStream = new FileOutputStream(picFile);
+                                        else
+                                            outputStream = main_activity.getContentResolver().openOutputStream(saveUri);
+                                        byte[] avifBytes = new Coder().encodeAvif(bitmap, null, new AvifEncodingOptions(request.image_quality));
+                                        if( avifBytes == null ) {
+                                            Log.e(TAG, "Coder.encodeAvif returned null");
+                                            throw new IOException();
+                                        }
+                                        outputStream.write(avifBytes);
+                                    }
+                                    catch(Exception e) {
+                                        Log.e(TAG, "failed to encode AVIF");
+                                        MyDebug.logStackTrace(TAG, "failed to encode AVIF", e);
+                                        throw new IOException();
+                                    }
                                 }
                             }
                             else if( request.image_format == Request.ImageFormat.HEIC ) {
@@ -3595,6 +3613,68 @@ public class ImageSaver extends Thread {
         return success;
     }
 
+    /** Attempts to encode AVIF via AndroidX AvifWriter (hardware AV1 encoder on Android 14+),
+     *  preserving EXIF metadata. Throws IllegalArgumentException if no capable encoder is available.
+     */
+    private boolean writeAvifWithHardwareWriter(Request request, byte[] data, Bitmap bitmap, File picFile, Uri saveUri) throws Exception {
+        if( picFile != null ) {
+            androidx.heifwriter.AvifWriter avifWriter = null;
+            try {
+                avifWriter = new androidx.heifwriter.AvifWriter.Builder(
+                        picFile.getAbsolutePath(),
+                        bitmap.getWidth(),
+                        bitmap.getHeight(),
+                        androidx.heifwriter.AvifWriter.INPUT_MODE_BITMAP)
+                        .setQuality(request.image_quality)
+                        .build();
+                byte[] exifBytes = extractExifBytesForBitmap(request, data, bitmap);
+                avifWriter.start();
+                avifWriter.addBitmap(bitmap);
+                if( exifBytes != null ) {
+                    avifWriter.addExifData(0, exifBytes, 0, exifBytes.length);
+                }
+                avifWriter.stop(10000);
+                return true;
+            }
+            finally {
+                if( avifWriter != null ) {
+                    avifWriter.close();
+                }
+            }
+        }
+        else if( saveUri != null ) {
+            android.os.ParcelFileDescriptor pfd = main_activity.getContentResolver().openFileDescriptor(saveUri, "rw");
+            if( pfd == null ) {
+                return false;
+            }
+            androidx.heifwriter.AvifWriter avifWriter = null;
+            try {
+                avifWriter = new androidx.heifwriter.AvifWriter.Builder(
+                        pfd.getFileDescriptor(),
+                        bitmap.getWidth(),
+                        bitmap.getHeight(),
+                        androidx.heifwriter.AvifWriter.INPUT_MODE_BITMAP)
+                        .setQuality(request.image_quality)
+                        .build();
+                byte[] exifBytes = extractExifBytesForBitmap(request, data, bitmap);
+                avifWriter.start();
+                avifWriter.addBitmap(bitmap);
+                if( exifBytes != null ) {
+                    avifWriter.addExifData(0, exifBytes, 0, exifBytes.length);
+                }
+                avifWriter.stop(10000);
+                return true;
+            }
+            finally {
+                if( avifWriter != null ) {
+                    avifWriter.close();
+                }
+                pfd.close();
+            }
+        }
+        return false;
+    }
+
     /** Extracts EXIF bytes suitable for embedding into a container (JXL/HEIC/AVIF) whose pixel data
      *  comes from an already-oriented Bitmap. Handles Camera2 YUV_420_888 packets as well as JPEG
      *  source bytes, and resets EXIF orientation to NORMAL so viewers do not double-rotate portraits.
@@ -3729,7 +3809,6 @@ public class ImageSaver extends Thread {
         }
         exif.saveAttributes();
     }
-
     private byte[] getExifBytesFromJpeg(java.io.File jpegFile) {
         try (java.io.FileInputStream fis = new java.io.FileInputStream(jpegFile)) {
             java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
