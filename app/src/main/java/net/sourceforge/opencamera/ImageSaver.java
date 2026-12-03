@@ -3262,13 +3262,12 @@ public class ImageSaver extends Thread {
                                         Log.e(TAG, "JxlCoder.encode returned null");
                                         throw new IOException();
                                     }
-                                    byte[] wrappedJxl = wrapJxlWithExif(jxlBytes, exifBytes);
-                                    if (wrappedJxl == jxlBytes) {
-                                        Log.e(TAG, "wrapJxlWithExif failed to wrap the codestream");
-                                    } else {
-                                        Log.d(TAG, "wrapJxlWithExif successfully wrapped the codestream");
+                                    boolean wrapped = writeJxlWithExif(outputStream, jxlBytes, exifBytes);
+                                    if (!wrapped) {
+                                        Log.e(TAG, "writeJxlWithExif wrote raw codestream without EXIF container");
+                                    } else if( MyDebug.LOG ) {
+                                        Log.d(TAG, "writeJxlWithExif successfully streamed JXL container with EXIF");
                                     }
-                                    outputStream.write(wrappedJxl);
                                 }
                                 catch(Exception e) {
                                     Log.e(TAG, "failed to encode JXL");
@@ -3659,38 +3658,53 @@ public class ImageSaver extends Thread {
         return null;
     }
 
-    private byte[] wrapJxlWithExif(byte[] jxlCodestream, byte[] exifFromJpeg) {
-        if (exifFromJpeg == null || exifFromJpeg.length < 6 || jxlCodestream == null || jxlCodestream.length < 2) {
-            return jxlCodestream;
+    /** Streams a JXL codestream wrapped in an ISO BMFF container with an Exif box directly to
+     *  outputStream, avoiding allocating a duplicate copy of jxlCodestream on the Java heap.
+     *  Returns true if wrapped with EXIF, or false if the raw codestream was written directly.
+     */
+    private boolean writeJxlWithExif(OutputStream outputStream, byte[] jxlCodestream, byte[] exifFromJpeg) throws IOException {
+        if (jxlCodestream == null) {
+            return false;
+        }
+        if (exifFromJpeg == null || exifFromJpeg.length <= 6 || jxlCodestream.length < 4) {
+            outputStream.write(jxlCodestream);
+            return false;
         }
         if (jxlCodestream[0] == 0x00 && jxlCodestream[1] == 0x00 && jxlCodestream[2] == 0x00 && jxlCodestream[3] == 0x0C) {
-            return jxlCodestream;
+            // Already wrapped in an ISO BMFF JXL container
+            outputStream.write(jxlCodestream);
+            return false;
         }
         int tiffLength = exifFromJpeg.length - 6;
         int exifBoxSize = 8 + 4 + tiffLength;
         int jxlcBoxSize = 8 + jxlCodestream.length;
-        int ftypBoxSize = 20;
-        int totalSize = 12 + ftypBoxSize + exifBoxSize + jxlcBoxSize;
-        java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream(totalSize);
-        try {
-            baos.write(new byte[]{0x00, 0x00, 0x00, 0x0C, 0x4A, 0x58, 0x4C, 0x20, 0x0D, 0x0A, (byte)0x87, 0x0A});
-            baos.write(new byte[]{0x00, 0x00, 0x00, 0x14}); // ftyp size (20)
-            baos.write(new byte[]{'f', 't', 'y', 'p'});
-            baos.write(new byte[]{'j', 'x', 'l', ' '}); // major brand
-            baos.write(new byte[]{0x00, 0x00, 0x00, 0x00}); // minor version
-            baos.write(new byte[]{'j', 'x', 'l', ' '}); // compatible brands
-            baos.write(new byte[]{(byte)((exifBoxSize >> 24) & 0xFF), (byte)((exifBoxSize >> 16) & 0xFF), (byte)((exifBoxSize >> 8) & 0xFF), (byte)(exifBoxSize & 0xFF)});
-            baos.write(new byte[]{'E', 'x', 'i', 'f'});
-            baos.write(new byte[]{0x00, 0x00, 0x00, 0x00});
-            baos.write(exifFromJpeg, 6, tiffLength);
-            baos.write(new byte[]{(byte)((jxlcBoxSize >> 24) & 0xFF), (byte)((jxlcBoxSize >> 16) & 0xFF), (byte)((jxlcBoxSize >> 8) & 0xFF), (byte)(jxlcBoxSize & 0xFF)});
-            baos.write(new byte[]{'j', 'x', 'l', 'c'});
-            baos.write(jxlCodestream);
-            return baos.toByteArray();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return jxlCodestream;
-        }
+
+        // 1. JXL signature box (12 bytes) + ftyp box (20 bytes) + Exif box header (12 bytes)
+        byte[] headerBoxes = new byte[] {
+            // JXL signature box (12 bytes)
+            0x00, 0x00, 0x00, 0x0C, 0x4A, 0x58, 0x4C, 0x20, 0x0D, 0x0A, (byte)0x87, 0x0A,
+            // ftyp box (20 bytes)
+            0x00, 0x00, 0x00, 0x14,
+            'f', 't', 'y', 'p',
+            'j', 'x', 'l', ' ',
+            0x00, 0x00, 0x00, 0x00,
+            'j', 'x', 'l', ' ',
+            // Exif box header (8 bytes) + 4-byte TIFF header offset (0)
+            (byte)((exifBoxSize >> 24) & 0xFF), (byte)((exifBoxSize >> 16) & 0xFF), (byte)((exifBoxSize >> 8) & 0xFF), (byte)(exifBoxSize & 0xFF),
+            'E', 'x', 'i', 'f',
+            0x00, 0x00, 0x00, 0x00
+        };
+        outputStream.write(headerBoxes);
+        outputStream.write(exifFromJpeg, 6, tiffLength);
+
+        // 2. jxlc box header (8 bytes) + raw codestream written directly without copying
+        byte[] jxlcHeader = new byte[] {
+            (byte)((jxlcBoxSize >> 24) & 0xFF), (byte)((jxlcBoxSize >> 16) & 0xFF), (byte)((jxlcBoxSize >> 8) & 0xFF), (byte)(jxlcBoxSize & 0xFF),
+            'j', 'x', 'l', 'c'
+        };
+        outputStream.write(jxlcHeader);
+        outputStream.write(jxlCodestream);
+        return true;
     }
 
     /** As setExifFromFile, but can read the Exif tags directly from the jpeg data rather than a file.
