@@ -3230,32 +3230,11 @@ public class ImageSaver extends Thread {
                                 if( MyDebug.LOG )
                                     Log.d(TAG, "encode JXL with effort " + effort + " speed " + speed + " bitmap: " + bitmap.getWidth() + "x" + bitmap.getHeight() + " config " + bitmap.getConfig());
                                 try {
-                                    byte[] exifBytes = null;
-                                    java.io.File tempPicFile = null;
-                                    try {
-                                        tempPicFile = java.io.File.createTempFile("temp_exif", ".jpg", main_activity.getCacheDir());
-                                        if (data != null) {
-                                            try (java.io.FileOutputStream fos = new java.io.FileOutputStream(tempPicFile)) {
-                                                fos.write(data);
-                                            }
-                                        } else {
-                                            try (java.io.FileOutputStream fos = new java.io.FileOutputStream(tempPicFile)) {
-                                                bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, request.image_quality, fos);
-                                            }
-                                        }
-                                        updateExif(request, tempPicFile, null);
-                                        exifBytes = getExifBytesFromJpeg(tempPicFile);
-                                        if (exifBytes == null) {
-                                            Log.e(TAG, "getExifBytesFromJpeg returned null");
-                                        } else {
-                                            Log.d(TAG, "getExifBytesFromJpeg returned " + exifBytes.length + " bytes");
-                                        }
-                                    } catch (Exception e) {
-                                        e.printStackTrace();
-                                    } finally {
-                                        if (tempPicFile != null) {
-                                            tempPicFile.delete();
-                                        }
+                                    byte[] exifBytes = extractExifBytesForBitmap(request, data, bitmap);
+                                    if (exifBytes == null) {
+                                        Log.e(TAG, "getExifBytesFromJpeg returned null");
+                                    } else if( MyDebug.LOG ) {
+                                        Log.d(TAG, "getExifBytesFromJpeg returned " + exifBytes.length + " bytes");
                                     }
                                     byte[] jxlBytes = JxlCoder.INSTANCE.encode(bitmap, JxlChannelsConfiguration.RGBA, JxlCompressionOption.LOSSY, effort, request.image_quality, speed);
                                     if( jxlBytes == null ) {
@@ -3265,7 +3244,7 @@ public class ImageSaver extends Thread {
                                     byte[] wrappedJxl = wrapJxlWithExif(jxlBytes, exifBytes);
                                     if (wrappedJxl == jxlBytes) {
                                         Log.e(TAG, "wrapJxlWithExif failed to wrap the codestream");
-                                    } else {
+                                    } else if( MyDebug.LOG ) {
                                         Log.d(TAG, "wrapJxlWithExif successfully wrapped the codestream");
                                     }
                                     outputStream.write(wrappedJxl);
@@ -3292,24 +3271,7 @@ public class ImageSaver extends Thread {
                                 }
                             }
                             else if( request.image_format == Request.ImageFormat.HEIC ) {
-                                byte[] exifBytes = null;
-                                if (data != null) {
-                                    java.io.File tempPicFile = null;
-                                    try {
-                                        tempPicFile = java.io.File.createTempFile("temp_exif", ".jpg", main_activity.getCacheDir());
-                                        try (java.io.FileOutputStream fos = new java.io.FileOutputStream(tempPicFile)) {
-                                            fos.write(data);
-                                        }
-                                        updateExif(request, tempPicFile, null);
-                                        exifBytes = getExifBytesFromJpeg(tempPicFile);
-                                    } catch (Exception e) {
-                                        e.printStackTrace();
-                                    } finally {
-                                        if (tempPicFile != null) {
-                                            tempPicFile.delete();
-                                        }
-                                    }
-                                }
+                                byte[] exifBytes = extractExifBytesForBitmap(request, data, bitmap);
                                 try {
                                     if (picFile != null) {
                                         androidx.heifwriter.HeifWriter heifWriter = new androidx.heifwriter.HeifWriter.Builder(picFile.getAbsolutePath(), bitmap.getWidth(), bitmap.getHeight(), androidx.heifwriter.HeifWriter.INPUT_MODE_BITMAP).setQuality(request.image_quality).build();
@@ -3611,6 +3573,57 @@ public class ImageSaver extends Thread {
             Log.d(TAG, "Save single image performance: total time: " + (System.currentTimeMillis() - time_s));
         }
         return success;
+    }
+
+    /** Extracts EXIF bytes suitable for embedding into a container (JXL/HEIC) whose pixel data
+     *  comes from an already-oriented Bitmap. Resets EXIF orientation to NORMAL so viewers do not
+     *  double-rotate portrait images.
+     */
+    private byte[] extractExifBytesForBitmap(Request request, byte[] data, Bitmap bitmap) {
+        java.io.File tempPicFile = null;
+        try {
+            tempPicFile = java.io.File.createTempFile("temp_exif", ".jpg", main_activity.getCacheDir());
+            if( data != null ) {
+                try( java.io.FileOutputStream fos = new java.io.FileOutputStream(tempPicFile) ) {
+                    fos.write(data);
+                }
+            }
+            else if( bitmap != null ) {
+                try( java.io.FileOutputStream fos = new java.io.FileOutputStream(tempPicFile) ) {
+                    bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, request.image_quality, fos);
+                }
+            }
+            else {
+                return null;
+            }
+            updateExif(request, tempPicFile, null);
+            ExifInterface exif = new ExifInterface(tempPicFile.getAbsolutePath());
+            int orientation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_UNDEFINED);
+            if( orientation != ExifInterface.ORIENTATION_NORMAL && orientation != ExifInterface.ORIENTATION_UNDEFINED ) {
+                if( MyDebug.LOG )
+                    Log.d(TAG, "resetting EXIF orientation from " + orientation + " to ORIENTATION_NORMAL for already-rotated bitmap");
+                exif.setAttribute(ExifInterface.TAG_ORIENTATION, String.valueOf(ExifInterface.ORIENTATION_NORMAL));
+                if( bitmap != null ) {
+                    String widthStr = String.valueOf(bitmap.getWidth());
+                    String heightStr = String.valueOf(bitmap.getHeight());
+                    exif.setAttribute(ExifInterface.TAG_IMAGE_WIDTH, widthStr);
+                    exif.setAttribute(ExifInterface.TAG_IMAGE_LENGTH, heightStr);
+                    exif.setAttribute(ExifInterface.TAG_PIXEL_X_DIMENSION, widthStr);
+                    exif.setAttribute(ExifInterface.TAG_PIXEL_Y_DIMENSION, heightStr);
+                }
+                exif.saveAttributes();
+            }
+            return getExifBytesFromJpeg(tempPicFile);
+        }
+        catch(Exception e) {
+            MyDebug.logStackTrace(TAG, "failed to extract EXIF bytes for bitmap", e);
+            return null;
+        }
+        finally {
+            if( tempPicFile != null ) {
+                tempPicFile.delete();
+            }
+        }
     }
 
     private byte[] getExifBytesFromJpeg(java.io.File jpegFile) {
