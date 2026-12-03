@@ -230,6 +230,7 @@ public class CameraController2 extends CameraController {
     //private boolean dummy_capture_hack = true; // test
 
     private boolean want_jpeg_r;
+    private boolean want_yuv;
     private boolean want_raw;
     //private boolean want_raw = true;
     private int max_raw_images;
@@ -1609,12 +1610,30 @@ public class CameraController2 extends CameraController {
                 return;
             }
             if( MyDebug.LOG )
-                Log.d(TAG, "image timestamp: " + image.getTimestamp());
-            ByteBuffer buffer = image.getPlanes()[0].getBuffer();
-            byte [] bytes = new byte[buffer.remaining()];
-            if( MyDebug.LOG )
-                Log.d(TAG, "read " + bytes.length + " bytes");
-            buffer.get(bytes);
+                Log.d(TAG, "image timestamp: " + image.getTimestamp() + ", format: " + image.getFormat());
+            byte [] bytes;
+            if( image.getFormat() == ImageFormat.YUV_420_888 ) {
+                int iso = capture_result_has_iso ? capture_result_iso : -1;
+                long exposureTimeNs = capture_result_has_exposure_time ? capture_result_exposure_time : -1L;
+                float aperture = capture_result_has_aperture ? capture_result_aperture : -1.0f;
+                float focalLength = -1.0f;
+                if( characteristics != null ) {
+                    float [] focalLengths = characteristics.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS);
+                    if( focalLengths != null && focalLengths.length > 0 ) {
+                        focalLength = focalLengths[0];
+                    }
+                }
+                bytes = YuvImageData.pack(image, camera_settings.rotation, iso, exposureTimeNs, aperture, focalLength);
+                if( MyDebug.LOG )
+                    Log.d(TAG, "packed YUV_420_888 image: " + bytes.length + " bytes, rotation: " + camera_settings.rotation);
+            }
+            else {
+                ByteBuffer buffer = image.getPlanes()[0].getBuffer();
+                bytes = new byte[buffer.remaining()];
+                if( MyDebug.LOG )
+                    Log.d(TAG, "read " + bytes.length + " bytes");
+                buffer.get(bytes);
+            }
             image.close();
 
             synchronized( background_camera_lock ) {
@@ -4657,6 +4676,56 @@ public class CameraController2 extends CameraController {
     }
 
     @Override
+    public void setYuvCapture(boolean want_yuv) {
+        if( MyDebug.LOG ) {
+            Log.d(TAG, "setYuvCapture: " + want_yuv);
+        }
+        if( camera == null ) {
+            if( MyDebug.LOG )
+                Log.e(TAG, "no camera");
+            return;
+        }
+        if( this.want_yuv == want_yuv ) {
+            return;
+        }
+        if( hasCaptureSession() ) {
+            if( MyDebug.LOG )
+                Log.e(TAG, "can't set yuv capture when captureSession running!");
+            throw new RuntimeException();
+        }
+        this.want_yuv = want_yuv;
+    }
+
+    private boolean isYuvSizeSupported(int width, int height) {
+        if( characteristics == null ) {
+            return false;
+        }
+        StreamConfigurationMap configs = characteristics.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
+        if( configs == null ) {
+            return false;
+        }
+        android.util.Size [] yuvSizes = configs.getOutputSizes(ImageFormat.YUV_420_888);
+        if( yuvSizes != null ) {
+            for(android.util.Size sz : yuvSizes) {
+                if( sz.getWidth() == width && sz.getHeight() == height ) {
+                    return true;
+                }
+            }
+        }
+        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ) {
+            android.util.Size [] yuvHiresSizes = configs.getHighResolutionOutputSizes(ImageFormat.YUV_420_888);
+            if( yuvHiresSizes != null ) {
+                for(android.util.Size sz : yuvHiresSizes) {
+                    if( sz.getWidth() == width && sz.getHeight() == height ) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    @Override
     public void setRaw(boolean want_raw, int max_raw_images) {
         if( MyDebug.LOG ) {
             Log.d(TAG, "setRaw: " + want_raw);
@@ -4946,9 +5015,22 @@ public class CameraController2 extends CameraController {
                 Log.e(TAG, "application needs to call setPictureSize()");
             throw new RuntimeException(); // throw as RuntimeException, as this is a programming error
         }
-        // maxImages only needs to be 2, as we always read the JPEG data and close the image straight away in the imageReader
-        imageReader = ImageReader.newInstance(picture_width, picture_height, Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && want_jpeg_r ? ImageFormat.JPEG_R : ImageFormat.JPEG, 2);
-        //imageReader = ImageReader.newInstance(picture_width, picture_height, ImageFormat.YUV_420_888, 2);
+        // maxImages only needs to be 2, as we always read the image data and close the image straight away in the imageReader
+        boolean use_yuv = want_yuv && !want_jpeg_r && !previewIsVideoMode && !isCameraExtension() && isYuvSizeSupported(picture_width, picture_height);
+        int imageFormat;
+        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && want_jpeg_r ) {
+            imageFormat = ImageFormat.JPEG_R;
+        }
+        else if( use_yuv ) {
+            imageFormat = ImageFormat.YUV_420_888;
+        }
+        else {
+            imageFormat = ImageFormat.JPEG;
+        }
+        if( MyDebug.LOG ) {
+            Log.d(TAG, "createPictureImageReader: " + picture_width + "x" + picture_height + " format=" + imageFormat + " (want_yuv=" + want_yuv + ", use_yuv=" + use_yuv + ")");
+        }
+        imageReader = ImageReader.newInstance(picture_width, picture_height, imageFormat, 2);
         if( MyDebug.LOG ) {
             Log.d(TAG, "created new imageReader: " + imageReader);
             Log.d(TAG, "imageReader surface: " + imageReader.getSurface().toString());

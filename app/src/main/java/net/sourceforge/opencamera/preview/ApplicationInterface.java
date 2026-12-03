@@ -182,6 +182,7 @@ public interface ApplicationInterface {
     int getCameraExtensionPref(); // if isCameraExtensionPref() returns true, the camera extension mode to use
     float getAperturePref(); // get desired aperture (called if Preview.getSupportedApertures() returns non-null); return -1.0f for no preference
     boolean getJpegRPref(); // whether to request JPEG_R (Ultra HDR) photos
+    boolean getYuvCapturePref(); // whether to capture uncompressed YUV_420_888 frames (Camera2) instead of JPEG
     enum RawPref {
         RAWPREF_JPEG_ONLY, // JPEG only
         RAWPREF_JPEG_DNG // JPEG and RAW (DNG)

@@ -522,6 +522,12 @@ public abstract class CameraController {
     public abstract void setJpegR(boolean want_jpeg_r);
 
     /**
+     * @param want_yuv Whether to enable capturing uncompressed YUV_420_888 frames (Camera2 only)
+     *                 to avoid JPEG intermediate lossy compression for formats such as JPEG XL.
+     */
+    public abstract void setYuvCapture(boolean want_yuv);
+
+    /**
      * @param want_raw       Whether to enable taking photos in RAW (DNG) format.
      * @param max_raw_images The maximum number of unclosed DNG images that may be held in memory at any one
      *                       time. Trying to take a photo, when the number of unclosed DNG images is already

@@ -1,0 +1,186 @@
+package net.sourceforge.opencamera.cameracontroller;
+
+import android.graphics.Bitmap;
+import android.media.Image;
+import android.os.Build;
+import androidx.annotation.RequiresApi;
+
+import java.nio.ByteBuffer;
+
+/** Helper for packing and decoding uncompressed Camera2 YUV_420_888 still captures
+ *  so modern encoders (e.g. JPEG XL) can encode directly from ISP output without
+ *  going through a lossy JPEG intermediate.
+ */
+public class YuvImageData {
+    private static final byte[] MAGIC = new byte[] { 'O', 'C', 'Y', 'U', 'V', '1' };
+    // 6 (magic) + 4 (width) + 4 (height) + 4 (rotation) + 4 (iso) + 8 (exposureTimeNs) + 4 (aperture) + 4 (focalLength) = 38 bytes
+    private static final int HEADER_SIZE = 38;
+
+    public static class Header {
+        public final int width;
+        public final int height;
+        public final int rotation;
+        public final int iso;
+        public final long exposureTimeNs;
+        public final float aperture;
+        public final float focalLength;
+
+        Header(int width, int height, int rotation, int iso, long exposureTimeNs, float aperture, float focalLength) {
+            this.width = width;
+            this.height = height;
+            this.rotation = rotation;
+            this.iso = iso;
+            this.exposureTimeNs = exposureTimeNs;
+            this.aperture = aperture;
+            this.focalLength = focalLength;
+        }
+    }
+
+    public static boolean isYuvPacket(byte[] data) {
+        if( data == null || data.length < HEADER_SIZE ) {
+            return false;
+        }
+        for(int i = 0; i < MAGIC.length; i++) {
+            if( data[i] != MAGIC[i] ) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public static Header parseHeader(byte[] data) {
+        if( !isYuvPacket(data) ) {
+            return null;
+        }
+        ByteBuffer buf = ByteBuffer.wrap(data, MAGIC.length, HEADER_SIZE - MAGIC.length);
+        int width = buf.getInt();
+        int height = buf.getInt();
+        int rotation = buf.getInt();
+        int iso = buf.getInt();
+        long exposureTimeNs = buf.getLong();
+        float aperture = buf.getFloat();
+        float focalLength = buf.getFloat();
+        return new Header(width, height, rotation, iso, exposureTimeNs, aperture, focalLength);
+    }
+
+    /** Packs a Camera2 YUV_420_888 Image into a tightly packed planar YUV420 byte[] packet.
+     */
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    public static byte[] pack(Image image, int rotation, int iso, long exposureTimeNs, float aperture, float focalLength) {
+        int width = image.getWidth();
+        int height = image.getHeight();
+        int ySize = width * height;
+        int uvWidth = (width + 1) / 2;
+        int uvHeight = (height + 1) / 2;
+        int uvSize = uvWidth * uvHeight;
+
+        byte[] out = new byte[HEADER_SIZE + ySize + uvSize + uvSize];
+        System.arraycopy(MAGIC, 0, out, 0, MAGIC.length);
+        ByteBuffer headerBuf = ByteBuffer.wrap(out, MAGIC.length, HEADER_SIZE - MAGIC.length);
+        headerBuf.putInt(width);
+        headerBuf.putInt(height);
+        headerBuf.putInt(rotation);
+        headerBuf.putInt(iso);
+        headerBuf.putLong(exposureTimeNs);
+        headerBuf.putFloat(aperture);
+        headerBuf.putFloat(focalLength);
+
+        Image.Plane[] planes = image.getPlanes();
+        copyPlane(planes[0], width, height, out, HEADER_SIZE);
+        copyPlane(planes[1], uvWidth, uvHeight, out, HEADER_SIZE + ySize);
+        copyPlane(planes[2], uvWidth, uvHeight, out, HEADER_SIZE + ySize + uvSize);
+        return out;
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    private static void copyPlane(Image.Plane plane, int planeWidth, int planeHeight, byte[] dst, int dstOffset) {
+        ByteBuffer src = plane.getBuffer();
+        src.rewind();
+        int rowStride = plane.getRowStride();
+        int pixelStride = plane.getPixelStride();
+        int limit = src.limit();
+
+        if( pixelStride == 1 && rowStride == planeWidth && limit >= planeWidth * planeHeight ) {
+            src.get(dst, dstOffset, planeWidth * planeHeight);
+            return;
+        }
+
+        byte[] rowBuf = new byte[Math.min(rowStride, limit)];
+        int outPos = dstOffset;
+        for(int row = 0; row < planeHeight; row++) {
+            int rowStart = row * rowStride;
+            if( rowStart >= limit ) {
+                break;
+            }
+            int bytesToRead = Math.min(rowBuf.length, limit - rowStart);
+            src.position(rowStart);
+            src.get(rowBuf, 0, bytesToRead);
+            if( pixelStride == 1 ) {
+                int cols = Math.min(planeWidth, bytesToRead);
+                System.arraycopy(rowBuf, 0, dst, outPos, cols);
+                outPos += planeWidth;
+            }
+            else {
+                for(int col = 0; col < planeWidth; col++) {
+                    int idx = col * pixelStride;
+                    dst[outPos++] = idx < bytesToRead ? rowBuf[idx] : 0;
+                }
+            }
+        }
+    }
+
+    /** Decodes a packed YUV420 packet into an ARGB_8888 Bitmap using full-range BT.601 YCbCr->RGB.
+     */
+    public static Bitmap decodeToBitmap(byte[] data, boolean mutable, int inSampleSize) {
+        Header h = parseHeader(data);
+        if( h == null || h.width <= 0 || h.height <= 0 ) {
+            return null;
+        }
+        int width = h.width;
+        int height = h.height;
+        int ySize = width * height;
+        int uvWidth = (width + 1) / 2;
+        int uvHeight = (height + 1) / 2;
+        int uvSize = uvWidth * uvHeight;
+        if( data.length < HEADER_SIZE + ySize + uvSize + uvSize ) {
+            return null;
+        }
+
+        int step = Math.max(1, inSampleSize);
+        int outW = Math.max(1, width / step);
+        int outH = Math.max(1, height / step);
+        int[] pixels = new int[outW * outH];
+
+        int yBase = HEADER_SIZE;
+        int uBase = HEADER_SIZE + ySize;
+        int vBase = uBase + uvSize;
+
+        int dstIdx = 0;
+        for(int oy = 0; oy < outH; oy++) {
+            int sy = oy * step;
+            int yRow = yBase + sy * width;
+            int uvRow = (sy >> 1) * uvWidth;
+            for(int ox = 0; ox < outW; ox++) {
+                int sx = ox * step;
+                int yVal = data[yRow + sx] & 0xFF;
+                int uvIdx = uvRow + (sx >> 1);
+                int uVal = (data[uBase + uvIdx] & 0xFF) - 128;
+                int vVal = (data[vBase + uvIdx] & 0xFF) - 128;
+
+                int r = yVal + ((1436 * vVal) >> 10);
+                int g = yVal - ((352 * uVal + 731 * vVal) >> 10);
+                int b = yVal + ((1815 * uVal) >> 10);
+
+                if( r < 0 ) r = 0; else if( r > 255 ) r = 255;
+                if( g < 0 ) g = 0; else if( g > 255 ) g = 255;
+                if( b < 0 ) b = 0; else if( b > 255 ) b = 255;
+
+                pixels[dstIdx++] = 0xFF000000 | (r << 16) | (g << 8) | b;
+            }
+        }
+
+        Bitmap bitmap = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888);
+        bitmap.setPixels(pixels, 0, outW, 0, 0, outW, outH);
+        return bitmap;
+    }
+}

@@ -46,6 +46,7 @@ import android.location.Location;
 import androidx.annotation.RequiresApi;
 import androidx.exifinterface.media.ExifInterface;
 
+import net.sourceforge.opencamera.cameracontroller.YuvImageData;
 import com.awxkee.jxlcoder.JxlCoder;
 import com.awxkee.jxlcoder.JxlChannelsConfiguration;
 import com.awxkee.jxlcoder.JxlCompressionOption;
@@ -1112,6 +1113,13 @@ public class ImageSaver extends Thread {
             Log.d(TAG, "loadBitmap");
             Log.d(TAG, "mutable?: " + mutable);
         }
+        if( YuvImageData.isYuvPacket(jpeg_image) ) {
+            Bitmap bitmap = YuvImageData.decodeToBitmap(jpeg_image, mutable, inSampleSize);
+            if( bitmap == null ) {
+                Log.e(TAG, "failed to decode YUV bitmap");
+            }
+            return bitmap;
+        }
         BitmapFactory.Options options = new BitmapFactory.Options();
         if( MyDebug.LOG )
             Log.d(TAG, "options.inMutable is: " + options.inMutable);
@@ -1137,7 +1145,12 @@ public class ImageSaver extends Thread {
         }
 
         public void run() {
-            this.bitmap = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length, options);
+            if( YuvImageData.isYuvPacket(jpeg) ) {
+                this.bitmap = YuvImageData.decodeToBitmap(jpeg, options.inMutable, options.inSampleSize);
+            }
+            else {
+                this.bitmap = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length, options);
+            }
         }
     }
 
@@ -3505,11 +3518,16 @@ public class ImageSaver extends Thread {
             }
             Bitmap thumbnail;
             if( bitmap == null ) {
-                BitmapFactory.Options options = new BitmapFactory.Options();
-                options.inMutable = false;
-                options.inSampleSize = sample_size;
-                thumbnail = BitmapFactory.decodeByteArray(data, 0, data.length, options);
-                if( MyDebug.LOG ) {
+                if( YuvImageData.isYuvPacket(data) ) {
+                    thumbnail = YuvImageData.decodeToBitmap(data, false, sample_size);
+                }
+                else {
+                    BitmapFactory.Options options = new BitmapFactory.Options();
+                    options.inMutable = false;
+                    options.inSampleSize = sample_size;
+                    thumbnail = BitmapFactory.decodeByteArray(data, 0, data.length, options);
+                }
+                if( MyDebug.LOG && thumbnail != null ) {
                     Log.d(TAG, "thumbnail width: " + thumbnail.getWidth());
                     Log.d(TAG, "thumbnail height: " + thumbnail.getHeight());
                 }
@@ -3577,15 +3595,25 @@ public class ImageSaver extends Thread {
         return success;
     }
 
-    /** Extracts EXIF bytes suitable for embedding into a container (JXL/HEIC) whose pixel data
-     *  comes from an already-oriented Bitmap. Resets EXIF orientation to NORMAL so viewers do not
-     *  double-rotate portrait images.
+    /** Extracts EXIF bytes suitable for embedding into a container (JXL/HEIC/AVIF) whose pixel data
+     *  comes from an already-oriented Bitmap. Handles Camera2 YUV_420_888 packets as well as JPEG
+     *  source bytes, and resets EXIF orientation to NORMAL so viewers do not double-rotate portraits.
      */
     private byte[] extractExifBytesForBitmap(Request request, byte[] data, Bitmap bitmap) {
         java.io.File tempPicFile = null;
         try {
             tempPicFile = java.io.File.createTempFile("temp_exif", ".jpg", main_activity.getCacheDir());
-            if( data != null ) {
+            if( YuvImageData.isYuvPacket(data) ) {
+                Bitmap stub = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+                try( java.io.FileOutputStream fos = new java.io.FileOutputStream(tempPicFile) ) {
+                    stub.compress(android.graphics.Bitmap.CompressFormat.JPEG, 100, fos);
+                }
+                finally {
+                    stub.recycle();
+                }
+                writeYuvMetadataToExif(tempPicFile, YuvImageData.parseHeader(data), request, bitmap);
+            }
+            else if( data != null ) {
                 try( java.io.FileOutputStream fos = new java.io.FileOutputStream(tempPicFile) ) {
                     fos.write(data);
                 }
@@ -3654,6 +3682,52 @@ public class ImageSaver extends Thread {
             }
         }
         return format == Request.ImageFormat.JXL_FAST ? JxlEffort.FALCON : JxlEffort.SQUIRREL;
+    }
+
+    /** Populates EXIF metadata on a stub JPEG file from a Camera2 YUV_420_888 capture header.
+     */
+    private void writeYuvMetadataToExif(java.io.File jpegFile, YuvImageData.Header header, Request request, Bitmap bitmap) throws IOException {
+        ExifInterface exif = new ExifInterface(jpegFile.getAbsolutePath());
+        exif.setAttribute(ExifInterface.TAG_ORIENTATION, String.valueOf(ExifInterface.ORIENTATION_NORMAL));
+        if( bitmap != null ) {
+            String w = String.valueOf(bitmap.getWidth());
+            String h = String.valueOf(bitmap.getHeight());
+            exif.setAttribute(ExifInterface.TAG_IMAGE_WIDTH, w);
+            exif.setAttribute(ExifInterface.TAG_IMAGE_LENGTH, h);
+            exif.setAttribute(ExifInterface.TAG_PIXEL_X_DIMENSION, w);
+            exif.setAttribute(ExifInterface.TAG_PIXEL_Y_DIMENSION, h);
+        }
+        if( request.current_date != null ) {
+            String dateStr = new SimpleDateFormat("yyyy:MM:dd HH:mm:ss", Locale.US).format(request.current_date);
+            exif.setAttribute(ExifInterface.TAG_DATETIME, dateStr);
+            exif.setAttribute(ExifInterface.TAG_DATETIME_ORIGINAL, dateStr);
+            exif.setAttribute(ExifInterface.TAG_DATETIME_DIGITIZED, dateStr);
+        }
+        if( request.remove_device_exif == Request.RemoveDeviceExif.OFF ) {
+            if( Build.MANUFACTURER != null ) {
+                exif.setAttribute(ExifInterface.TAG_MAKE, Build.MANUFACTURER);
+            }
+            if( Build.MODEL != null ) {
+                exif.setAttribute(ExifInterface.TAG_MODEL, Build.MODEL);
+            }
+        }
+        if( header != null ) {
+            if( header.iso > 0 ) {
+                String isoStr = String.valueOf(header.iso);
+                exif.setAttribute(ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY, isoStr);
+                exif.setAttribute(ExifInterface.TAG_ISO_SPEED_RATINGS, isoStr);
+            }
+            if( header.exposureTimeNs > 0 ) {
+                exif.setAttribute(ExifInterface.TAG_EXPOSURE_TIME, String.format(Locale.US, "%.6f", header.exposureTimeNs / 1e9));
+            }
+            if( header.aperture > 0.0f ) {
+                exif.setAttribute(ExifInterface.TAG_F_NUMBER, String.format(Locale.US, "%.2f", header.aperture));
+            }
+            if( header.focalLength > 0.0f ) {
+                exif.setAttribute(ExifInterface.TAG_FOCAL_LENGTH, Math.round(header.focalLength * 1000.0f) + "/1000");
+            }
+        }
+        exif.saveAttributes();
     }
 
     private byte[] getExifBytesFromJpeg(java.io.File jpegFile) {
@@ -4538,6 +4612,24 @@ public class ImageSaver extends Thread {
         if( bitmap == null ) {
             // support thumbnail being null - as this can happen according to Google Play crashes, see comment in saveSingleImageNow()
             return null;
+        }
+        if( YuvImageData.isYuvPacket(data) ) {
+            YuvImageData.Header header = YuvImageData.parseHeader(data);
+            if( header != null ) {
+                int rotation = ((header.rotation % 360) + 360) % 360;
+                if( rotation != 0 ) {
+                    if( MyDebug.LOG )
+                        Log.d(TAG, "    need to rotate YUV bitmap by " + rotation + " degrees");
+                    Matrix m = new Matrix();
+                    m.setRotate(rotation, bitmap.getWidth() * 0.5f, bitmap.getHeight() * 0.5f);
+                    Bitmap rotated_bitmap = Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), m, true);
+                    if( rotated_bitmap != bitmap ) {
+                        bitmap.recycle();
+                        bitmap = rotated_bitmap;
+                    }
+                }
+            }
+            return bitmap;
         }
         InputStream inputStream = null;
         try {
