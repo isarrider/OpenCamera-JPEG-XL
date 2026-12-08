@@ -307,6 +307,9 @@ public class PreferenceKeys {
 
     public static final String ShowFreeMemoryPreferenceKey = "preference_free_memory";
 
+    // JXL fork: show "number of photos still being saved + app RAM in use" on screen
+    public static final String ShowSavingStatusPreferenceKey = "preference_show_saving_status";
+
     public static final String ShowTimePreferenceKey = "preference_show_time";
 
     public static final String ShowCameraIDPreferenceKey = "preference_show_camera_id";

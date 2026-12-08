@@ -93,6 +93,12 @@ public class DrawPreview {
     private boolean show_time_pref;
     private boolean show_camera_id_pref;
     private boolean show_free_memory_pref;
+    // JXL fork: saving status line ("⏳ <photos left> · RAM <app RAM>"), shown below free memory
+    private boolean show_saving_status_pref;
+    private String saving_status_string; // cached text, rebuilt at most every SAVING_STATUS_INTERVAL_MS
+    private long last_saving_status_time;
+    private int last_saving_status_n = -1; // photo count the cached text was built for
+    private static final long SAVING_STATUS_INTERVAL_MS = 500;
     private boolean show_iso_pref;
     private boolean show_video_max_amp_pref;
     private boolean show_zoom_pref;
@@ -679,6 +685,7 @@ public class DrawPreview {
         show_camera_id_pref = main_activity.isMultiCam() && sharedPreferences.getBoolean(PreferenceKeys.ShowCameraIDPreferenceKey, true);
         //show_camera_id_pref = true; // test
         show_free_memory_pref = sharedPreferences.getBoolean(PreferenceKeys.ShowFreeMemoryPreferenceKey, true);
+        show_saving_status_pref = sharedPreferences.getBoolean(PreferenceKeys.ShowSavingStatusPreferenceKey, true);
         show_iso_pref = sharedPreferences.getBoolean(PreferenceKeys.ShowISOPreferenceKey, true);
         show_video_max_amp_pref = sharedPreferences.getBoolean(PreferenceKeys.ShowVideoMaxAmpPreferenceKey, false);
         show_zoom_pref = sharedPreferences.getBoolean(PreferenceKeys.ShowZoomPreferenceKey, true);
@@ -1154,6 +1161,21 @@ public class DrawPreview {
         }
     }
 
+    /** JXL fork: RAM currently used by the app, formatted as "123 MB" or "1.2 GB".
+     *  Sum of the used Java heap (queued photo data lives here) and the allocated native heap
+     *  (Bitmap pixels on Android 8+, and the JXL/AVIF encoders' working buffers).
+     */
+    private static String formatAppRam() {
+        Runtime runtime = Runtime.getRuntime();
+        long java_used = runtime.totalMemory() - runtime.freeMemory();
+        long native_used = android.os.Debug.getNativeHeapAllocatedSize();
+        long total_mb = (java_used + native_used) / (1024L * 1024L);
+        if( total_mb >= 1024 ) {
+            return decimalFormat.format(total_mb / 1024.0f) + " GB";
+        }
+        return total_mb + " MB";
+    }
+
     private void drawCropGuides(Canvas canvas) {
         Preview preview = main_activity.getPreview();
         CameraController camera_controller = preview.getCameraController();
@@ -1375,6 +1397,34 @@ public class DrawPreview {
                 else {
                     location_y += height;
                 }
+            }
+        }
+
+        // JXL fork: saving status - number of photos still queued/being processed by the ImageSaver,
+        // and the RAM the app currently uses (queued photos, the bitmap being encoded and the
+        // encoders' working memory all count towards it). Only shown while something is being saved.
+        if( show_saving_status_pref ) {
+            int n_images_to_save = applicationInterface.getImageSaver().getNRealImagesToSave();
+            if( n_images_to_save > 0 ) {
+                // Rebuild the text at most every 500 ms (or at once when the count changes), as the
+                // memory figures change constantly and building strings every frame is wasteful.
+                if( saving_status_string == null || n_images_to_save != last_saving_status_n || time_ms > last_saving_status_time + SAVING_STATUS_INTERVAL_MS ) {
+                    saving_status_string = "\u23F3 " + n_images_to_save + " \u00B7 " + getContext().getResources().getString(R.string.saving_status_ram) + " " + formatAppRam();
+                    last_saving_status_n = n_images_to_save;
+                    last_saving_status_time = time_ms;
+                }
+                int height = applicationInterface.drawTextWithBackground(canvas, p, saving_status_string, Color.WHITE, Color.BLACK, location_x, location_y, MyApplicationInterface.Alignment.ALIGNMENT_TOP, null, MyApplicationInterface.Shadow.SHADOW_OUTLINE);
+                height += gap_y;
+                if( device_ui_rotation == 90 ) {
+                    location_y -= height;
+                }
+                else {
+                    location_y += height;
+                }
+            }
+            else {
+                saving_status_string = null;
+                last_saving_status_n = -1;
             }
         }
 

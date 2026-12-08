@@ -140,6 +140,10 @@
     <string name="preference_show_iso_summary">Display the current ISO level. (Requires Camera2 API.)</string>
     <string name="preference_free_memory">Show free memory</string>
     <string name="preference_free_memory_summary">Display the remaining device storage space on screen</string>
+    <!-- JXL fork: saving status line -->
+    <string name="preference_show_saving_status">Show saving status</string>
+    <string name="preference_show_saving_status_summary">While photos are still being processed/saved in the background, show how many are left and how much RAM the app is using</string>
+    <string name="saving_status_ram">RAM</string> <!-- shown as e.g. "⏳ 3 · RAM 1.2 GB" -->
     <string name="preference_show_angle">Show angle</string>
     <string name="preference_show_angle_summary">Display the current device orientation angle on screen</string>
     <string name="preference_show_angle_line">Show angle line</string>

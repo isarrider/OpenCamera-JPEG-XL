@@ -23,6 +23,8 @@ A fork of [OpenCamera](https://sourceforge.net/projects/opencamera/) (forked fro
    - Automatically falls back to JPEG capture when `YUV_420_888` is unavailable (e.g., video snapshots, Camera Extensions, or JPEG-only high-res sensor modes).
    - The YUV→RGB conversion (full-range BT.601, bilinear chroma upsampling) runs on all CPU cores, in parallel bands of 64 rows.
 
+> **Saving status:** while photos are still being processed in the background, a line `⏳ <photos left> · RAM <app RAM>` is shown below the free storage display (Settings → On screen GUI → *Show saving status*, on by default). RAM is the used Java heap plus the allocated native heap, so it includes queued photos, the bitmap being encoded and the encoders' buffers. Free storage is the existing Open Camera *Show free memory* display. Saving continues while the screen is locked, but queued photos only live in RAM and are lost if Android kills the app.
+
 > **Multi-core overview:** photos are saved one after another by Open Camera's single saver thread, but each encode uses all cores: libjxl (`jxl-coder`) runs with its default thread pool (one worker per core), the `avif-coder` software AV1 encoder uses one thread per core, and HEIC/hardware AVIF run on the phone's hardware encoder.
 2. **Configurable JXL Encoder Effort:**
    - Added a **JPEG XL encoder effort** preference in Photo Settings (`Auto`, or explicit levels `1 - Lightning` through `9 - Tortoise`).
