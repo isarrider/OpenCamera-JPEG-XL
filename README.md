@@ -25,6 +25,19 @@ A fork of [OpenCamera](https://sourceforge.net/projects/opencamera/) (forked fro
 
 > **Saving status:** while photos are still being processed in the background, a line `⏳ <photos left> · RAM <app RAM>` is shown below the free storage display (Settings → On screen GUI → *Show saving status*, on by default). RAM is the used Java heap plus the allocated native heap, so it includes queued photos, the bitmap being encoded and the encoders' buffers. Free storage is the existing Open Camera *Show free memory* display. Saving continues while the screen is locked, but queued photos only live in RAM and are lost if Android kills the app.
 
+
+> **Background saving:** queued photos only live in RAM, so the app must not be killed before they are saved. While at least one photo is pending, `ImageSavingService` runs as a **foreground service** with a "Saving n photos…" notification (Settings → Photo settings → *Keep saving in background*, on by default):
+>
+> | Situation | Behaviour |
+> | :--- | :--- |
+> | Screen locked / app in background | 🟢 Process kept alive; a partial wake lock keeps the CPU running so encoding continues with the screen off |
+> | App swiped away in Recent apps | 🟢 Process kept alive by the running foreground service until the queue is empty |
+> | Leaving with Back | 🟡 Upstream Open Camera behaviour: `onDestroy()` waits until all photos are saved |
+> | Notification permission declined (Android 13+) | 🟡 Service still runs, notification hidden (asked only once) |
+> | Android 15+ media processing limit (6 h / 24 h) reached | 🟡 Service stops, saving continues unprotected |
+>
+> Service type: `mediaProcessing` on Android 15+, `dataSync` on Android 10–14. On Android 12+ the system shows the notification only if saving takes longer than ~10 s, so quick JPEG saves don't flash a notification.
+
 > **Multi-core overview:** photos are saved one after another by Open Camera's single saver thread, but each encode uses all cores: libjxl (`jxl-coder`) runs with its default thread pool (one worker per core), the `avif-coder` software AV1 encoder uses one thread per core, and HEIC/hardware AVIF run on the phone's hardware encoder.
 2. **Configurable JXL Encoder Effort:**
    - Added a **JPEG XL encoder effort** preference in Photo Settings (`Auto`, or explicit levels `1 - Lightning` through `9 - Tortoise`).
