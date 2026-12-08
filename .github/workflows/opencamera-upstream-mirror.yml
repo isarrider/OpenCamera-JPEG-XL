@@ -1,0 +1,137 @@
+# Mirror Mark Harman's upstream Open Camera repository into this fork.
+#
+# Why this exists:
+#   Open Camera (net.sourceforge.opencamera) is developed on SourceForge, not on
+#   GitHub: https://sourceforge.net/p/opencamera/code/
+#   This fork (and nicolas-raoul/OpenCamera-JPEG-XL before it) is based on that
+#   history, but GitHub has no "sync fork" button for a SourceForge upstream, and
+#   some environments (e.g. the Claude Code sandbox) cannot reach SourceForge.
+#   GitHub's own runners can, so this workflow copies upstream into this repo:
+#
+#     SourceForge  master        ->  branch  opencamera-upstream
+#     SourceForge  tag <name>    ->  tag     opencamera-<name>
+#
+#   Merging a new Open Camera release then becomes an ordinary local operation:
+#     git fetch origin opencamera-upstream --tags
+#     git merge opencamera-<release tag>
+#
+# Safety notes:
+#   * Upstream tags are re-namespaced with an "opencamera-" prefix so they can
+#     never clash with this fork's own release tags, and never match the 'v*'
+#     tag filter in android-ci.yml (which would publish a GitHub Release).
+#   * Pushes made with GITHUB_TOKEN do not trigger other workflows anyway, so
+#     mirroring never starts an APK build by itself.
+#   * The mirror branch is only ever fast-forwarded. If upstream ever rewrites
+#     its history, the push is rejected and the job fails loudly instead of
+#     silently overwriting what was mirrored before.
+#   * Nothing in this workflow touches 'main'.
+
+name: Mirror Open Camera upstream
+
+on:
+  # Manual run from the Actions tab (or: gh workflow run opencamera-upstream-mirror.yml)
+  workflow_dispatch:
+  # Weekly check, Monday 05:17 UTC, so new upstream releases show up on their own.
+  schedule:
+    - cron: '17 5 * * 1'
+
+permissions:
+  # Needed to push the mirror branch and the prefixed tags.
+  contents: write
+
+# Never run two mirror jobs at the same time (manual run + schedule).
+concurrency:
+  group: opencamera-upstream-mirror
+  cancel-in-progress: false
+
+env:
+  # Mark Harman's official Open Camera git repository.
+  UPSTREAM_URL: https://git.code.sf.net/p/opencamera/code
+  # Branch on SourceForge that holds the released code.
+  UPSTREAM_BRANCH: master
+  # Branch in this repo that receives the mirrored history.
+  MIRROR_BRANCH: opencamera-upstream
+  # Prefix put in front of every upstream tag name.
+  TAG_PREFIX: opencamera-
+
+jobs:
+  mirror:
+    name: Mirror SourceForge -> GitHub
+    runs-on: ubuntu-latest
+
+    steps:
+      # A plain clone of this repo with full history; the token from checkout is
+      # kept in the git config, so later 'git push origin' is authenticated.
+      - name: Checkout this repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch upstream Open Camera from SourceForge
+        run: |
+          set -euo pipefail
+          # Fetch the upstream branch into a local tracking ref, and all upstream
+          # tags into a separate namespace (refs/upstream-tags/*) so they never
+          # mix with this fork's own tags in refs/tags/*.
+          # Retry a few times: SourceForge git is occasionally slow or flaky.
+          for attempt in 1 2 3; do
+            if git fetch --no-tags "$UPSTREAM_URL" \
+                 "+refs/heads/${UPSTREAM_BRANCH}:refs/remotes/upstream/${UPSTREAM_BRANCH}" \
+                 "+refs/tags/*:refs/upstream-tags/*"; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then
+              echo "::error::Fetching ${UPSTREAM_URL} failed 3 times"
+              exit 1
+            fi
+            echo "Fetch attempt ${attempt} failed, retrying in 30 s..."
+            sleep 30
+          done
+          echo "Upstream ${UPSTREAM_BRANCH} is at: $(git log -1 --format='%h %cd %s' --date=short "refs/remotes/upstream/${UPSTREAM_BRANCH}")"
+
+      - name: Push mirror branch
+        run: |
+          set -euo pipefail
+          # No '+' in the refspec: this is a fast-forward-only push, so a rewritten
+          # upstream history makes the job fail instead of overwriting the mirror.
+          git push origin "refs/remotes/upstream/${UPSTREAM_BRANCH}:refs/heads/${MIRROR_BRANCH}"
+
+      - name: Push upstream tags with prefix
+        run: |
+          set -euo pipefail
+          # Build one refspec per upstream tag: refs/upstream-tags/X -> refs/tags/opencamera-X.
+          # Tags that already exist with the same target are a no-op; a tag that
+          # upstream moved is rejected (no '+'), which is reported but not fatal.
+          refspecs=()
+          while read -r ref; do
+            name="${ref#refs/upstream-tags/}"
+            refspecs+=("${ref}:refs/tags/${TAG_PREFIX}${name}")
+          done < <(git for-each-ref --format='%(refname)' refs/upstream-tags/)
+
+          if [ "${#refspecs[@]}" -eq 0 ]; then
+            echo "Upstream has no tags, nothing to push."
+            exit 0
+          fi
+          echo "Pushing ${#refspecs[@]} upstream tag(s) with prefix '${TAG_PREFIX}'"
+          if ! git push origin "${refspecs[@]}"; then
+            echo "::warning::Some upstream tags were rejected (probably moved upstream); see log above."
+          fi
+
+      - name: Summary
+        run: |
+          set -euo pipefail
+          # Show in the job summary how far the mirror is ahead of this fork's main,
+          # i.e. which upstream commits have not been merged yet.
+          upstream="refs/remotes/upstream/${UPSTREAM_BRANCH}"
+          {
+            echo "## Open Camera upstream mirror"
+            echo ""
+            echo "Mirrored \`${UPSTREAM_BRANCH}\` -> \`${MIRROR_BRANCH}\` at \`$(git rev-parse --short "$upstream")\`."
+            echo ""
+            echo "Latest upstream tags (prefixed):"
+            echo '```'
+            git for-each-ref --sort=-creatordate --count=5 --format="${TAG_PREFIX}%(refname:lstrip=2) %(creatordate:short)" refs/upstream-tags/
+            echo '```'
+            echo ""
+            echo "Upstream commits not yet in \`main\`: $(git rev-list --count "origin/main..${upstream}")"
+          } >> "$GITHUB_STEP_SUMMARY"
