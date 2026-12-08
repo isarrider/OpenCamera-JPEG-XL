@@ -75,6 +75,7 @@ import android.speech.tts.TextToSpeech;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
+import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -4385,6 +4386,9 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
             Log.d(TAG, "imageQueueChanged");
         applicationInterface.getDrawPreview().setImageQueueFull( !applicationInterface.canTakeNewPhoto() );
 
+        // JXL fork: start/update/stop the foreground service that keeps saving alive in the background
+        updateImageSavingService();
+
         if( preview.isPreviewPaused() && applicationInterface.getImageSaver().getNRealImagesToSave() == 0 ) {
             // if the preview is paused, then once images are saved we can show the share/trash buttons
             if( MyDebug.LOG )
@@ -4402,6 +4406,43 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
             // call again to update the text of remaining images
             createImageSavingNotification();
         }*/
+    }
+
+    /** JXL fork: request code for the one-time notification permission request; any value not used by
+     *  PermissionHandler (which logs and ignores unknown codes in onRequestPermissionsResult()).
+     */
+    private static final int MY_PERMISSIONS_REQUEST_NOTIFICATIONS = 100;
+
+    /** JXL fork: keeps ImageSavingService in sync with the ImageSaver queue. Called on the UI thread
+     *  from imageQueueChanged() whenever the number of images to save changes.
+     *  The service is only started while photos are pending, and only if "Keep saving in background"
+     *  is enabled. The first time photos are pending, we also ask once (Android 13+) for the
+     *  notification permission, so the "Saving n photos" notification can be shown; if the user
+     *  declines, the service still runs, just without a visible notification.
+     */
+    private void updateImageSavingService() {
+        ImageSaver imageSaver = applicationInterface.getImageSaver();
+        if( imageSaver == null ) {
+            return;
+        }
+        // getNImagesToSave() is the authoritative "still busy" count (it includes the image being
+        // processed); getNRealImagesToSave() is the user-facing photo count (RAW+JPEG counts once)
+        int n_images_to_save = imageSaver.getNImagesToSave();
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
+        boolean enabled = sharedPreferences.getBoolean(PreferenceKeys.BackgroundSavingPreferenceKey, true);
+        if( !enabled || n_images_to_save <= 0 ) {
+            ImageSavingService.update(this, 0);
+            return;
+        }
+        ImageSavingService.update(this, Math.max(1, imageSaver.getNRealImagesToSave()));
+
+        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                !sharedPreferences.getBoolean(PreferenceKeys.AskedNotificationPermissionPreferenceKey, false) &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED ) {
+            // only ever ask once: if declined, the user can still allow notifications in the system settings
+            sharedPreferences.edit().putBoolean(PreferenceKeys.AskedNotificationPermissionPreferenceKey, true).apply();
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, MY_PERMISSIONS_REQUEST_NOTIFICATIONS);
+        }
     }
 
     /** Creates a notification to indicate still saving images (or updates an existing one).
