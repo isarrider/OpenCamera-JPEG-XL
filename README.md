@@ -23,7 +23,7 @@ A fork of [OpenCamera](https://sourceforge.net/projects/opencamera/) (forked fro
    - Automatically falls back to JPEG capture when `YUV_420_888` is unavailable (e.g., video snapshots, Camera Extensions, or JPEG-only high-res sensor modes).
    - The YUV→RGB conversion (full-range BT.601, bilinear chroma upsampling) runs on all CPU cores, in parallel bands of 64 rows.
 
-> **Saving status:** while photos are still being processed in the background, a line `⏳ <photos left> · RAM <app RAM>` is shown below the free storage display (Settings → On screen GUI → *Show saving status*, on by default). RAM is the used Java heap plus the allocated native heap, so it includes queued photos, the bitmap being encoded and the encoders' buffers. Free storage is the existing Open Camera *Show free memory* display. Saving continues while the screen is locked, but queued photos only live in RAM and are lost if Android kills the app.
+> **Saving status:** while photos are still being processed in the background, a line `⏳ <photos left> · RAM <app RAM>` is shown below the free storage display (Settings → On screen GUI → *Show saving status*, on by default). RAM is the used Java heap plus the allocated native heap, so it includes queued photos, the bitmap being encoded and the encoders' buffers. Free storage is the existing Open Camera *Show free memory* display. See *Background saving* below for what happens when the screen is locked or the app is closed.
 
 
 > **Background saving:** queued photos only live in RAM, so the app must not be killed before they are saved. While at least one photo is pending, `ImageSavingService` runs as a **foreground service** with a "Saving n photos…" notification (Settings → Photo settings → *Keep saving in background*, on by default):
