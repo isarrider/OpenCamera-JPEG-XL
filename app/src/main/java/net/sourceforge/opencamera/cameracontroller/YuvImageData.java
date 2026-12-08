@@ -129,96 +129,137 @@ public class YuvImageData {
         }
     }
 
-    /** Decodes a packed YUV420 packet into an ARGB_8888 Bitmap using full-range BT.601 YCbCr->RGB
-     *  with bilinear chroma upsampling and row-by-row setPixels() to avoid large heap allocations.
+    /** Number of output rows converted per work item in decodeToBitmap(). Each band gets its own
+     *  int[] buffer of outW*BAND_ROWS pixels (e.g. 8160 x 64 x 4 bytes = ~2 MB at 50 MP), which is
+     *  small enough to not stress the heap even with one band in flight per core, and large enough
+     *  that the per-band overhead (scheduling, one setPixels() call) is negligible.
      */
-    public static Bitmap decodeToBitmap(byte[] data, boolean mutable, int inSampleSize) {
+    private static final int BAND_ROWS = 64;
+
+    /** Decodes a packed YUV420 packet into an ARGB_8888 Bitmap using full-range BT.601 YCbCr->RGB
+     *  with bilinear chroma upsampling.
+     *
+     *  The conversion runs on all CPU cores: the output image is split into horizontal bands of
+     *  BAND_ROWS rows, which are converted in parallel (java.util.stream parallel stream, i.e. the
+     *  shared ForkJoinPool plus the calling thread). Each band is converted into its own int[]
+     *  buffer and then copied into the Bitmap with one setPixels() call. The setPixels() calls are
+     *  serialised on the bitmap, as Bitmap isn't documented to be thread-safe; they are cheap
+     *  memory copies compared to the per-pixel conversion, so this doesn't limit the speed-up.
+     *
+     *  @param mutable Kept for API compatibility with BitmapFactory-style callers; the returned
+     *                 bitmap is always mutable (Bitmap.createBitmap(w, h, config) creates a mutable one).
+     *  @param inSampleSize Subsampling factor (>= 1): only every inSampleSize-th pixel of every
+     *                      inSampleSize-th row is converted, e.g. for thumbnails.
+     */
+    public static Bitmap decodeToBitmap(final byte[] data, boolean mutable, int inSampleSize) {
         Header h = parseHeader(data);
         if( h == null || h.width <= 0 || h.height <= 0 ) {
             return null;
         }
-        int width = h.width;
-        int height = h.height;
-        int ySize = width * height;
-        int uvWidth = (width + 1) / 2;
-        int uvHeight = (height + 1) / 2;
-        int uvSize = uvWidth * uvHeight;
+        final int width = h.width;
+        final int height = h.height;
+        final int ySize = width * height;
+        final int uvWidth = (width + 1) / 2;
+        final int uvHeight = (height + 1) / 2;
+        final int uvSize = uvWidth * uvHeight;
         if( data.length < HEADER_SIZE + ySize + uvSize + uvSize ) {
             return null;
         }
 
-        int step = Math.max(1, inSampleSize);
-        int outW = Math.max(1, width / step);
-        int outH = Math.max(1, height / step);
+        final int step = Math.max(1, inSampleSize);
+        final int outW = Math.max(1, width / step);
+        final int outH = Math.max(1, height / step);
 
-        Bitmap bitmap = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888);
-        int[] rowPixels = new int[outW];
+        final Bitmap bitmap = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888);
 
-        int yBase = HEADER_SIZE;
-        int uBase = HEADER_SIZE + ySize;
-        int vBase = uBase + uvSize;
-        int maxUvX = uvWidth - 1;
-        int maxUvY = uvHeight - 1;
-
-        for(int oy = 0; oy < outH; oy++) {
-            int sy = oy * step;
-            int yRow = yBase + sy * width;
-
-            int uvY0 = sy >> 1;
-            int uvY1 = Math.min(uvY0 + 1, maxUvY);
-            int wy = ((sy & 1) == 0) ? 0 : 1; // 0 for even row, 1 for odd row
-            int uvRow0 = uvY0 * uvWidth;
-            int uvRow1 = uvY1 * uvWidth;
-
-            for(int ox = 0; ox < outW; ox++) {
-                int sx = ox * step;
-                int yVal = data[yRow + sx] & 0xFF;
-
-                int uvX0 = sx >> 1;
-                int uvX1 = Math.min(uvX0 + 1, maxUvX);
-                int wx = ((sx & 1) == 0) ? 0 : 1;
-
-                int idx00 = uvRow0 + uvX0;
-                int idx10 = uvRow0 + uvX1;
-                int idx01 = uvRow1 + uvX0;
-                int idx11 = uvRow1 + uvX1;
-
-                int uRaw, vRaw;
-                if( wx == 0 && wy == 0 ) {
-                    uRaw = data[uBase + idx00] & 0xFF;
-                    vRaw = data[vBase + idx00] & 0xFF;
-                }
-                else if( wy == 0 ) {
-                    uRaw = ((data[uBase + idx00] & 0xFF) + (data[uBase + idx10] & 0xFF) + 1) >> 1;
-                    vRaw = ((data[vBase + idx00] & 0xFF) + (data[vBase + idx10] & 0xFF) + 1) >> 1;
-                }
-                else if( wx == 0 ) {
-                    uRaw = ((data[uBase + idx00] & 0xFF) + (data[uBase + idx01] & 0xFF) + 1) >> 1;
-                    vRaw = ((data[vBase + idx00] & 0xFF) + (data[vBase + idx01] & 0xFF) + 1) >> 1;
-                }
-                else {
-                    uRaw = ((data[uBase + idx00] & 0xFF) + (data[uBase + idx10] & 0xFF)
-                            + (data[uBase + idx01] & 0xFF) + (data[uBase + idx11] & 0xFF) + 2) >> 2;
-                    vRaw = ((data[vBase + idx00] & 0xFF) + (data[vBase + idx10] & 0xFF)
-                            + (data[vBase + idx01] & 0xFF) + (data[vBase + idx11] & 0xFF) + 2) >> 2;
-                }
-
-                int uVal = uRaw - 128;
-                int vVal = vRaw - 128;
-
-                int r = yVal + ((1436 * vVal) >> 10);
-                int g = yVal - ((352 * uVal + 731 * vVal) >> 10);
-                int b = yVal + ((1815 * uVal) >> 10);
-
-                if( r < 0 ) r = 0; else if( r > 255 ) r = 255;
-                if( g < 0 ) g = 0; else if( g > 255 ) g = 255;
-                if( b < 0 ) b = 0; else if( b > 255 ) b = 255;
-
-                rowPixels[ox] = 0xFF000000 | (r << 16) | (g << 8) | b;
+        final int nBands = (outH + BAND_ROWS - 1) / BAND_ROWS;
+        // For small images (e.g. thumbnails with a large inSampleSize) a single band is converted
+        // on the calling thread; parallel() with one element just runs it inline anyway.
+        java.util.stream.IntStream.range(0, nBands).parallel().forEach(band -> {
+            int oyStart = band * BAND_ROWS;
+            int oyEnd = Math.min(oyStart + BAND_ROWS, outH);
+            int rows = oyEnd - oyStart;
+            int[] bandPixels = new int[outW * rows];
+            for(int oy = oyStart; oy < oyEnd; oy++) {
+                convertRow(data, width, uvWidth, uvHeight, ySize, uvSize, step, outW, oy, bandPixels, (oy - oyStart) * outW);
             }
-            bitmap.setPixels(rowPixels, 0, outW, 0, oy, outW, 1);
-        }
+            synchronized( bitmap ) {
+                bitmap.setPixels(bandPixels, 0, outW, 0, oyStart, outW, rows);
+            }
+        });
 
         return bitmap;
+    }
+
+    /** Converts one output row oy of decodeToBitmap() into ARGB pixels, written to
+     *  out[outOffset .. outOffset+outW-1]. Pure function of its inputs, so it is safe to call
+     *  from several threads at once for different rows.
+     */
+    private static void convertRow(byte[] data, int width, int uvWidth, int uvHeight, int ySize, int uvSize,
+                                   int step, int outW, int oy, int[] out, int outOffset) {
+        final int yBase = HEADER_SIZE;
+        final int uBase = HEADER_SIZE + ySize;
+        final int vBase = uBase + uvSize;
+        final int maxUvX = uvWidth - 1;
+        final int maxUvY = uvHeight - 1;
+
+        int sy = oy * step;
+        int yRow = yBase + sy * width;
+
+        // chroma is subsampled 2x2: even source rows sit on a chroma row, odd rows are averaged
+        // between the chroma rows above and below (bilinear upsampling with weights 1/2)
+        int uvY0 = sy >> 1;
+        int uvY1 = Math.min(uvY0 + 1, maxUvY);
+        int wy = ((sy & 1) == 0) ? 0 : 1; // 0 for even row, 1 for odd row
+        int uvRow0 = uvY0 * uvWidth;
+        int uvRow1 = uvY1 * uvWidth;
+
+        for(int ox = 0; ox < outW; ox++) {
+            int sx = ox * step;
+            int yVal = data[yRow + sx] & 0xFF;
+
+            int uvX0 = sx >> 1;
+            int uvX1 = Math.min(uvX0 + 1, maxUvX);
+            int wx = ((sx & 1) == 0) ? 0 : 1;
+
+            int idx00 = uvRow0 + uvX0;
+            int idx10 = uvRow0 + uvX1;
+            int idx01 = uvRow1 + uvX0;
+            int idx11 = uvRow1 + uvX1;
+
+            int uRaw, vRaw;
+            if( wx == 0 && wy == 0 ) {
+                uRaw = data[uBase + idx00] & 0xFF;
+                vRaw = data[vBase + idx00] & 0xFF;
+            }
+            else if( wy == 0 ) {
+                uRaw = ((data[uBase + idx00] & 0xFF) + (data[uBase + idx10] & 0xFF) + 1) >> 1;
+                vRaw = ((data[vBase + idx00] & 0xFF) + (data[vBase + idx10] & 0xFF) + 1) >> 1;
+            }
+            else if( wx == 0 ) {
+                uRaw = ((data[uBase + idx00] & 0xFF) + (data[uBase + idx01] & 0xFF) + 1) >> 1;
+                vRaw = ((data[vBase + idx00] & 0xFF) + (data[vBase + idx01] & 0xFF) + 1) >> 1;
+            }
+            else {
+                uRaw = ((data[uBase + idx00] & 0xFF) + (data[uBase + idx10] & 0xFF)
+                        + (data[uBase + idx01] & 0xFF) + (data[uBase + idx11] & 0xFF) + 2) >> 2;
+                vRaw = ((data[vBase + idx00] & 0xFF) + (data[vBase + idx10] & 0xFF)
+                        + (data[vBase + idx01] & 0xFF) + (data[vBase + idx11] & 0xFF) + 2) >> 2;
+            }
+
+            int uVal = uRaw - 128;
+            int vVal = vRaw - 128;
+
+            // full-range BT.601 in 10-bit fixed point: 1.402, 0.344/0.714, 1.772 (x1024)
+            int r = yVal + ((1436 * vVal) >> 10);
+            int g = yVal - ((352 * uVal + 731 * vVal) >> 10);
+            int b = yVal + ((1815 * uVal) >> 10);
+
+            if( r < 0 ) r = 0; else if( r > 255 ) r = 255;
+            if( g < 0 ) g = 0; else if( g > 255 ) g = 255;
+            if( b < 0 ) b = 0; else if( b > 255 ) b = 255;
+
+            out[outOffset + ox] = 0xFF000000 | (r << 16) | (g << 8) | b;
+        }
     }
 }

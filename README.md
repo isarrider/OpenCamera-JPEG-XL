@@ -21,6 +21,9 @@ A fork of [OpenCamera](https://sourceforge.net/projects/opencamera/) (forked fro
 1. **Direct Camera2 `YUV_420_888` Capture for JXL (`CameraController2.java`, `YuvImageData.java`):**
    - Captures uncompressed `YUV_420_888` frames directly from the Camera2 ISP when saving JXL (Fast, High Compression, or Lossless), eliminating double lossy JPEG→Bitmap→JXL compression.
    - Automatically falls back to JPEG capture when `YUV_420_888` is unavailable (e.g., video snapshots, Camera Extensions, or JPEG-only high-res sensor modes).
+   - The YUV→RGB conversion (full-range BT.601, bilinear chroma upsampling) runs on all CPU cores, in parallel bands of 64 rows.
+
+> **Multi-core overview:** photos are saved one after another by Open Camera's single saver thread, but each encode uses all cores: libjxl (`jxl-coder`) runs with its default thread pool (one worker per core), the `avif-coder` software AV1 encoder uses one thread per core, and HEIC/hardware AVIF run on the phone's hardware encoder.
 2. **Configurable JXL Encoder Effort:**
    - Added a **JPEG XL encoder effort** preference in Photo Settings (`Auto`, or explicit levels `1 - Lightning` through `9 - Tortoise`).
    - Encodes opaque camera photos using `JxlChannelsConfiguration.RGB` (no wasted alpha channel).
