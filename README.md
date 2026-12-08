@@ -54,3 +54,25 @@ GitHub Actions (`.github/workflows/android-ci.yml`) builds and tests the debug A
 ```bash
 ./gradlew assembleDebug
 ```
+
+---
+
+## Syncing with Upstream Open Camera
+
+This fork is based on Mark Harman's [Open Camera](https://opencamera.org.uk/), whose official git repository lives on SourceForge (`https://git.code.sf.net/p/opencamera/code`), not GitHub. The intermediate fork [`nicolas-raoul/OpenCamera-JPEG-XL`](https://github.com/nicolas-raoul/OpenCamera-JPEG-XL) is fully merged and not tracked any more; all further syncing happens directly against Open Camera.
+
+The **Mirror Open Camera upstream** workflow (`.github/workflows/opencamera-upstream-mirror.yml`) copies upstream into this repository, weekly (Monday 05:17 UTC) and on manual dispatch:
+
+| Upstream (SourceForge) | Mirrored here as | Notes |
+| :--- | :--- | :--- |
+| branch `master` | branch `opencamera-upstream` | Fast-forward only; the job fails if upstream ever rewrites history |
+| tag `<name>` | tag `opencamera-<name>` | Prefixed so it never clashes with this fork's own `v*` release tags (which trigger a GitHub Release) |
+
+To merge a new Open Camera release (always on its own branch, merged into `main` afterwards; never rebase already-pushed commits):
+
+```bash
+git fetch origin opencamera-upstream --tags
+git log --oneline main..origin/opencamera-upstream   # what's new upstream
+git checkout -b merge-opencamera-<version> main
+git merge opencamera-<release tag>                   # resolve conflicts as new commits
+```
