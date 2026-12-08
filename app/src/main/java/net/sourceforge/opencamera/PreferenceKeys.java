@@ -73,6 +73,12 @@ public class PreferenceKeys {
 
     public static final String JxlEffortPreferenceKey = "preference_jxl_effort";
 
+    // JXL fork: keep saving photos in the background via ImageSavingService (foreground service)
+    public static final String BackgroundSavingPreferenceKey = "preference_background_saving";
+
+    // JXL fork: whether we already asked once for the notification permission (Android 13+), so we never nag
+    public static final String AskedNotificationPermissionPreferenceKey = "done_asked_notification_permission";
+
     public static final String IsVideoPreferenceKey = "is_video";
 
     public static final String ExposurePreferenceKey = "preference_exposure";

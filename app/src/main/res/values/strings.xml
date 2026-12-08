@@ -744,6 +744,15 @@
     <string name="preference_image_format_heic">HEIC</string>
 
     <string name="preference_jxl_effort">JPEG XL encoder effort</string>
+    <!-- JXL fork: background saving (ImageSavingService) -->
+    <string name="preference_background_saving">Keep saving in background</string>
+    <string name="preference_background_saving_summary">While photos are still being processed, keep the app running when the screen is locked or the app is closed, so no photos are lost. Shows a \"Saving photos\" notification</string>
+    <string name="image_saving_channel_name">Saving photos</string>
+    <string name="image_saving_channel_description">Shown while photos are still being processed and saved in the background</string>
+    <plurals name="image_saving_notification_text">
+        <item quantity="one">Saving %d photo…</item>
+        <item quantity="other">Saving %d photos…</item>
+    </plurals>
     <string name="preference_jxl_effort_summary">Higher effort produces smaller files but encodes more slowly\n%s</string>
     <string name="preference_jxl_effort_auto">Auto (Falcon for Fast, Squirrel for High/Lossless)</string>
     <string name="preference_jxl_effort_lightning">1 - Lightning (Fastest)</string>
