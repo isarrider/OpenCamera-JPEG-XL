@@ -4,7 +4,9 @@ A fork of [OpenCamera](https://sourceforge.net/projects/opencamera/) (forked fro
 
 - **Application ID:** `io.github.isarrider.opencamera.jxl` (installs cleanly alongside stock OpenCamera)
 - **App Name:** `Open Camera JXL`
-- **Minimum Android Version:** Android 10 (API 29)
+- **Minimum Android Version:** Android 10 (API 29) (upstream Open Camera itself supports Android 6+, but the fork's JXL saving needs API 29)
+- **Based on:** Open Camera **1.57** (upstream tag `v1.57`, mirrored here as `opencamera-v1.57`) — see [Syncing with Upstream Open Camera](#syncing-with-upstream-open-camera)
+- **Version scheme:** `<Open Camera version>-jxl.<n>` (e.g. `1.57-jxl.1`), versionCode always above the upstream one
 
 ## Supported Modern Formats
 
@@ -58,6 +60,15 @@ GitHub Actions (`.github/workflows/android-ci.yml`) builds and tests the debug A
 ---
 
 ## Syncing with Upstream Open Camera
+
+### Sync history
+
+| Date | Upstream | Fork version | Notes |
+| :--- | :--- | :--- | :--- |
+| 2026-04 | Open Camera 1.55 | — | Base of `nicolas-raoul/OpenCamera-JPEG-XL` |
+| 2026-12-08 | Open Camera 1.57 | `1.57-jxl.1` | Merged 226 upstream commits (1.56–1.57). Upstream split `ImageSaver` into `ImageUtils`, `ExifHandler`, `PostProcessing` etc.: YUV decoding/rotation now lives in `ImageUtils`, JXL/AVIF/HEIC encoding in `ImageSaver.saveJxl/saveAvif/saveHeic`. Upstream's new post-save EXIF step (now also for WebP/PNG) is skipped for JXL/AVIF/HEIC, which embed their own EXIF |
+
+### How it works
 
 This fork is based on Mark Harman's [Open Camera](https://opencamera.org.uk/), whose official git repository lives on SourceForge (`https://git.code.sf.net/p/opencamera/code`), not GitHub. The intermediate fork [`nicolas-raoul/OpenCamera-JPEG-XL`](https://github.com/nicolas-raoul/OpenCamera-JPEG-XL) is fully merged and not tracked any more; all further syncing happens directly against Open Camera.
 

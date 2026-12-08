@@ -1,14 +1,18 @@
 apply plugin: 'com.android.application'
 
 android {
-    compileSdk 36
+    compileSdk = 36
+    // build-tools 36 pinned since the JXL fork (nicolas-raoul) for 16 KB page-size compatible packaging
     buildToolsVersion "36.0.0"
     compileOptions.encoding = 'UTF-8'
 
     defaultConfig {
+        // Own application ID so Open Camera JXL installs next to stock Open Camera
         applicationId "io.github.isarrider.opencamera.jxl"
+        // Fork needs Android 10+: JXL saving uses MediaStore.Files/RELATIVE_PATH (API 29),
+        // while upstream Open Camera 1.57 itself supports Android 6+ (minSdk 23)
         minSdkVersion 29
-        targetSdkVersion 35
+        targetSdkVersion 36
         //compileSdkVersion 31 // needed to support appcompat:1.4.0 (which we need for emoji policy support, and not yet ready to target SDK 30)
 
         testApplicationId "io.github.isarrider.opencamera.jxl.test"
@@ -31,7 +35,8 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.txt'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.txt'
+            // Sign release builds only when CI provides a keystore (see android-ci.yml)
             if (System.getenv("KEYSTORE_PATH")) {
                 signingConfig signingConfigs.release
             }
@@ -59,14 +64,14 @@ dependencies {
     //implementation 'androidx.activity:activity:1.9.3' // needed for EdgeToEdge.enable(this)
 
     // appcompat version must be 1.4.0 or later to satisfy emoji policy!
-    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.appcompat:appcompat:1.8.0'
 
     // needed to fix errors since upgrading to appcompat:1.7.0, see https://stackoverflow.com/questions/75263047/duplicate-class-in-kotlin-android
     implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.9.0"))
 
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
 
-    implementation 'androidx.exifinterface:exifinterface:1.4.1'
+    implementation 'androidx.exifinterface:exifinterface:1.4.2'
 
     testImplementation 'junit:junit:4.13.2'
 
