@@ -2499,7 +2499,27 @@ public class ImageSaver extends Thread {
                         (use_files_uri ? MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY) : MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)) :
                         MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
                 contentValues = new ContentValues();
-                String picName = storageUtils.createMediaFilename(StorageUtils.MEDIA_TYPE_IMAGE, filename_suffix, 0, "." + extension, request.current_date);
+                // JXL fork: the save folder is needed before the name, to check for existing files
+                String relative_path = null;
+                if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ) {
+                    relative_path = storageUtils.getSaveRelativeFolder();
+                    if( use_files_uri ) {
+                        // MediaStore.Files only allows non-media files under Download/ (or Documents/),
+                        // so map DCIM/<folder> and Pictures/<folder> to Download/<folder>
+                        if( relative_path.startsWith("DCIM/") ) {
+                            relative_path = "Download/" + relative_path.substring(5);
+                        }
+                        else if( relative_path.startsWith("Pictures/") ) {
+                            relative_path = "Download/" + relative_path.substring(9);
+                        }
+                        else if( !relative_path.startsWith("Download/") ) {
+                            relative_path = "Download/OpenCamera";
+                        }
+                    }
+                }
+                // JXL fork: unique name with "_001", "_002"... for several photos in the same second,
+                // instead of MediaStore's own "IMG_x (1).jpg" / "IMG_x.jxl (1)" renaming
+                String picName = storageUtils.createUniqueMediaStoreFilename(StorageUtils.MEDIA_TYPE_IMAGE, filename_suffix, "." + extension, request.current_date, relative_path);
                 if( MyDebug.LOG )
                     Log.d(TAG, "picName: " + picName);
                 // MediaColumns.* and Images.Media.* are the same column names; the JXL path uses the
@@ -2516,20 +2536,7 @@ public class ImageSaver extends Thread {
                     contentValues.put(MediaStore.Images.Media.MIME_TYPE, mime_type);
                 }
                 if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ) {
-                    String relative_path = storageUtils.getSaveRelativeFolder();
-                    if( use_files_uri ) {
-                        // MediaStore.Files only allows non-media files under Download/ (or Documents/),
-                        // so map DCIM/<folder> and Pictures/<folder> to Download/<folder>
-                        if( relative_path.startsWith("DCIM/") ) {
-                            relative_path = "Download/" + relative_path.substring(5);
-                        }
-                        else if( relative_path.startsWith("Pictures/") ) {
-                            relative_path = "Download/" + relative_path.substring(9);
-                        }
-                        else if( !relative_path.startsWith("Download/") ) {
-                            relative_path = "Download/OpenCamera";
-                        }
-                    }
+                    // relative_path was worked out above (incl. the Download/ mapping for JXL)
                     if( MyDebug.LOG )
                         Log.d(TAG, "relative_path: " + relative_path);
                     contentValues.put(use_files_uri ? MediaStore.MediaColumns.RELATIVE_PATH : MediaStore.Images.Media.RELATIVE_PATH, relative_path);
@@ -2999,7 +3006,9 @@ public class ImageSaver extends Thread {
                         MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY) :
                         MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
                 contentValues = new ContentValues();
-                String picName = storageUtils.createMediaFilename(StorageUtils.MEDIA_TYPE_IMAGE, filename_suffix, 0, ".dng", request.current_date);
+                // JXL fork: unique "_001" name instead of MediaStore's "IMG_x (1).dng", see createUniqueMediaStoreFilename()
+                String picName = storageUtils.createUniqueMediaStoreFilename(StorageUtils.MEDIA_TYPE_IMAGE, filename_suffix, ".dng", request.current_date,
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ? storageUtils.getSaveRelativeFolder() : null);
                 contentValues.put(MediaStore.Images.Media.DISPLAY_NAME, picName);
                 contentValues.put(MediaStore.Images.Media.MIME_TYPE, "image/dng");
                 if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ) {
