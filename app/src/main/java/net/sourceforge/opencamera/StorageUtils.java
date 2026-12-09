@@ -685,7 +685,10 @@ public class StorageUtils {
     String createMediaFilename(int type, String suffix, int count, String extension, Date current_date) {
         String index = "";
         if( count > 0 ) {
-            index = "_" + count; // try to find a unique filename
+            // try to find a unique filename
+            // JXL fork: zero-padded to 3 digits (IMG_20261208_221818_001.jxl instead of upstream's
+            // "_1"), so several photos taken within the same second sort correctly
+            index = String.format(Locale.US, "_%03d", count);
         }
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         boolean useZuluTime = sharedPreferences.getString(PreferenceKeys.SaveZuluTimePreferenceKey, "local").equals("zulu");
@@ -753,6 +756,74 @@ public class StorageUtils {
         }
     }
 
+    /** JXL fork: creates a filename for saving via MediaStore (scoped storage) that doesn't exist yet
+     *  in the given folder, adding "_001", "_002", ... if several photos are taken within the same
+     *  second (the same scheme createOutputMediaFile() uses for direct file access).
+     *
+     *  Why: upstream just inserts the plain name and lets MediaStore resolve clashes. MediaStore then
+     *  renames to "IMG_x (1).jpg", and for files whose extension it doesn't know for the MIME type
+     *  (our JXL files are inserted as application/octet-stream) it even appends after the extension:
+     *  "IMG_x.jxl (1)", which no viewer recognises as JXL any more.
+     *
+     *  Clashes are checked with a query on MediaStore.Files (which covers images and other files) for
+     *  the same RELATIVE_PATH and DISPLAY_NAME, including still pending (and trashed) rows on Android 11+.
+     *  Photos are saved one after another on the single ImageSaver thread, so there is no race
+     *  between two of our own saves.
+     *  @param relative_path The RELATIVE_PATH the file will be inserted with, e.g. "DCIM/OpenCamera".
+     */
+    String createUniqueMediaStoreFilename(int type, String suffix, String extension, Date current_date, String relative_path) {
+        String name = createMediaFilename(type, suffix, 0, extension, current_date);
+        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || relative_path == null ) {
+            return name; // RELATIVE_PATH doesn't exist before Android 10, keep upstream behaviour
+        }
+        // MediaStore stores RELATIVE_PATH with a trailing slash
+        String rel = relative_path.endsWith("/") ? relative_path : relative_path + "/";
+        for(int count=0;count<1000;count++) {
+            name = createMediaFilename(type, suffix, count, extension, current_date);
+            if( !mediaStoreNameExists(rel, name) ) {
+                break;
+            }
+            if( MyDebug.LOG )
+                Log.d(TAG, "media store name already exists: " + rel + name);
+        }
+        return name;
+    }
+
+    /** JXL fork: whether a MediaStore row with this RELATIVE_PATH (with trailing slash) and DISPLAY_NAME exists.
+     *  On failure we return false, i.e. fall back to upstream behaviour (MediaStore renames on a clash).
+     */
+    private boolean mediaStoreNameExists(String relative_path, String display_name) {
+        Uri collection = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+        String[] projection = new String[]{MediaStore.MediaColumns._ID};
+        String selection = MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + "=?";
+        String[] selectionArgs = new String[]{relative_path, display_name};
+        Cursor cursor = null;
+        try {
+            if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ) {
+                // by default queries hide pending and trashed rows, but their names are still taken
+                android.os.Bundle queryArgs = new android.os.Bundle();
+                queryArgs.putString(ContentResolver.QUERY_ARG_SQL_SELECTION, selection);
+                queryArgs.putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, selectionArgs);
+                queryArgs.putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_INCLUDE);
+                queryArgs.putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, MediaStore.MATCH_INCLUDE);
+                cursor = context.getContentResolver().query(collection, projection, queryArgs, null);
+            }
+            else {
+                cursor = context.getContentResolver().query(collection, projection, selection, selectionArgs, null);
+            }
+            return cursor != null && cursor.getCount() > 0;
+        }
+        catch(Exception e) {
+            MyDebug.logStackTrace(TAG, "failed to query media store for existing name", e);
+            return false;
+        }
+        finally {
+            if( cursor != null ) {
+                cursor.close();
+            }
+        }
+    }
+
     // only valid if !isUsingSAF()
     @SuppressLint("SimpleDateFormat")
     File createOutputMediaFile(File mediaStorageDir, int type, String suffix, String extension, Date current_date) throws IOException {
@@ -760,7 +831,8 @@ public class StorageUtils {
 
         // Create a media file name
         File mediaFile = null;
-        for(int count=0;count<100;count++) {
+        // JXL fork: up to 999 (was 100), matching the 3-digit "_001" index of createMediaFilename()
+        for(int count=0;count<1000;count++) {
         	/*final boolean use_burst_folder = true;
         	if( use_burst_folder ) {
 				String burstFolderName = createMediaFilename(type, "", count, "", current_date);
