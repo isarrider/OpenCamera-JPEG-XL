@@ -69,21 +69,38 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
-      - name: Decode release keystore (if configured)
+      # A release must always be signed with the same release key: if a debug-signed APK were
+      # published instead, users who install it could not update in place to later properly
+      # signed releases (Android rejects updates signed with a different key). So the release
+      # job fails loudly if any of the 4 signing secrets is missing, instead of silently falling
+      # back to a debug build. Secrets: Settings -> Secrets and variables -> Actions.
+      - name: Check release signing secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          missing=""
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              missing="$missing $name"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Release signing secrets missing:$missing. Add them under Settings -> Secrets and variables -> Actions, then delete and re-push the tag."
+            exit 1
+          fi
+
+      - name: Decode release keystore
         id: keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 --decode > "${RUNNER_TEMP}/release.keystore"
-            echo "signed=true" >> "$GITHUB_OUTPUT"
-            echo "path=${RUNNER_TEMP}/release.keystore" >> "$GITHUB_OUTPUT"
-          else
-            echo "signed=false" >> "$GITHUB_OUTPUT"
-          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "${RUNNER_TEMP}/release.keystore"
+          echo "path=${RUNNER_TEMP}/release.keystore" >> "$GITHUB_OUTPUT"
 
       - name: Build signed Release APK
-        if: steps.keystore.outputs.signed == 'true'
         env:
           KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -91,18 +108,20 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew assembleRelease
 
-      - name: Build Debug APK (fallback when release keystore secrets are not set)
-        if: steps.keystore.outputs.signed != 'true'
-        run: ./gradlew assembleDebug
-
+      # Make sure the APK really is release-signed (catches e.g. a build.gradle change that drops
+      # the signingConfig, which would otherwise produce an unsigned "-release-unsigned.apk").
       - name: Prepare release assets & SHA256SUMS.txt
         run: |
+          set -euo pipefail
           mkdir -p release-assets
-          if [ "${{ steps.keystore.outputs.signed }}" = "true" ]; then
-            cp app/build/outputs/apk/release/*-release.apk release-assets/
-          else
-            cp app/build/outputs/apk/debug/*.apk release-assets/
+          apk=$(ls app/build/outputs/apk/release/*-release.apk 2>/dev/null | head -n 1 || true)
+          if [ -z "$apk" ]; then
+            echo "::error::No signed release APK found:"
+            ls -la app/build/outputs/apk/release/ || true
+            exit 1
           fi
+          # Descriptive asset name, e.g. OpenCamera-JXL-v1.57-jxl.1.apk (stable pattern for Obtainium)
+          cp "$apk" "release-assets/OpenCamera-JXL-${GITHUB_REF_NAME}.apk"
           (cd release-assets && sha256sum *.apk > SHA256SUMS.txt)
 
       - name: Publish Release
