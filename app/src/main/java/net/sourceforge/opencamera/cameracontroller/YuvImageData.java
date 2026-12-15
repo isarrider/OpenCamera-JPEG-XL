@@ -12,27 +12,56 @@ import java.nio.ByteBuffer;
  *  going through a lossy JPEG intermediate.
  */
 public class YuvImageData {
-    private static final byte[] MAGIC = new byte[] { 'O', 'C', 'Y', 'U', 'V', '1' };
-    // 6 (magic) + 4 (width) + 4 (height) + 4 (rotation) + 4 (iso) + 8 (exposureTimeNs) + 4 (aperture) + 4 (focalLength) = 38 bytes
-    private static final int HEADER_SIZE = 38;
+    // JXL fork: header version 2 ("OCYUV2") added the extra capture metadata fields for EXIF
+    // (white balance, flash, exposure mode/bias, zoom, focus distance, 35 mm focal length, lens facing).
+    // Packets only live in RAM between capture and saving, so no compatibility with v1 is needed.
+    private static final byte[] MAGIC = new byte[] { 'O', 'C', 'Y', 'U', 'V', '2' };
+    // 6 (magic) + 4 (width) + 4 (height) + 4 (rotation)
+    // + 4 (iso) + 8 (exposureTimeNs) + 4 (aperture) + 4 (focalLength)
+    // + 4 (awbMode) + 4 (flashState) + 4 (aeMode) + 4 (exposureBiasEv) + 4 (zoomRatio)
+    // + 4 (focusDistanceDiopters) + 4 (focalLength35mm) + 4 (lensFacing) = 74 bytes
+    private static final int HEADER_SIZE = 74;
+
+    /** Capture metadata stored in the packet header, used to build EXIF for YUV captures (which,
+     *  unlike JPEG captures, come without any EXIF from the camera). Unknown values: -1 for the
+     *  int/long fields and the positive-only float fields, Float.NaN for exposureBiasEv.
+     *  Values are taken from the Camera2 CaptureResult / CameraCharacteristics in CameraController2.
+     */
+    public static class Metadata {
+        public int iso = -1;
+        public long exposureTimeNs = -1L;
+        public float aperture = -1.0f;
+        public float focalLength = -1.0f; // mm, real (not 35 mm equivalent)
+        public int awbMode = -1; // CaptureResult.CONTROL_AWB_MODE
+        public int flashState = -1; // CaptureResult.FLASH_STATE
+        public int aeMode = -1; // CaptureResult.CONTROL_AE_MODE
+        public float exposureBiasEv = Float.NaN; // CONTROL_AE_EXPOSURE_COMPENSATION * CONTROL_AE_COMPENSATION_STEP
+        public float zoomRatio = -1.0f; // CaptureResult.CONTROL_ZOOM_RATIO (Android 11+)
+        public float focusDistanceDiopters = -1.0f; // CaptureResult.LENS_FOCUS_DISTANCE, 0 = infinity
+        public float focalLength35mm = -1.0f; // 35 mm equivalent, from the sensor's physical size
+        public int lensFacing = -1; // CameraCharacteristics.LENS_FACING
+    }
 
     public static class Header {
         public final int width;
         public final int height;
         public final int rotation;
+        public final Metadata meta;
+        // shortcuts kept for existing callers
         public final int iso;
         public final long exposureTimeNs;
         public final float aperture;
         public final float focalLength;
 
-        Header(int width, int height, int rotation, int iso, long exposureTimeNs, float aperture, float focalLength) {
+        Header(int width, int height, int rotation, Metadata meta) {
             this.width = width;
             this.height = height;
             this.rotation = rotation;
-            this.iso = iso;
-            this.exposureTimeNs = exposureTimeNs;
-            this.aperture = aperture;
-            this.focalLength = focalLength;
+            this.meta = meta;
+            this.iso = meta.iso;
+            this.exposureTimeNs = meta.exposureTimeNs;
+            this.aperture = meta.aperture;
+            this.focalLength = meta.focalLength;
         }
     }
 
@@ -52,21 +81,32 @@ public class YuvImageData {
         if( !isYuvPacket(data) ) {
             return null;
         }
+        // field order must match pack()
         ByteBuffer buf = ByteBuffer.wrap(data, MAGIC.length, HEADER_SIZE - MAGIC.length);
         int width = buf.getInt();
         int height = buf.getInt();
         int rotation = buf.getInt();
-        int iso = buf.getInt();
-        long exposureTimeNs = buf.getLong();
-        float aperture = buf.getFloat();
-        float focalLength = buf.getFloat();
-        return new Header(width, height, rotation, iso, exposureTimeNs, aperture, focalLength);
+        Metadata meta = new Metadata();
+        meta.iso = buf.getInt();
+        meta.exposureTimeNs = buf.getLong();
+        meta.aperture = buf.getFloat();
+        meta.focalLength = buf.getFloat();
+        meta.awbMode = buf.getInt();
+        meta.flashState = buf.getInt();
+        meta.aeMode = buf.getInt();
+        meta.exposureBiasEv = buf.getFloat();
+        meta.zoomRatio = buf.getFloat();
+        meta.focusDistanceDiopters = buf.getFloat();
+        meta.focalLength35mm = buf.getFloat();
+        meta.lensFacing = buf.getInt();
+        return new Header(width, height, rotation, meta);
     }
 
-    /** Packs a Camera2 YUV_420_888 Image into a tightly packed planar YUV420 byte[] packet.
+    /** Packs a Camera2 YUV_420_888 Image into a tightly packed planar YUV420 byte[] packet
+     *  (header followed by the Y, U and V planes without row padding).
      */
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    public static byte[] pack(Image image, int rotation, int iso, long exposureTimeNs, float aperture, float focalLength) {
+    public static byte[] pack(Image image, int rotation, Metadata meta) {
         int width = image.getWidth();
         int height = image.getHeight();
         int ySize = width * height;
@@ -76,14 +116,23 @@ public class YuvImageData {
 
         byte[] out = new byte[HEADER_SIZE + ySize + uvSize + uvSize];
         System.arraycopy(MAGIC, 0, out, 0, MAGIC.length);
+        // field order must match parseHeader()
         ByteBuffer headerBuf = ByteBuffer.wrap(out, MAGIC.length, HEADER_SIZE - MAGIC.length);
         headerBuf.putInt(width);
         headerBuf.putInt(height);
         headerBuf.putInt(rotation);
-        headerBuf.putInt(iso);
-        headerBuf.putLong(exposureTimeNs);
-        headerBuf.putFloat(aperture);
-        headerBuf.putFloat(focalLength);
+        headerBuf.putInt(meta.iso);
+        headerBuf.putLong(meta.exposureTimeNs);
+        headerBuf.putFloat(meta.aperture);
+        headerBuf.putFloat(meta.focalLength);
+        headerBuf.putInt(meta.awbMode);
+        headerBuf.putInt(meta.flashState);
+        headerBuf.putInt(meta.aeMode);
+        headerBuf.putFloat(meta.exposureBiasEv);
+        headerBuf.putFloat(meta.zoomRatio);
+        headerBuf.putFloat(meta.focusDistanceDiopters);
+        headerBuf.putFloat(meta.focalLength35mm);
+        headerBuf.putInt(meta.lensFacing);
 
         Image.Plane[] planes = image.getPlanes();
         copyPlane(planes[0], width, height, out, HEADER_SIZE);

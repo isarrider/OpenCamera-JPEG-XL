@@ -335,6 +335,13 @@ public class CameraController2 extends CameraController {
     private float capture_result_focus_distance;
     private boolean capture_result_has_aperture;
     private float capture_result_aperture;
+    // JXL fork: further capture result values for the EXIF of YUV captures (see YuvImageData.Metadata);
+    // null if the latest capture result didn't contain them
+    private Integer capture_result_awb_mode;
+    private Integer capture_result_flash_state;
+    private Integer capture_result_ae_mode;
+    private Integer capture_result_ae_exposure_compensation;
+    private Float capture_result_zoom_ratio;
     /*private boolean capture_result_has_focus_distance;
     private float capture_result_focus_distance_min;
     private float capture_result_focus_distance_max;*/
@@ -357,6 +364,11 @@ public class CameraController2 extends CameraController {
         capture_result_has_frame_duration = false;
         capture_result_has_focus_distance = false;
         capture_result_has_aperture = false;
+        capture_result_awb_mode = null;
+        capture_result_flash_state = null;
+        capture_result_ae_mode = null;
+        capture_result_ae_exposure_compensation = null;
+        capture_result_zoom_ratio = null;
     }
 
     /* Callback to be called when we receive a capture with tag RUN_POST_CAPTURE.
@@ -624,6 +636,58 @@ public class CameraController2 extends CameraController {
         }, 500);
     }
 
+    /** JXL fork: collects the capture metadata stored in YUV packets, from which ImageSaver builds
+     *  the EXIF of JXL photos taken via the YUV_420_888 path (the camera provides no EXIF there).
+     *  Uses the latest capture result values (as for ISO/exposure before) and the camera
+     *  characteristics. Any value that isn't available stays "unknown" (see Metadata).
+     */
+    private YuvImageData.Metadata getYuvMetadata() {
+        YuvImageData.Metadata meta = new YuvImageData.Metadata();
+        if( capture_result_has_iso )
+            meta.iso = capture_result_iso;
+        if( capture_result_has_exposure_time )
+            meta.exposureTimeNs = capture_result_exposure_time;
+        if( capture_result_has_aperture )
+            meta.aperture = capture_result_aperture;
+        if( capture_result_has_focus_distance )
+            meta.focusDistanceDiopters = capture_result_focus_distance;
+        if( capture_result_awb_mode != null )
+            meta.awbMode = capture_result_awb_mode;
+        if( capture_result_flash_state != null )
+            meta.flashState = capture_result_flash_state;
+        if( capture_result_ae_mode != null )
+            meta.aeMode = capture_result_ae_mode;
+        if( capture_result_zoom_ratio != null )
+            meta.zoomRatio = capture_result_zoom_ratio;
+        if( characteristics != null ) {
+            float [] focalLengths = characteristics.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS);
+            if( focalLengths != null && focalLengths.length > 0 ) {
+                meta.focalLength = focalLengths[0];
+                // 35 mm equivalent: scale by the ratio of the 35 mm film diagonal (43.27 mm) to the
+                // sensor diagonal; a zoom ratio (if known) crops the image further
+                android.util.SizeF physical_size = characteristics.get(CameraCharacteristics.SENSOR_INFO_PHYSICAL_SIZE);
+                if( physical_size != null && physical_size.getWidth() > 0 && physical_size.getHeight() > 0 ) {
+                    double sensor_diagonal = Math.hypot(physical_size.getWidth(), physical_size.getHeight());
+                    double equivalent = meta.focalLength * 43.27 / sensor_diagonal;
+                    if( meta.zoomRatio > 0.0f ) {
+                        equivalent *= meta.zoomRatio;
+                    }
+                    meta.focalLength35mm = (float)equivalent;
+                }
+            }
+            Integer facing = characteristics.get(CameraCharacteristics.LENS_FACING);
+            if( facing != null )
+                meta.lensFacing = facing;
+            if( capture_result_ae_exposure_compensation != null ) {
+                android.util.Rational step = characteristics.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_STEP);
+                if( step != null && step.getDenominator() != 0 ) {
+                    meta.exposureBiasEv = capture_result_ae_exposure_compensation * step.floatValue();
+                }
+            }
+        }
+        return meta;
+    }
+
     private class OnImageAvailableListener implements ImageReader.OnImageAvailableListener {
         private boolean skip_next_image = false; // whether to ignore the next image (used for dummy_capture_hack)
 
@@ -664,17 +728,7 @@ public class CameraController2 extends CameraController {
                 Log.d(TAG, "image timestamp: " + image.getTimestamp() + ", format: " + image.getFormat());
             byte [] bytes;
             if( image.getFormat() == ImageFormat.YUV_420_888 ) {
-                int iso = capture_result_has_iso ? capture_result_iso : -1;
-                long exposureTimeNs = capture_result_has_exposure_time ? capture_result_exposure_time : -1L;
-                float aperture = capture_result_has_aperture ? capture_result_aperture : -1.0f;
-                float focalLength = -1.0f;
-                if( characteristics != null ) {
-                    float [] focalLengths = characteristics.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS);
-                    if( focalLengths != null && focalLengths.length > 0 ) {
-                        focalLength = focalLengths[0];
-                    }
-                }
-                bytes = YuvImageData.pack(image, camera_settings.rotation, iso, exposureTimeNs, aperture, focalLength);
+                bytes = YuvImageData.pack(image, camera_settings.rotation, getYuvMetadata());
                 if( MyDebug.LOG )
                     Log.d(TAG, "packed YUV_420_888 image: " + bytes.length + " bytes, rotation: " + camera_settings.rotation);
             }
@@ -8638,6 +8692,16 @@ public class CameraController2 extends CameraController {
             }
             else {
                 capture_result_has_aperture = false;
+            }
+            // JXL fork: remember the values needed for the EXIF of YUV captures. These describe the
+            // modes/state the camera actually used, so they are recorded regardless of
+            // modified_from_camera_settings.
+            capture_result_awb_mode = result.get(CaptureResult.CONTROL_AWB_MODE);
+            capture_result_flash_state = result.get(CaptureResult.FLASH_STATE);
+            capture_result_ae_mode = result.get(CaptureResult.CONTROL_AE_MODE);
+            capture_result_ae_exposure_compensation = result.get(CaptureResult.CONTROL_AE_EXPOSURE_COMPENSATION);
+            if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ) {
+                capture_result_zoom_ratio = result.get(CaptureResult.CONTROL_ZOOM_RATIO);
             }
             {
                 RggbChannelVector vector = result.get(CaptureResult.COLOR_CORRECTION_GAINS);
