@@ -114,6 +114,13 @@ public class SensorResolutionInfo {
             if( hires != null && hires.length > 0 ) {
                 sb.append(indent).append("Default JPEG [no burst]: ").append(formatSizes(hires));
             }
+            // YUV_420_888 is what JXL photos are encoded from (no JPEG in between), so its largest
+            // size decides the maximum resolution of those photos
+            sb.append(indent).append("Default YUV: ").append(formatSizes(configs.getOutputSizes(ImageFormat.YUV_420_888)));
+            Size [] hires_yuv = configs.getHighResolutionOutputSizes(ImageFormat.YUV_420_888);
+            if( hires_yuv != null && hires_yuv.length > 0 ) {
+                sb.append(indent).append("Default YUV [no burst]: ").append(formatSizes(hires_yuv));
+            }
         }
 
         // Max-resolution map: only filled if the sensor offers SENSOR_PIXEL_MODE_MAXIMUM_RESOLUTION
