@@ -1056,12 +1056,20 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         // ImageSavingService is running, it keeps the process alive, so don't wait: the ImageSaver
         // thread finishes the queue in the background (ImageSaver.onDestroy(), called below via
         // applicationInterface.onDestroy(), only ends the thread after all queued photos are saved).
-        if( ImageSavingService.isActive() && applicationInterface.getImageSaver() != null && applicationInterface.getImageSaver().getNImagesToSave() > 0 ) {
+        if( ImageSavingService.isActive() && applicationInterface != null && applicationInterface.getImageSaver() != null && applicationInterface.getImageSaver().getNImagesToSave() > 0 ) {
             if( MyDebug.LOG )
                 Log.d(TAG, "onDestroy: not waiting, " + applicationInterface.getImageSaver().getNImagesToSave() + " images still saved in background");
         }
         else {
             waitUntilImageQueueEmpty();
+        }
+
+        // JXL fork: stop the "saving" pulse of the gallery button; photos may still be saved in the
+        // background after this (see above), and savingImage() ignores calls once we're destroyed
+        if( gallery_save_anim != null ) {
+            gallery_save_anim.cancel();
+            gallery_save_anim.removeAllUpdateListeners();
+            gallery_save_anim = null;
         }
 
         preview.onDestroy();
@@ -4362,6 +4370,11 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 
         this.runOnUiThread(new Runnable() {
             public void run() {
+                if( isDestroyed() ) {
+                    // JXL fork: photos still being saved in the background after leaving with Back;
+                    // the UI is gone, so don't start the (infinite) gallery button animation
+                    return;
+                }
                 final ImageButton galleryButton = findViewById(R.id.gallery);
                 if( started ) {
                     //galleryButton.setColorFilter(0x80ffffff, PorterDuff.Mode.MULTIPLY);
@@ -4372,6 +4385,9 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                         gallery_save_anim.setRepeatMode(ValueAnimator.REVERSE);
                         gallery_save_anim.setDuration(500);
                     }
+                    // JXL fork: only one listener - upstream added a new one for every saved photo,
+                    // so they piled up on the shared animator
+                    gallery_save_anim.removeAllUpdateListeners();
                     gallery_save_anim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
                         @Override
                         public void onAnimationUpdate(@NonNull ValueAnimator animation) {
