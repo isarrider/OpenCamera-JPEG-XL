@@ -75,6 +75,39 @@ public class ImageSavingService extends Service {
      *  UI thread (update() is only called from MainActivity.imageQueueChanged()). */
     private static boolean started;
 
+    /** Number of photos still to save, per ImageSaver (keyed by identity). Usually there is only one,
+     *  but when leaving with Back while photos are still being saved, the old activity's ImageSaver
+     *  keeps working after onDestroy(); if the app is opened again, a new activity with a new
+     *  ImageSaver exists at the same time. The service must run until all of them are done, and
+     *  must not be stopped by the new (empty) one. Only accessed from the UI thread.
+     */
+    private static final java.util.Map<Object, Integer> counts = new java.util.IdentityHashMap<>();
+
+    /** Whether the service is (being) started, i.e. saving is currently protected. UI thread only. */
+    static boolean isActive() {
+        return started;
+    }
+
+    /** Updates the number of photos still to save for one ImageSaver (owner), and starts, updates or
+     *  stops the service for the total over all ImageSavers. Must be called on the UI thread.
+     *  @param owner The ImageSaver the count belongs to.
+     *  @param n_images Number of photos it still has to save; 0 when it is done.
+     */
+    static void update(Context context, Object owner, int n_images) {
+        if( n_images > 0 ) {
+            counts.put(owner, n_images);
+        }
+        else {
+            counts.remove(owner);
+        }
+        int total = 0;
+        for(int n : counts.values()) {
+            total += n;
+        }
+        // use the application context: the calling activity may already be destroyed
+        update(context.getApplicationContext(), total);
+    }
+
     private PowerManager.WakeLock wakeLock;
     /** Whether startForeground() succeeded in this service instance. */
     private boolean in_foreground;
@@ -83,7 +116,7 @@ public class ImageSavingService extends Service {
      *  Must be called on the UI thread.
      *  @param n_images Number of photos still queued or being processed; 0 stops the service.
      */
-    static void update(Context context, int n_images) {
+    private static void update(Context context, int n_images) {
         if( MyDebug.LOG )
             Log.d(TAG, "update: " + n_images + " started: " + started);
         if( n_images <= 0 ) {
