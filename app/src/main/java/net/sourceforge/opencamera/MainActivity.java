@@ -1051,7 +1051,18 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         // we don't do this in onPause or onStop, due to risk of ANRs
         // note that even if we did call this earlier in onPause or onStop, we'd still want to wait again here: as it can happen
         // that a new image appears after onPause/onStop is called, in which case we want to wait until images are saved,
-        waitUntilImageQueueEmpty();
+        // JXL fork: waiting blocks the UI thread, which with slow JXL/AVIF encodes can take long enough to
+        // freeze the app or cause an "app not responding" dialog when leaving with Back. If
+        // ImageSavingService is running, it keeps the process alive, so don't wait: the ImageSaver
+        // thread finishes the queue in the background (ImageSaver.onDestroy(), called below via
+        // applicationInterface.onDestroy(), only ends the thread after all queued photos are saved).
+        if( ImageSavingService.isActive() && applicationInterface.getImageSaver() != null && applicationInterface.getImageSaver().getNImagesToSave() > 0 ) {
+            if( MyDebug.LOG )
+                Log.d(TAG, "onDestroy: not waiting, " + applicationInterface.getImageSaver().getNImagesToSave() + " images still saved in background");
+        }
+        else {
+            waitUntilImageQueueEmpty();
+        }
 
         preview.onDestroy();
         if( applicationInterface != null ) {
@@ -4384,6 +4395,15 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
     void imageQueueChanged() {
         if( MyDebug.LOG )
             Log.d(TAG, "imageQueueChanged");
+        if( isDestroyed() ) {
+            // JXL fork: the activity was closed while photos were still being saved (onDestroy() no
+            // longer waits for that when ImageSavingService protects the saving, see onDestroy()).
+            // Only keep the service in sync; camera and UI are gone, so don't touch them.
+            if( MyDebug.LOG )
+                Log.d(TAG, "imageQueueChanged after onDestroy, saving continues in background");
+            updateImageSavingService();
+            return;
+        }
         applicationInterface.getDrawPreview().setImageQueueFull( !applicationInterface.canTakeNewPhoto() );
 
         // JXL fork: start/update/stop the foreground service that keeps saving alive in the background
@@ -4431,10 +4451,13 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
         boolean enabled = sharedPreferences.getBoolean(PreferenceKeys.BackgroundSavingPreferenceKey, true);
         if( !enabled || n_images_to_save <= 0 ) {
-            ImageSavingService.update(this, 0);
+            ImageSavingService.update(this, imageSaver, 0);
             return;
         }
-        ImageSavingService.update(this, Math.max(1, imageSaver.getNRealImagesToSave()));
+        ImageSavingService.update(this, imageSaver, Math.max(1, imageSaver.getNRealImagesToSave()));
+        if( isDestroyed() ) {
+            return; // can't ask for permissions from a destroyed activity
+        }
 
         if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                 !sharedPreferences.getBoolean(PreferenceKeys.AskedNotificationPermissionPreferenceKey, false) &&
