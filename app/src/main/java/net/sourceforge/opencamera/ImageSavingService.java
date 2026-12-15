@@ -39,7 +39,8 @@ import androidx.annotation.Nullable;
  *      This always happens while the activity is visible (a photo was just taken), which is
  *      required, as Android 12+ forbids starting foreground services from the background;</li>
  *  <li>queue size changes -> update(context, n) sends the new count, the notification text is updated;</li>
- *  <li>queue empty -> update(context, 0) stops the service, releasing the wake lock.</li>
+ *  <li>queue empty -> update(context, 0) sends a stop request; onStartCommand() then stops the
+ *      service (calling startForeground() first if it hadn't yet, see update()), releasing the wake lock.</li>
  *  </ul>
  *
  *  Foreground service type (required since Android 14):
@@ -64,6 +65,8 @@ public class ImageSavingService extends Service {
     private static final int NOTIFICATION_ID = 4711;
     /** Intent extra carrying the number of photos still to be saved. */
     private static final String EXTRA_N_IMAGES = "n_images";
+    /** Intent extra asking the running service to stop itself, see update(). */
+    private static final String EXTRA_STOP = "stop";
     /** Safety limit for the wake lock, in case the service is somehow never stopped. Re-armed on every
      *  queue update, so it only fires if nothing happened for this long. */
     private static final long WAKE_LOCK_TIMEOUT_MS = 30 * 60 * 1000L;
@@ -73,6 +76,8 @@ public class ImageSavingService extends Service {
     private static boolean started;
 
     private PowerManager.WakeLock wakeLock;
+    /** Whether startForeground() succeeded in this service instance. */
+    private boolean in_foreground;
 
     /** Starts, updates or stops the service for the given number of photos still to save.
      *  Must be called on the UI thread.
@@ -84,7 +89,22 @@ public class ImageSavingService extends Service {
         if( n_images <= 0 ) {
             if( started ) {
                 started = false;
-                context.stopService(new Intent(context, ImageSavingService.class));
+                // Don't call stopService() here: if the queue empties very quickly (e.g. a fast JPEG
+                // save), the service may not have reached onStartCommand() yet. Stopping a service
+                // started with startForegroundService() before it called startForeground() crashes
+                // the app on some Android versions ("did not then call startForeground()").
+                // Instead the stop request goes through onStartCommand() like every update, which
+                // always calls startForeground() first if needed and then stops the service.
+                Intent intent = new Intent(context, ImageSavingService.class);
+                intent.putExtra(EXTRA_STOP, true);
+                try {
+                    context.startService(intent);
+                }
+                catch(IllegalStateException | SecurityException e) {
+                    // shouldn't happen while the service runs in the foreground; fall back to stopService()
+                    MyDebug.logStackTrace(TAG, "failed to send stop request, stopping directly", e);
+                    context.stopService(new Intent(context, ImageSavingService.class));
+                }
             }
             return;
         }
@@ -125,27 +145,30 @@ public class ImageSavingService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        boolean stop = intent != null && intent.getBooleanExtra(EXTRA_STOP, false);
         int n_images = intent != null ? intent.getIntExtra(EXTRA_N_IMAGES, 1) : 1;
         if( MyDebug.LOG )
-            Log.d(TAG, "onStartCommand: " + n_images);
+            Log.d(TAG, "onStartCommand: " + n_images + " stop: " + stop + " startId: " + startId);
+
+        if( stop ) {
+            if( !in_foreground ) {
+                // started with startForegroundService() but stopped before the first command was
+                // handled: the startForeground() contract must still be fulfilled before stopping
+                tryStartForeground(1);
+            }
+            // only stops if no newer start request (e.g. a new photo) has arrived in the meantime;
+            // otherwise that newer request keeps the service running
+            if( stopSelfResult(startId) ) {
+                if( MyDebug.LOG )
+                    Log.d(TAG, "stopping");
+            }
+            return START_NOT_STICKY;
+        }
 
         // startForeground() must be called within a few seconds of startForegroundService(); calling
         // it again on every update is allowed and simply replaces the notification
-        Notification notification = buildNotification(n_images);
-        try {
-            if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM ) {
-                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING);
-            }
-            else if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ) {
-                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
-            }
-            else {
-                startForeground(NOTIFICATION_ID, notification);
-            }
-        }
-        catch(IllegalStateException | SecurityException e) {
+        if( !tryStartForeground(n_images) ) {
             // e.g. the media processing time limit is used up; give up the protection, saving continues anyway
-            MyDebug.logStackTrace(TAG, "startForeground failed", e);
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -165,6 +188,31 @@ public class ImageSavingService extends Service {
     public void onTimeout(int startId, int fgsType) {
         Log.w(TAG, "onTimeout: foreground service time limit reached");
         stopSelf();
+    }
+
+    /** Calls startForeground() with the notification for n_images, using the right foreground
+     *  service type for the Android version. Calling it again just replaces the notification.
+     *  @return Whether it succeeded.
+     */
+    private boolean tryStartForeground(int n_images) {
+        Notification notification = buildNotification(n_images);
+        try {
+            if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM ) {
+                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING);
+            }
+            else if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ) {
+                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+            }
+            else {
+                startForeground(NOTIFICATION_ID, notification);
+            }
+            in_foreground = true;
+            return true;
+        }
+        catch(IllegalStateException | SecurityException e) {
+            MyDebug.logStackTrace(TAG, "startForeground failed", e);
+            return false;
+        }
     }
 
     @Override
