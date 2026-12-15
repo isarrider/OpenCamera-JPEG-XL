@@ -2153,7 +2153,9 @@ public class ImageSaver extends Thread {
             exif.setAttribute(ExifInterface.TAG_PIXEL_X_DIMENSION, w);
             exif.setAttribute(ExifInterface.TAG_PIXEL_Y_DIMENSION, h);
         }
-        if( request.current_date != null ) {
+        // Datetime tags count as device EXIF: like ExifHandler does for JPEG captures, only write them
+        // if "Remove device EXIF" is off or set to keep the date/time
+        if( request.current_date != null && (request.remove_device_exif == Request.RemoveDeviceExif.OFF || request.remove_device_exif == Request.RemoveDeviceExif.KEEP_DATETIME) ) {
             String dateStr = new SimpleDateFormat("yyyy:MM:dd HH:mm:ss", Locale.US).format(request.current_date);
             exif.setAttribute(ExifInterface.TAG_DATETIME, dateStr);
             exif.setAttribute(ExifInterface.TAG_DATETIME_ORIGINAL, dateStr);

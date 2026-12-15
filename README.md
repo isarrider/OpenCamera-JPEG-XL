@@ -64,7 +64,8 @@ A fork of [OpenCamera](https://sourceforge.net/projects/opencamera/) (forked fro
 
 | Format | EXIF & GPS | Implementation |
 | :--- | :--- | :--- |
-| **JPEG XL (JXL)** | ✅ Full | Captures Camera2 metadata (ISO, exposure time, aperture, focal length, timestamp, GPS, orientation normalized) and streams an ISO BMFF `Exif` box alongside `jxlc`. |
+| **JPEG XL (JXL) from JPEG capture** | ✅ Full | Camera EXIF copied via `ExifHandler.setExifFromData()` (respects *Remove device EXIF*), orientation normalized, streamed as an ISO BMFF `Exif` box alongside `jxlc`. |
+| **JPEG XL (JXL) from YUV capture** | 🟡 Reduced | Raw YUV frames carry no EXIF, so it is rebuilt from the Camera2 capture result: date/time, make/model, ISO, exposure time, aperture, focal length, plus GPS/direction/custom tags via `ExifHandler.updateExif()`. Missing e.g. white balance, flash, lens model, exposure/metering mode. *Remove device EXIF* is respected (On removes make/model and date/time; *keep date/time* keeps only the latter). |
 | **HEIC** | ✅ Full | Extracts & normalizes EXIF and injects it via `androidx.heifwriter.HeifWriter.addExifData()` with safe cleanup and a 10s stop timeout. |
 | **AVIF (Android 14+ w/ HW AV1)** | ✅ Full | Uses `androidx.heifwriter.AvifWriter` with `addExifData()`. |
 | **AVIF (Software fallback)** | ❌ Lost | Devices without a hardware AV1 encoder (e.g., Pixel 5) catch `IllegalArgumentException` from `AvifWriter` and fall back to `avif-coder`, which does not yet support EXIF injection. |
