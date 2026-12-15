@@ -527,6 +527,11 @@ public class MyPreferenceFragment extends PreferenceFragment implements OnShared
                         about_string.append(sharedPreferences.getBoolean(PreferenceKeys.AutoStabilisePreferenceKey, false));
                         about_string.append("\nFace detection?: ");
                         about_string.append(getString(supports_face_detection ? R.string.about_available : R.string.about_not_available));
+                        // JXL fork: what each camera (incl. physical cameras) advertises for full sensor
+                        // resolution (e.g. 50 MP instead of binned 12.5 MP), see SensorResolutionInfo
+                        about_string.append(net.sourceforge.opencamera.cameracontroller.SensorResolutionInfo.getReport(getActivity()));
+                        about_string.append("\n");
+
                         about_string.append("\nRAW?: ");
                         about_string.append(getString(supports_raw ? R.string.about_available : R.string.about_not_available));
                         about_string.append("\nHDR?: ");
