@@ -74,7 +74,16 @@ A fork of [OpenCamera](https://sourceforge.net/projects/opencamera/) (forked fro
 
 ## Building & Releases
 
-GitHub Actions (`.github/workflows/android-ci.yml`) builds and tests the debug APK on every push/PR to `main`, and automatically publishes a GitHub Release with APKs attached when a `v*` tag is pushed.
+GitHub Actions (`.github/workflows/android-ci.yml`) builds and tests the debug APK on every push/PR to `main` (and on manual dispatch for any branch), and publishes a GitHub Release when a `v*` tag is pushed.
+
+### Releases
+
+| Step | Details |
+| :--- | :--- |
+| Signing secrets | `KEYSTORE_BASE64` (base64 of the keystore file), `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` under *Settings → Secrets and variables → Actions*. The release job **fails** if any is missing — it never publishes a debug-signed APK, since users of such a build couldn't update in place to properly signed releases. |
+| Tag | `v<Open Camera version>-jxl.<n>`, e.g. `git tag v1.57-jxl.1 && git push origin v1.57-jxl.1` |
+| Assets | `OpenCamera-JXL-<tag>.apk` (release-signed) and `SHA256SUMS.txt`; the stable name pattern works with Obtainium |
+| Failed release | Fix the secrets, then delete and re-push the tag |
 
 ```bash
 ./gradlew assembleDebug
