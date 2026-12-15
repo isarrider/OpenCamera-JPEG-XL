@@ -40,7 +40,8 @@ A fork of [OpenCamera](https://sourceforge.net/projects/opencamera/) (forked fro
 > | :--- | :--- |
 > | Screen locked / app in background | 🟢 Process kept alive; a partial wake lock keeps the CPU running so encoding continues with the screen off |
 > | App swiped away in Recent apps | 🟢 Process kept alive by the running foreground service until the queue is empty |
-> | Leaving with Back | 🟡 Upstream Open Camera behaviour: `onDestroy()` waits until all photos are saved |
+> | App reopened while still saving | 🟢 The service counts photos per saver, so it keeps running until the old and the new activity's photos are all saved |
+> | Leaving with Back | 🟢 The app closes immediately; while the service is running, the remaining photos are saved in the background (upstream Open Camera blocks in `onDestroy()` until all photos are saved, which with slow JXL encodes can freeze the app). Without the service (setting off), upstream behaviour |
 > | Notification permission declined (Android 13+) | 🟡 Service still runs, notification hidden (asked only once) |
 > | Android 15+ media processing limit (6 h / 24 h) reached | 🟡 Service stops, saving continues unprotected |
 >
