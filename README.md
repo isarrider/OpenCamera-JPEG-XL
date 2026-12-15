@@ -29,6 +29,10 @@ A fork of [OpenCamera](https://sourceforge.net/projects/opencamera/) (forked fro
 > **File names:** several photos taken within the same second are named `IMG_20261208_221818.jxl`, `IMG_20261208_221818_001.jxl`, `IMG_20261208_221818_002.jxl`, … (3-digit index, also for JPEG/HEIC/AVIF/DNG). Upstream Open Camera leaves name clashes to MediaStore, which produces `IMG_x (1).jpg`, and for JXL (stored as a generic file) even `IMG_x.jxl (1)`. Videos and saving via the Storage Access Framework still use the system's own renaming.
 
 > **Full sensor resolution (debug):** Settings → About shows a *Full sensor resolution* section per camera (including the physical cameras behind a logical multi-camera): pixel array size, whether `ULTRA_HIGH_RESOLUTION_SENSOR` is advertised, the largest default JPEG sizes and the sizes of the maximum-resolution stream map. Open Camera only uses the default map, so binning sensors (e.g. Pixel 8 Pro: 50 MP sensor, 12.5 MP output) don't offer their full resolution; this section shows whether a phone would allow adding it.
+>
+> | Device (Android) | Result |
+> | :--- | :--- |
+> | Pixel 8 Pro (API 37) | 🔴 Not possible for third-party apps. The sensors report a 50.1 MP (main), 48.0 MP (ultrawide) and 48.8 MP (tele) max-res pixel array, but `ULTRA_HIGH_RESOLUTION_SENSOR` is **no** on every logical and physical camera, and the max-res stream map contains no JPEG or RAW sizes and YUV only up to 1920x1080. Full resolution is only available to Google's own Pixel Camera app. Photos stay at 12.5 MP (main) |
 
 > **Background saving:** queued photos only live in RAM, so the app must not be killed before they are saved. While at least one photo is pending, `ImageSavingService` runs as a **foreground service** with a "Saving n photos…" notification (Settings → Photo settings → *Keep saving in background*, on by default):
 >
