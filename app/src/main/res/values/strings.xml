@@ -119,7 +119,7 @@
     <string name="preference_save_video_prefix_summary">The prefix to use for the save filenames for videos</string>
     <string name="preference_save_zulu_time">Time format for filename</string>
     <string name="preference_save_include_milliseconds">Use milliseconds in filename</string>
-    <string name="preference_save_include_milliseconds_summary">If enabled, filenames will include milliseconds</string>
+    <string name="preference_save_include_milliseconds_summary">If enabled, filenames will include milliseconds, e.g. IMG_20261208_221818_123.jpg, so several photos within one second get unique, correctly sorted names</string>
     <string name="preference_show_when_locked">Show camera when locked</string>
     <string name="preference_show_when_locked_summary">If enabled, Open Camera will still show above any lockscreen (you\'ll still have to unlock to access Settings, Gallery etc)</string>
     <string name="preference_startup_focus">Perform auto-focus on startup</string>
