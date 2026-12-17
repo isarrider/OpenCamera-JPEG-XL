@@ -686,16 +686,22 @@ public class StorageUtils {
         String index = "";
         if( count > 0 ) {
             // try to find a unique filename
-            // JXL fork: zero-padded to 3 digits (IMG_20261208_221818_001.jxl instead of upstream's
-            // "_1"), so several photos taken within the same second sort correctly
+            // JXL fork: zero-padded to 3 digits ("_001" instead of upstream's "_1"). With milliseconds
+            // in the name (default) this is only needed if two files fall in the same millisecond.
             index = String.format(Locale.US, "_%03d", count);
         }
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         boolean useZuluTime = sharedPreferences.getString(PreferenceKeys.SaveZuluTimePreferenceKey, "local").equals("zulu");
-        boolean includeMilliseconds = sharedPreferences.getBoolean(PreferenceKeys.SaveIncludeMillisecondsPreferenceKey, false);
+        // JXL fork: milliseconds are on by default, so every file name is unique and several photos
+        // within one second sort correctly (IMG_20261208_221818_123.jxl, IMG_20261208_221818_456.jxl).
+        // Without them, only the 2nd, 3rd... photo of a second got "_001", "_002", so the first one
+        // sorted out of order.
+        boolean includeMilliseconds = sharedPreferences.getBoolean(PreferenceKeys.SaveIncludeMillisecondsPreferenceKey, true);
         String dateFormatPattern = "yyyyMMdd_HHmmss";
         if(includeMilliseconds) {
-            dateFormatPattern += ".SSS";
+            // JXL fork: "_SSS" instead of upstream's ".SSS": "IMG_x.123.jxl" looks like a double
+            // file extension to some tools and file managers
+            dateFormatPattern += "_SSS";
         }
         String timeStamp;
         if( useZuluTime ) {
