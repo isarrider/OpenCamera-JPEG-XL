@@ -90,6 +90,12 @@ GitHub Actions (`.github/workflows/android-ci.yml`) builds and tests the debug A
 | Assets | `OpenCamera-JXL-<tag>.apk` (release-signed) and `SHA256SUMS.txt`; the stable name pattern works with Obtainium |
 | Failed release | Fix the secrets, then delete and re-push the tag |
 
+Release APKs are signed with this certificate (verify e.g. with AppVerifier, or `apksigner verify --print-certs`):
+
+```
+SHA-256: 8B:B9:F6:20:39:19:5A:8A:96:98:05:ED:4E:40:B0:E1:1E:A6:01:7C:34:B1:4F:01:63:89:83:12:9C:0B:60:28
+```
+
 ```bash
 ./gradlew assembleDebug
 ```
