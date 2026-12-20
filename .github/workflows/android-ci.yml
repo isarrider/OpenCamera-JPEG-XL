@@ -54,8 +54,11 @@ jobs:
       contents: write
 
     steps:
+      # Full history and tags, so the release notes can list the commits since the previous release
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -124,9 +127,31 @@ jobs:
           cp "$apk" "release-assets/OpenCamera-JXL-${GITHUB_REF_NAME}.apk"
           (cd release-assets && sha256sum *.apk > SHA256SUMS.txt)
 
+      # "What's new": the commit titles since the previous fork release (v<version>-jxl.<n>), one
+      # "- title" line each, without merge commits. The app's update check (update/UpdateReleases)
+      # shows the first lines of these in its "New version available" dialog.
+      - name: Release notes
+        run: |
+          set -euo pipefail
+          prev=$(git describe --tags --abbrev=0 --match 'v*-jxl.*' "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+          {
+            echo "## What's new"
+            echo
+            if [ -n "$prev" ]; then
+              git log --no-merges --format='- %s' "${prev}..${GITHUB_REF_NAME}"
+            else
+              git log --no-merges --format='- %s' -n 30 "${GITHUB_REF_NAME}"
+            fi
+            echo
+            echo "Install the APK over the current app (same signing key). The app shows a green dot on the Settings button when a new version is out (Settings → \"Check for updates\")."
+          } > release-notes.md
+          echo "Previous release: ${prev:-none}"
+          cat release-notes.md
+
       - name: Publish Release
         uses: softprops/action-gh-release@v2
         with:
+          body_path: release-notes.md
           generate_release_notes: true
           files: |
             release-assets/*.apk
