@@ -744,6 +744,22 @@
     <string name="preference_image_format_heic">HEIC</string>
 
     <string name="preference_jxl_effort">JPEG XL encoder effort</string>
+    <!-- JXL fork: update check (update/UpdateChecker) -->
+    <string name="update_check">Check for updates</string>
+    <string name="update_settings_button_with_update">Settings, new version available</string>
+    <string name="update_summary_installed">Installed: %1$s. Checks GitHub for new releases on app start, at most every 6 hours</string>
+    <string name="update_summary_available">Version %1$s available</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_failed">Couldn\'t check for updates (no connection to GitHub?)</string>
+    <string name="update_newest">You have the newest version (%1$s)</string>
+    <string name="update_title">New version available</string>
+    <string name="update_message">Version %1$s, published %2$s.\nInstalled: %3$s.</string>
+    <string name="update_whats_new">What\'s new:</string>
+    <string name="update_more">… and more (see the release page)</string>
+    <string name="update_download">Download</string>
+    <string name="update_later">Later</string>
+    <string name="update_skip">Skip this version</string>
+    <string name="update_no_browser">No browser found to open the download link</string>
     <!-- JXL fork: background saving (ImageSavingService) -->
     <string name="preference_background_saving">Keep saving in background</string>
     <string name="preference_background_saving_summary">While photos are still being processed, keep the app running when the screen is locked or the app is closed, so no photos are lost. Shows a \"Saving photos\" notification</string>

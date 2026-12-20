@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- JXL fork: icon of "Check for updates" in Settings while a newer release is available:
+     a 10dp green dot centred in 24dp, like the other preference icons' space. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="24dp" android:height="24dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
+        </shape>
+    </item>
+    <item android:gravity="center" android:width="10dp" android:height="10dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/update_dot" />
+        </shape>
+    </item>
+</layer-list>
