@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" >
+
+    <!-- JXL fork: update check, see update/UpdateChecker; summary and icon set in MyPreferenceFragment -->
+    <Preference
+        android:key="preference_check_updates"
+        android:title="@string/update_check"
+        android:persistent="false"
+        />
     
     <!--<PreferenceCategory
         android:key="preference_category_camera_effects"

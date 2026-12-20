@@ -1340,6 +1340,11 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 
         cancelImageSavingNotification();
 
+        // JXL fork: green dot on the Settings button right away for a release found earlier, then
+        // check again (silently, at most every 6 hours), see update/UpdateChecker
+        showUpdateDot();
+        net.sourceforge.opencamera.update.UpdateChecker.checkOnStart(this, this::showUpdateDot);
+
         // Set black window background; also needed if we hide the virtual buttons in immersive mode
         // Note that we do it here rather than customising the theme's android:windowBackground, so this doesn't affect other views - in particular, the MyPreferenceFragment settings
         getWindow().getDecorView().getRootView().setBackgroundColor(Color.BLACK);
@@ -2967,6 +2972,23 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 
     public void updateForSettings(boolean update_camera) {
         updateForSettings(update_camera, null);
+    }
+
+    /** JXL fork: shows the green "update available" dot on the Settings button while a newer release
+     *  is known (see update/UpdateChecker), none otherwise. Drawn as the button's foreground, so it
+     *  rotates together with the button.
+     */
+    public void showUpdateDot() {
+        if( isDestroyed() ) {
+            return;
+        }
+        View settingsButton = findViewById(R.id.settings);
+        if( settingsButton == null ) {
+            return;
+        }
+        boolean available = net.sourceforge.opencamera.update.UpdateChecker.availableRelease(this) != null;
+        settingsButton.setForeground(available ? ContextCompat.getDrawable(this, R.drawable.update_dot_badge) : null);
+        settingsButton.setContentDescription(getString(available ? R.string.update_settings_button_with_update : R.string.action_settings));
     }
 
     public void updateForSettings(boolean update_camera, String toast_message) {

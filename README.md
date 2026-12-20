@@ -88,6 +88,8 @@ GitHub Actions (`.github/workflows/android-ci.yml`) builds and tests the debug A
 | Signing secrets | `KEYSTORE_BASE64` (base64 of the keystore file), `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` under *Settings → Secrets and variables → Actions*. The release job **fails** if any is missing — it never publishes a debug-signed APK, since users of such a build couldn't update in place to properly signed releases. |
 | Tag | `v<Open Camera version>-jxl.<n>`, e.g. `git tag v1.57-jxl.1 && git push origin v1.57-jxl.1` |
 | Assets | `OpenCamera-JXL-<tag>.apk` (release-signed) and `SHA256SUMS.txt`; the stable name pattern works with Obtainium |
+| Release notes | Written by CI: "What's new" with the commit titles since the previous `v*-jxl.*` tag (one `- title` line each, no merge commits), followed by GitHub's compare link. The app's update check shows the first lines. A release published from a draft in the browser also works: CI fills in APK and notes |
+| Version | Bump `versionName` (`<Open Camera version>-jxl.<n>`) and `versionCode` in `AndroidManifest.xml` before tagging — the update check compares the tag's version with the installed `versionName` |
 | Failed release | Fix the secrets, then delete and re-push the tag |
 
 Release APKs are signed with this certificate (verify e.g. with AppVerifier, or `apksigner verify --print-certs`):
@@ -99,6 +101,24 @@ SHA-256: 8B:B9:F6:20:39:19:5A:8A:96:98:05:ED:4E:40:B0:E1:1E:A6:01:7C:34:B1:4F:01
 ```bash
 ./gradlew assembleDebug
 ```
+
+### Updates
+
+The app checks the [Releases page](https://github.com/isarrider/OpenCamera-JPEG-XL/releases) for a newer release on app start, at most every 6 hours, without interrupting. If there is one, a **green dot** appears on the Settings button on the camera screen and on **"Check for updates"** at the top of Settings, which then names the version ("Version 1.57-jxl.2 available"). The dot also shows after a restart without network, as the found release is remembered.
+
+Tapping "Check for updates" opens a dialog with the version, date and "What's new" (the release notes' commit titles). Without a dot, it checks right away and shows the dialog, or "You have the newest version (1.57-jxl.1)".
+
+| Button | Effect |
+| :--- | :--- |
+| **Download** | Opens the APK's link in the browser, which downloads it; tapping the download installs it over the app (same signing key). The dot stays until it's installed |
+| **Later** | Closes the dialog, the dot stays |
+| **Skip this version** | Removes the dot until a newer release is published; "Check for updates" still offers it |
+
+How it works (ported from the [isarrider/gpstest](https://github.com/isarrider/gpstest) fork's update check, adapted to tagged releases): the app asks GitHub's public REST API for the newest releases (no sign-in, one request, far below GitHub's limit of 60 per hour) and compares the version in the tag (`v1.57-jxl.2`) with the installed `versionName` — Open Camera version first, then the `-jxl.<n>` number. Drafts, pre-releases and releases without their APK are ignored. Nothing is downloaded or installed without a tap. Failures (no network) are silent on app start and shown as a short message from Settings. Code: `app/…/update/` (`UpdateReleases` for the rules, with unit tests in `UpdateReleasesTest`; `UpdateChecker` for the request and dialog).
+
+> **Network:** for this, the fork adds the `INTERNET` permission, which upstream Open Camera deliberately doesn't have. It is used only for this one request to `api.github.com` (sends nothing but the app version as User-Agent); the camera, photos and location are never sent anywhere. There is no setting to turn it off.
+
+The first release with the update check is installed by hand; `v1.57-jxl.1` doesn't have it yet.
 
 ---
 

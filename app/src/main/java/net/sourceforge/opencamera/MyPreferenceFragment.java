@@ -340,6 +340,33 @@ public class MyPreferenceFragment extends PreferenceFragment implements OnShared
         }*/
 
         {
+            // JXL fork: "Check for updates" at the top of Settings, see update/UpdateChecker
+            final Preference pref = findPreference("preference_check_updates");
+            if( pref != null ) {
+                updateCheckUpdatesPreference(pref);
+                pref.setOnPreferenceClickListener(new OnPreferenceClickListener() {
+                    @Override
+                    public boolean onPreferenceClick(Preference arg0) {
+                        if( MyDebug.LOG )
+                            Log.d(TAG, "user clicked check for updates");
+                        final MainActivity main_activity = (MainActivity)MyPreferenceFragment.this.getActivity();
+                        net.sourceforge.opencamera.update.UpdateChecker.openFromSettings(main_activity, new net.sourceforge.opencamera.update.UpdateChecker.Listener() {
+                            @Override
+                            public void onUpdateStateChanged() {
+                                // the found/skipped release changes the summary, icon and the dot on the Settings button
+                                if( isAdded() ) {
+                                    updateCheckUpdatesPreference(pref);
+                                }
+                                main_activity.showUpdateDot();
+                            }
+                        });
+                        return false;
+                    }
+                });
+            }
+        }
+
+        {
             final Preference pref = findPreference("preference_online_help");
             pref.setOnPreferenceClickListener(new OnPreferenceClickListener() {
                 @Override
@@ -944,6 +971,21 @@ public class MyPreferenceFragment extends PreferenceFragment implements OnShared
                 Log.d(TAG, "backgroundColor: " + r + " , " + g + " , " + b);
             }*/
             fragment.getView().setBackgroundColor(backgroundColor);
+        }
+    }
+
+    /** JXL fork: summary ("Installed: ..." or "Version ... available") and the green dot icon of
+     *  "Check for updates".
+     */
+    private void updateCheckUpdatesPreference(Preference pref) {
+        pref.setSummary(net.sourceforge.opencamera.update.UpdateChecker.settingsSummary(getActivity()));
+        boolean available = net.sourceforge.opencamera.update.UpdateChecker.availableRelease(getActivity()) != null;
+        if( available ) {
+            pref.setIcon(R.drawable.ic_update_dot);
+        }
+        else {
+            // setIcon(0) would look up resource 0 and throw
+            pref.setIcon((android.graphics.drawable.Drawable)null);
         }
     }
 

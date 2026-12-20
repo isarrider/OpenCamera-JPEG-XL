@@ -74,6 +74,8 @@ dependencies {
     implementation 'androidx.exifinterface:exifinterface:1.4.2'
 
     testImplementation 'junit:junit:4.13.2'
+    // JXL fork: real org.json for the update check unit tests (android.jar only has stubs)
+    testImplementation 'org.json:json:20240303'
 
     // JXL
     implementation 'io.github.awxkee:jxl-coder:2.6.1'
