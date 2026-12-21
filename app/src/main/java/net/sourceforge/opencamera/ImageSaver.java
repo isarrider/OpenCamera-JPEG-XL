@@ -2153,7 +2153,8 @@ public class ImageSaver extends Thread {
      *  <li>KEEP_DATETIME: only date/time (plus orientation and dimensions);</li>
      *  <li>ON: neither date/time nor any capture/device tag.</li>
      *  </ul>
-     *  Orientation and pixel dimensions are always written, as they describe the image itself.
+     *  Orientation, pixel dimensions, colour space and EXIF version are always written, as they
+     *  describe the image itself.
      *  Location, direction and custom tags are added afterwards by ExifHandler.updateExif(), which
      *  has its own settings for them. Metering mode isn't written: Camera2 has no such concept.
      */
@@ -2168,11 +2169,27 @@ public class ImageSaver extends Thread {
             exif.setAttribute(ExifInterface.TAG_PIXEL_X_DIMENSION, w);
             exif.setAttribute(ExifInterface.TAG_PIXEL_Y_DIMENSION, h);
         }
+        // EXIF 2.32 (OffsetTime* need 2.31+); the bitmap is converted as sRGB
+        exif.setAttribute(ExifInterface.TAG_EXIF_VERSION, "0232");
+        exif.setAttribute(ExifInterface.TAG_COLOR_SPACE, String.valueOf(ExifInterface.COLOR_SPACE_S_RGB));
         if( request.current_date != null && (request.remove_device_exif == Request.RemoveDeviceExif.OFF || request.remove_device_exif == Request.RemoveDeviceExif.KEEP_DATETIME) ) {
             String dateStr = new SimpleDateFormat("yyyy:MM:dd HH:mm:ss", Locale.US).format(request.current_date);
             exif.setAttribute(ExifInterface.TAG_DATETIME, dateStr);
             exif.setAttribute(ExifInterface.TAG_DATETIME_ORIGINAL, dateStr);
             exif.setAttribute(ExifInterface.TAG_DATETIME_DIGITIZED, dateStr);
+            // milliseconds, as camera JPEGs have them (also keeps several photos within a second in order)
+            String subsec = String.format(Locale.US, "%03d", request.current_date.getTime() % 1000);
+            exif.setAttribute(ExifInterface.TAG_SUBSEC_TIME, subsec);
+            exif.setAttribute(ExifInterface.TAG_SUBSEC_TIME_ORIGINAL, subsec);
+            exif.setAttribute(ExifInterface.TAG_SUBSEC_TIME_DIGITIZED, subsec);
+            // time zone of the local time above, e.g. "+01:00" (with daylight saving time at that date)
+            String offset = new SimpleDateFormat("XXX", Locale.US).format(request.current_date);
+            if( "Z".equals(offset) ) {
+                offset = "+00:00"; // EXIF wants the numeric form
+            }
+            exif.setAttribute(ExifInterface.TAG_OFFSET_TIME, offset);
+            exif.setAttribute(ExifInterface.TAG_OFFSET_TIME_ORIGINAL, offset);
+            exif.setAttribute(ExifInterface.TAG_OFFSET_TIME_DIGITIZED, offset);
         }
         if( request.remove_device_exif == Request.RemoveDeviceExif.OFF ) {
             if( Build.MANUFACTURER != null ) {
@@ -2181,6 +2198,8 @@ public class ImageSaver extends Thread {
             if( Build.MODEL != null ) {
                 exif.setAttribute(ExifInterface.TAG_MODEL, Build.MODEL);
             }
+            // the app that created the file, e.g. "Open Camera JXL 1.57-jxl.2"
+            exif.setAttribute(ExifInterface.TAG_SOFTWARE, "Open Camera JXL " + net.sourceforge.opencamera.update.UpdateChecker.installedVersion(main_activity));
             if( header != null ) {
                 writeYuvCaptureExif(exif, header.meta);
             }
@@ -2204,6 +2223,27 @@ public class ImageSaver extends Thread {
         if( meta.aperture > 0.0f ) {
             exif.setAttribute(ExifInterface.TAG_F_NUMBER, String.format(Locale.US, "%.2f", meta.aperture));
         }
+        // APEX values, as camera JPEGs have them: Tv = -log2(t), Av = 2 log2(N),
+        // Sv = log2(ISO / 3.125), scene brightness Bv = Av + Tv - Sv (see EXIF 2.32 annex C)
+        double apex_tv = Double.NaN, apex_av = Double.NaN, apex_sv = Double.NaN;
+        if( meta.exposureTimeNs > 0 ) {
+            apex_tv = -log2(meta.exposureTimeNs / 1e9);
+            exif.setAttribute(ExifInterface.TAG_SHUTTER_SPEED_VALUE, Math.round(apex_tv * 1000.0) + "/1000");
+        }
+        if( meta.aperture > 0.0f ) {
+            apex_av = 2.0 * log2(meta.aperture);
+            exif.setAttribute(ExifInterface.TAG_APERTURE_VALUE, Math.round(apex_av * 1000.0) + "/1000");
+        }
+        if( meta.iso > 0 ) {
+            apex_sv = log2(meta.iso / 3.125);
+        }
+        if( !Double.isNaN(apex_tv) && !Double.isNaN(apex_av) && !Double.isNaN(apex_sv) ) {
+            exif.setAttribute(ExifInterface.TAG_BRIGHTNESS_VALUE, Math.round((apex_av + apex_tv - apex_sv) * 100.0) + "/100");
+        }
+        if( meta.minAperture > 0.0f ) {
+            // widest aperture of the lens
+            exif.setAttribute(ExifInterface.TAG_MAX_APERTURE_VALUE, Math.round(2.0 * log2(meta.minAperture) * 1000.0) + "/1000");
+        }
         if( meta.aeMode >= 0 ) {
             // CONTROL_AE_MODE_OFF means manual ISO/exposure time in Open Camera
             boolean manual = meta.aeMode == CaptureRequest.CONTROL_AE_MODE_OFF;
@@ -2215,17 +2255,32 @@ public class ImageSaver extends Thread {
             exif.setAttribute(ExifInterface.TAG_EXPOSURE_BIAS_VALUE, Math.round(meta.exposureBiasEv * 100.0f) + "/100");
         }
 
-        // --- flash ---
+        // --- flash: fired or not, plus the flash mode (bits 3-4) and red-eye reduction (bit 6) ---
         if( meta.flashState >= 0 ) {
             int flash;
             if( meta.flashState == CaptureResult.FLASH_STATE_UNAVAILABLE ) {
                 flash = 0x20; // "no flash function"
             }
-            else if( meta.flashState == CaptureResult.FLASH_STATE_FIRED || meta.flashState == CaptureResult.FLASH_STATE_PARTIAL ) {
-                flash = 0x01; // fired
-            }
             else {
-                flash = 0x00; // did not fire
+                boolean fired = meta.flashState == CaptureResult.FLASH_STATE_FIRED || meta.flashState == CaptureResult.FLASH_STATE_PARTIAL;
+                int mode; // 0 unknown, 1 compulsory firing (on), 2 compulsory suppression (off), 3 auto
+                if( meta.aeMode == CaptureRequest.CONTROL_AE_MODE_ON_ALWAYS_FLASH ) {
+                    mode = 1;
+                }
+                else if( meta.aeMode == CaptureRequest.CONTROL_AE_MODE_ON_AUTO_FLASH || meta.aeMode == CaptureRequest.CONTROL_AE_MODE_ON_AUTO_FLASH_REDEYE ) {
+                    mode = 3;
+                }
+                else if( meta.aeMode >= 0 ) {
+                    // flash off; but if it still fired (torch), report it as on
+                    mode = fired ? 1 : 2;
+                }
+                else {
+                    mode = 0;
+                }
+                flash = (fired ? 0x01 : 0x00) | (mode << 3);
+                if( meta.aeMode == CaptureRequest.CONTROL_AE_MODE_ON_AUTO_FLASH_REDEYE ) {
+                    flash |= 0x40;
+                }
             }
             exif.setAttribute(ExifInterface.TAG_FLASH, String.valueOf(flash));
         }
@@ -2274,6 +2329,50 @@ public class ImageSaver extends Thread {
             // diopters -> metres (0 diopters = infinity is left out)
             exif.setAttribute(ExifInterface.TAG_SUBJECT_DISTANCE, Math.round(1000.0f / meta.focusDistanceDiopters) + "/1000");
         }
+        if( meta.focusDistanceDiopters >= 0.0f ) {
+            // 1 macro (< 0.5 m), 2 close view (< 3 m), 3 distant view (incl. infinity)
+            int range;
+            if( meta.focusDistanceDiopters == 0.0f || 1.0f / meta.focusDistanceDiopters >= 3.0f ) {
+                range = ExifInterface.SUBJECT_DISTANCE_RANGE_DISTANT_VIEW;
+            }
+            else if( 1.0f / meta.focusDistanceDiopters >= 0.5f ) {
+                range = ExifInterface.SUBJECT_DISTANCE_RANGE_CLOSE_VIEW;
+            }
+            else {
+                range = ExifInterface.SUBJECT_DISTANCE_RANGE_MACRO;
+            }
+            exif.setAttribute(ExifInterface.TAG_SUBJECT_DISTANCE_RANGE, String.valueOf(range));
+        }
+        if( meta.minFocalLength > 0.0f && meta.maxFocalLength > 0.0f && meta.minAperture > 0.0f && meta.maxAperture > 0.0f ) {
+            // min/max focal length, f-number at min and at max focal length (fixed aperture: same twice)
+            exif.setAttribute(ExifInterface.TAG_LENS_SPECIFICATION,
+                    Math.round(meta.minFocalLength * 1000.0f) + "/1000," + Math.round(meta.maxFocalLength * 1000.0f) + "/1000," +
+                    Math.round(meta.minAperture * 100.0f) + "/100," + Math.round(meta.maxAperture * 100.0f) + "/100");
+        }
+
+        // --- scene ---
+        // one-chip colour area sensor, photographed directly (not scanned or computer generated)
+        exif.setAttribute(ExifInterface.TAG_SENSING_METHOD, String.valueOf(ExifInterface.SENSOR_TYPE_ONE_CHIP));
+        exif.setAttribute(ExifInterface.TAG_SCENE_TYPE, String.valueOf(1));
+        if( meta.sceneMode >= 0 ) {
+            int scene_capture_type;
+            switch( meta.sceneMode ) {
+                case CaptureRequest.CONTROL_SCENE_MODE_LANDSCAPE:
+                    scene_capture_type = ExifInterface.SCENE_CAPTURE_TYPE_LANDSCAPE;
+                    break;
+                case CaptureRequest.CONTROL_SCENE_MODE_PORTRAIT:
+                    scene_capture_type = ExifInterface.SCENE_CAPTURE_TYPE_PORTRAIT;
+                    break;
+                case CaptureRequest.CONTROL_SCENE_MODE_NIGHT:
+                case CaptureRequest.CONTROL_SCENE_MODE_NIGHT_PORTRAIT:
+                    scene_capture_type = ExifInterface.SCENE_CAPTURE_TYPE_NIGHT;
+                    break;
+                default:
+                    scene_capture_type = ExifInterface.SCENE_CAPTURE_TYPE_STANDARD;
+                    break;
+            }
+            exif.setAttribute(ExifInterface.TAG_SCENE_CAPTURE_TYPE, String.valueOf(scene_capture_type));
+        }
         // Lens make/model as phones usually write them, e.g. "Google" / "Pixel 8 Pro back camera 6.9mm f/1.68"
         if( Build.MANUFACTURER != null ) {
             exif.setAttribute(ExifInterface.TAG_LENS_MAKE, Build.MANUFACTURER);
@@ -2298,6 +2397,11 @@ public class ImageSaver extends Thread {
             lens_model.append(String.format(Locale.US, " f/%.2f", meta.aperture).replaceAll("\\.?0+$", ""));
         }
         exif.setAttribute(ExifInterface.TAG_LENS_MODEL, lens_model.toString());
+    }
+
+    /** JXL fork: log base 2, for the APEX values in writeYuvCaptureExif(). */
+    private static double log2(double value) {
+        return Math.log(value) / Math.log(2.0);
     }
 
     /** JXL fork: returns the APP1 "Exif\0\0" segment payload of a JPEG file, or null. Bounds-checked
