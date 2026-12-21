@@ -342,6 +342,7 @@ public class CameraController2 extends CameraController {
     private Integer capture_result_ae_mode;
     private Integer capture_result_ae_exposure_compensation;
     private Float capture_result_zoom_ratio;
+    private Integer capture_result_scene_mode; // CONTROL_SCENE_MODE, or DISABLED if CONTROL_MODE isn't USE_SCENE_MODE
     /*private boolean capture_result_has_focus_distance;
     private float capture_result_focus_distance_min;
     private float capture_result_focus_distance_max;*/
@@ -369,6 +370,7 @@ public class CameraController2 extends CameraController {
         capture_result_ae_mode = null;
         capture_result_ae_exposure_compensation = null;
         capture_result_zoom_ratio = null;
+        capture_result_scene_mode = null;
     }
 
     /* Callback to be called when we receive a capture with tag RUN_POST_CAPTURE.
@@ -659,6 +661,8 @@ public class CameraController2 extends CameraController {
             meta.aeMode = capture_result_ae_mode;
         if( capture_result_zoom_ratio != null )
             meta.zoomRatio = capture_result_zoom_ratio;
+        if( capture_result_scene_mode != null )
+            meta.sceneMode = capture_result_scene_mode;
         if( characteristics != null ) {
             float [] focalLengths = characteristics.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS);
             if( focalLengths != null && focalLengths.length > 0 ) {
@@ -673,6 +677,25 @@ public class CameraController2 extends CameraController {
                         equivalent *= meta.zoomRatio;
                     }
                     meta.focalLength35mm = (float)equivalent;
+                }
+            }
+            if( focalLengths != null && focalLengths.length > 0 ) {
+                // range for EXIF LensSpecification (one value on most phone cameras)
+                meta.minFocalLength = focalLengths[0];
+                meta.maxFocalLength = focalLengths[0];
+                for(float fl : focalLengths) {
+                    meta.minFocalLength = Math.min(meta.minFocalLength, fl);
+                    meta.maxFocalLength = Math.max(meta.maxFocalLength, fl);
+                }
+            }
+            float [] apertures = characteristics.get(CameraCharacteristics.LENS_INFO_AVAILABLE_APERTURES);
+            if( apertures != null && apertures.length > 0 ) {
+                // range for EXIF LensSpecification/MaxApertureValue (one value on most phone cameras)
+                meta.minAperture = apertures[0];
+                meta.maxAperture = apertures[0];
+                for(float ap : apertures) {
+                    meta.minAperture = Math.min(meta.minAperture, ap);
+                    meta.maxAperture = Math.max(meta.maxAperture, ap);
                 }
             }
             Integer facing = characteristics.get(CameraCharacteristics.LENS_FACING);
@@ -8702,6 +8725,19 @@ public class CameraController2 extends CameraController {
             capture_result_ae_exposure_compensation = result.get(CaptureResult.CONTROL_AE_EXPOSURE_COMPENSATION);
             if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ) {
                 capture_result_zoom_ratio = result.get(CaptureResult.CONTROL_ZOOM_RATIO);
+            }
+            {
+                // the scene mode only applies if the camera runs in scene mode
+                Integer control_mode = result.get(CaptureResult.CONTROL_MODE);
+                if( control_mode != null && control_mode == CameraMetadata.CONTROL_MODE_USE_SCENE_MODE ) {
+                    capture_result_scene_mode = result.get(CaptureResult.CONTROL_SCENE_MODE);
+                }
+                else if( control_mode != null ) {
+                    capture_result_scene_mode = CameraMetadata.CONTROL_SCENE_MODE_DISABLED;
+                }
+                else {
+                    capture_result_scene_mode = null;
+                }
             }
             {
                 RggbChannelVector vector = result.get(CaptureResult.COLOR_CORRECTION_GAINS);

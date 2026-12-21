@@ -13,14 +13,16 @@ import java.nio.ByteBuffer;
  */
 public class YuvImageData {
     // JXL fork: header version 2 ("OCYUV2") added the extra capture metadata fields for EXIF
-    // (white balance, flash, exposure mode/bias, zoom, focus distance, 35 mm focal length, lens facing).
-    // Packets only live in RAM between capture and saving, so no compatibility with v1 is needed.
-    private static final byte[] MAGIC = new byte[] { 'O', 'C', 'Y', 'U', 'V', '2' };
+    // (white balance, flash, exposure mode/bias, zoom, focus distance, 35 mm focal length, lens facing);
+    // version 3 ("OCYUV3") added scene mode and the lens' focal length/aperture ranges.
+    // Packets only live in RAM between capture and saving, so no compatibility with older versions is needed.
+    private static final byte[] MAGIC = new byte[] { 'O', 'C', 'Y', 'U', 'V', '3' };
     // 6 (magic) + 4 (width) + 4 (height) + 4 (rotation)
     // + 4 (iso) + 8 (exposureTimeNs) + 4 (aperture) + 4 (focalLength)
     // + 4 (awbMode) + 4 (flashState) + 4 (aeMode) + 4 (exposureBiasEv) + 4 (zoomRatio)
-    // + 4 (focusDistanceDiopters) + 4 (focalLength35mm) + 4 (lensFacing) = 74 bytes
-    private static final int HEADER_SIZE = 74;
+    // + 4 (focusDistanceDiopters) + 4 (focalLength35mm) + 4 (lensFacing)
+    // + 4 (sceneMode) + 4 (minFocalLength) + 4 (maxFocalLength) + 4 (minAperture) + 4 (maxAperture) = 94 bytes
+    private static final int HEADER_SIZE = 94;
 
     /** Capture metadata stored in the packet header, used to build EXIF for YUV captures (which,
      *  unlike JPEG captures, come without any EXIF from the camera). Unknown values: -1 for the
@@ -40,6 +42,11 @@ public class YuvImageData {
         public float focusDistanceDiopters = -1.0f; // CaptureResult.LENS_FOCUS_DISTANCE, 0 = infinity
         public float focalLength35mm = -1.0f; // 35 mm equivalent, from the sensor's physical size
         public int lensFacing = -1; // CameraCharacteristics.LENS_FACING
+        public int sceneMode = -1; // CaptureResult.CONTROL_SCENE_MODE if CONTROL_MODE is USE_SCENE_MODE, else CONTROL_SCENE_MODE_DISABLED
+        public float minFocalLength = -1.0f; // mm, smallest of LENS_INFO_AVAILABLE_FOCAL_LENGTHS
+        public float maxFocalLength = -1.0f; // mm, largest of LENS_INFO_AVAILABLE_FOCAL_LENGTHS
+        public float minAperture = -1.0f; // smallest f-number (= widest aperture) of LENS_INFO_AVAILABLE_APERTURES
+        public float maxAperture = -1.0f; // largest f-number of LENS_INFO_AVAILABLE_APERTURES
     }
 
     public static class Header {
@@ -99,6 +106,11 @@ public class YuvImageData {
         meta.focusDistanceDiopters = buf.getFloat();
         meta.focalLength35mm = buf.getFloat();
         meta.lensFacing = buf.getInt();
+        meta.sceneMode = buf.getInt();
+        meta.minFocalLength = buf.getFloat();
+        meta.maxFocalLength = buf.getFloat();
+        meta.minAperture = buf.getFloat();
+        meta.maxAperture = buf.getFloat();
         return new Header(width, height, rotation, meta);
     }
 
@@ -133,6 +145,11 @@ public class YuvImageData {
         headerBuf.putFloat(meta.focusDistanceDiopters);
         headerBuf.putFloat(meta.focalLength35mm);
         headerBuf.putInt(meta.lensFacing);
+        headerBuf.putInt(meta.sceneMode);
+        headerBuf.putFloat(meta.minFocalLength);
+        headerBuf.putFloat(meta.maxFocalLength);
+        headerBuf.putFloat(meta.minAperture);
+        headerBuf.putFloat(meta.maxAperture);
 
         Image.Plane[] planes = image.getPlanes();
         copyPlane(planes[0], width, height, out, HEADER_SIZE);
