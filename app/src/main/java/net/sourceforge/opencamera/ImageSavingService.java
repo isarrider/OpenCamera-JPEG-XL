@@ -67,6 +67,8 @@ public class ImageSavingService extends Service {
     private static final String EXTRA_N_IMAGES = "n_images";
     /** Intent extra asking the running service to stop itself, see update(). */
     private static final String EXTRA_STOP = "stop";
+    /** Intent extra carrying the value of start_generation when the intent was sent. */
+    private static final String EXTRA_GENERATION = "generation";
     /** Safety limit for the wake lock, in case the service is somehow never stopped. Re-armed on every
      *  queue update, so it only fires if nothing happened for this long. */
     private static final long WAKE_LOCK_TIMEOUT_MS = 30 * 60 * 1000L;
@@ -74,6 +76,14 @@ public class ImageSavingService extends Service {
     /** Whether we asked to start the service and haven't stopped it since. Only accessed from the
      *  UI thread (update() is only called from MainActivity.imageQueueChanged()). */
     private static boolean started;
+
+    /** Counts the calls to startForegroundService(), so that a service instance being destroyed can tell
+     *  whether it has already been replaced by a newer start, see onDestroy(). UI thread only. */
+    private static int start_generation;
+
+    /** The count last sent to the service. The ImageSaver reports every queue slot, and a photo can take
+     *  several, so most updates don't change the number of photos. UI thread only. */
+    private static int last_sent_count;
 
     /** Number of photos still to save, per ImageSaver (keyed by identity). Usually there is only one,
      *  but when leaving with Back while photos are still being saved, the old activity's ImageSaver
@@ -111,6 +121,8 @@ public class ImageSavingService extends Service {
     private PowerManager.WakeLock wakeLock;
     /** Whether startForeground() succeeded in this service instance. */
     private boolean in_foreground;
+    /** The newest start_generation this service instance has handled. */
+    private int handled_generation;
 
     /** Starts, updates or stops the service for the given number of photos still to save.
      *  Must be called on the UI thread.
@@ -130,6 +142,7 @@ public class ImageSavingService extends Service {
                 // always calls startForeground() first if needed and then stops the service.
                 Intent intent = new Intent(context, ImageSavingService.class);
                 intent.putExtra(EXTRA_STOP, true);
+                intent.putExtra(EXTRA_GENERATION, start_generation);
                 try {
                     context.startService(intent);
                 }
@@ -141,18 +154,24 @@ public class ImageSavingService extends Service {
             }
             return;
         }
+        if( started && n_images == last_sent_count ) {
+            return; // the notification already shows this number
+        }
         Intent intent = new Intent(context, ImageSavingService.class);
         intent.putExtra(EXTRA_N_IMAGES, n_images);
+        intent.putExtra(EXTRA_GENERATION, started ? start_generation : start_generation + 1);
         try {
             if( !started ) {
                 // first photo in the queue: start as a foreground service (allowed, as the activity is visible)
                 androidx.core.content.ContextCompat.startForegroundService(context, intent);
                 started = true;
+                start_generation++;
             }
             else {
                 // already running in the foreground: just deliver the new count to onStartCommand()
                 context.startService(intent);
             }
+            last_sent_count = n_images;
         }
         catch(IllegalStateException | SecurityException e) {
             // e.g. ForegroundServiceStartNotAllowedException (subclass of IllegalStateException) if
@@ -180,6 +199,9 @@ public class ImageSavingService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         boolean stop = intent != null && intent.getBooleanExtra(EXTRA_STOP, false);
         int n_images = intent != null ? intent.getIntExtra(EXTRA_N_IMAGES, 1) : 1;
+        if( intent != null ) {
+            handled_generation = Math.max(handled_generation, intent.getIntExtra(EXTRA_GENERATION, 0));
+        }
         if( MyDebug.LOG )
             Log.d(TAG, "onStartCommand: " + n_images + " stop: " + stop + " startId: " + startId);
 
@@ -255,7 +277,12 @@ public class ImageSavingService extends Service {
         if( wakeLock != null && wakeLock.isHeld() ) {
             wakeLock.release();
         }
-        started = false;
+        // Only if this instance wasn't replaced: a photo taken between stopSelfResult() and here has already
+        // started the service again (a new instance follows). Resetting started then would make
+        // update(0) think there is nothing to stop, leaving the notification and wake lock behind.
+        if( handled_generation == start_generation ) {
+            started = false;
+        }
         super.onDestroy();
     }
 
