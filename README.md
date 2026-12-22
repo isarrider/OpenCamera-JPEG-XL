@@ -89,7 +89,7 @@ GitHub Actions (`.github/workflows/android-ci.yml`) builds and tests the debug A
 | :--- | :--- |
 | Signing secrets | `KEYSTORE_BASE64` (base64 of the keystore file), `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` under *Settings → Secrets and variables → Actions*. The release job **fails** if any is missing — it never publishes a debug-signed APK, since users of such a build couldn't update in place to properly signed releases. |
 | Tag | `v<Open Camera version>-jxl.<n>`, e.g. `git tag v1.57-jxl.1 && git push origin v1.57-jxl.1` |
-| Assets | `OpenCamera-JXL-<tag>.apk` (release-signed) and `SHA256SUMS.txt`; the stable name pattern works with Obtainium |
+| Assets | `OpenCamera-JXL-<tag>.apk` (release-signed, for ARM devices, 64 and 32 bit; not for x86 emulators or Chromebooks) and `SHA256SUMS.txt`; the stable name pattern works with Obtainium |
 | Release notes | Written by CI: "What's new" with the commit titles since the previous `v*-jxl.*` tag (one `- title` line each, no merge commits), followed by GitHub's compare link. The app's update check shows the first lines. A release published from a draft in the browser also works: CI fills in APK and notes |
 | Version | Bump `versionName` (`<Open Camera version>-jxl.<n>`) and `versionCode` in `AndroidManifest.xml` before tagging — the update check compares the tag's version with the installed `versionName` |
 | Failed release | Fix the secrets, then delete and re-push the tag |
