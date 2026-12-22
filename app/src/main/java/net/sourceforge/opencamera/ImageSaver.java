@@ -42,6 +42,7 @@ import androidx.exifinterface.media.ExifInterface;
 // JXL fork: Camera2 YUV_420_888 capture packets, JPEG XL encoder (jxl-coder) and the
 // software AVIF fallback encoder (avif-coder). HEIC/hardware AVIF use androidx.heifwriter,
 // referenced with fully qualified names below.
+import net.sourceforge.opencamera.cameracontroller.CameraController;
 import net.sourceforge.opencamera.cameracontroller.YuvImageData;
 import com.awxkee.jxlcoder.JxlCoder;
 import com.awxkee.jxlcoder.JxlChannelsConfiguration;
@@ -95,6 +96,9 @@ public class ImageSaver extends Thread {
     private final static int queue_cost_jpeg_c = 1; // also covers WEBP
     private final static int queue_cost_dng_c = 6;
     //private final static int queue_cost_dng_c = 1;
+    // JXL fork: heap memory one queue slot stands for. computeQueueSize() chooses the queue length assuming
+    // a JPEG takes about 5MB; raw YUV frames are much larger (18.8MB at 12.5MP), see computeYuvImageCost().
+    private final static long queue_slot_bytes_c = 5000000L;
 
     // Should be same as MainActivity.app_is_paused, but we keep our own copy to make threading easier (otherwise, all
     // accesses of MainActivity.app_is_paused would need to be synchronized).
@@ -402,6 +406,29 @@ public class ImageSaver extends Thread {
         return cost;
     }
 
+    /** JXL fork: the cost (number of queue slots) of one raw YUV frame of the given size in bytes: one slot
+     *  per started 5MB, so 4 for a 12.5MP frame. Counting such a frame as 1 like a JPEG would let a
+     *  continuous burst (holding the shutter button) queue 35 frames = 658MB, more than the 512MB large
+     *  heap, crashing with an OutOfMemoryError and losing all photos waiting in the queue.
+     *  @param n_bytes Size of the YUV packet; 0 (or less) if images are JPEGs, which cost as in upstream.
+     */
+    public static int computeYuvImageCost(long n_bytes) {
+        if( n_bytes <= 0 )
+            return queue_cost_jpeg_c;
+        return (int)Math.max(queue_cost_jpeg_c, (n_bytes + queue_slot_bytes_c - 1) / queue_slot_bytes_c);
+    }
+
+    /** JXL fork: as computeRequestCost(), but for the actual (non-RAW) images of a request, so that YUV
+     *  frames are counted by their size.
+     */
+    private static int computeImagesCost(List<byte []> images) {
+        int cost = 0;
+        for(byte [] image : images) {
+            cost += computeYuvImageCost(YuvImageData.isYuvPacket(image) ? image.length : 0);
+        }
+        return cost;
+    }
+
     /** Computes the cost (in terms of number of slots on the image queue) of a new photo.
      * @param n_raw The number of JPEGs that will be taken.
      * @param n_jpegs The number of JPEGs that will be taken.
@@ -415,8 +442,12 @@ public class ImageSaver extends Thread {
         int cost = 0;
         if( n_raw > 0 )
             cost += computeRequestCost(true, n_raw);
-        if( n_jpegs > 0 )
-            cost += computeRequestCost(false, n_jpegs);
+        if( n_jpegs > 0 ) {
+            // JXL fork: the photos aren't taken yet, so ask the camera how large its frames will be
+            CameraController camera_controller = main_activity.getPreview() == null ? null : main_activity.getPreview().getCameraController();
+            long yuv_bytes = camera_controller == null ? 0 : camera_controller.getYuvCaptureBytes();
+            cost += n_jpegs * computeYuvImageCost(yuv_bytes);
+        }
         if( MyDebug.LOG )
             Log.d(TAG, "cost: " + cost);
         return cost;
@@ -938,7 +969,10 @@ public class ImageSaver extends Thread {
         if( do_in_background ) {
             if( MyDebug.LOG )
                 Log.d(TAG, "add background request");
-            int cost = computeRequestCost(is_raw, is_raw ? 1 : request.jpeg_images.size());
+            // JXL fork: YUV frames are counted by their size
+            int cost = is_raw ? computeRequestCost(true, 1) : computeImagesCost(request.jpeg_images);
+            // never more than the queue holds: this thread would wait for the photo itself to be saved
+            cost = Math.min(cost, queue_capacity);
             addRequest(request, cost);
             success = true; // always return true when done in background
         }
