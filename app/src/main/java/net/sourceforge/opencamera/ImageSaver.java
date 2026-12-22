@@ -2090,13 +2090,7 @@ public class ImageSaver extends Thread {
         File tempPicFile = null;
         try {
             tempPicFile = File.createTempFile("temp_exif", ".jpg", main_activity.getCacheDir());
-            Bitmap stub = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
-            try( FileOutputStream fos = new FileOutputStream(tempPicFile) ) {
-                stub.compress(Bitmap.CompressFormat.JPEG, 100, fos);
-            }
-            finally {
-                stub.recycle();
-            }
+            writeStubJpeg(tempPicFile);
 
             if( YuvImageData.isYuvPacket(data) ) {
                 // YUV capture: no camera EXIF exists, so build it from the capture metadata in the
@@ -2145,6 +2139,35 @@ public class ImageSaver extends Thread {
                 //noinspection ResultOfMethodCallIgnored
                 tempPicFile.delete();
             }
+        }
+    }
+
+    /** JXL fork: writes a 1x1 JPEG, only used as a container that ExifInterface can write EXIF to. */
+    private static void writeStubJpeg(File file) throws IOException {
+        Bitmap stub = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+        try( FileOutputStream fos = new FileOutputStream(file) ) {
+            stub.compress(Bitmap.CompressFormat.JPEG, 100, fos);
+        }
+        finally {
+            stub.recycle();
+        }
+    }
+
+    /** JXL fork: returns a 1x1 JPEG with the EXIF that a camera JPEG would have had, built from the capture
+     *  metadata of a YUV capture. This is for formats whose EXIF is copied from the camera's JPEG after
+     *  saving (PNG): it takes the place of that JPEG in ExifHandler.setExifFromData(), which then also
+     *  adds location, direction and custom tags, so they are intentionally not written here.
+     */
+    private byte[] createYuvExifJpeg(Request request, byte[] data, Bitmap bitmap) throws IOException {
+        File tempPicFile = File.createTempFile("temp_exif", ".jpg", main_activity.getCacheDir());
+        try {
+            writeStubJpeg(tempPicFile);
+            writeYuvMetadataToExif(tempPicFile, YuvImageData.parseHeader(data), request, bitmap);
+            return readFile(tempPicFile);
+        }
+        finally {
+            //noinspection ResultOfMethodCallIgnored
+            tempPicFile.delete();
         }
     }
 
@@ -2444,18 +2467,23 @@ public class ImageSaver extends Thread {
 
     /** JXL fork: reads the EXIF of a (small) JPEG file, see JxlContainer.getExifFromJpeg(). */
     private static byte[] getExifBytesFromJpeg(File jpegFile) throws IOException {
+        byte[] exif = JxlContainer.getExifFromJpeg(readFile(jpegFile));
+        if( exif == null )
+            Log.e(TAG, "getExifBytesFromJpeg: failed to find EXIF data");
+        return exif;
+    }
+
+    /** JXL fork: reads a (small) file into memory. */
+    private static byte[] readFile(File file) throws IOException {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        try( java.io.FileInputStream fis = new java.io.FileInputStream(jpegFile) ) {
+        try( java.io.FileInputStream fis = new java.io.FileInputStream(file) ) {
             byte[] buf = new byte[4096];
             int n;
             while( (n = fis.read(buf)) > 0 ) {
                 baos.write(buf, 0, n);
             }
         }
-        byte[] exif = JxlContainer.getExifFromJpeg(baos.toByteArray());
-        if( exif == null )
-            Log.e(TAG, "getExifBytesFromJpeg: failed to find EXIF data");
-        return exif;
+        return baos.toByteArray();
     }
 
     /** Converts from Request.ImageFormat to Bitmap.CompressFormat.
@@ -2755,6 +2783,11 @@ public class ImageSaver extends Thread {
                                 savePanoramaBitmap(bitmap, compress_format, request.image_quality, request.jpeg_images.size(), outputStream);
                             }
                             else {
+                                if( YuvImageData.isYuvPacket(data) ) {
+                                    // JXL fork: unlike bitmaps decoded from a JPEG, ours aren't marked as opaque, and
+                                    // PNG would then store a useless alpha channel, making the files larger
+                                    bitmap.setHasAlpha(false);
+                                }
                                 bitmap.compress(compress_format, request.image_quality, outputStream);
                             }
                         }
@@ -2793,15 +2826,17 @@ public class ImageSaver extends Thread {
                         // need to update EXIF data! (only supported for JPEG image formats)
                         if( MyDebug.LOG )
                             Log.d(TAG, "set Exif tags from data");
+                        // JXL fork: YUV captures (PNG) have no camera JPEG to copy the EXIF from, so build a stand-in
+                        final byte [] exif_data = YuvImageData.isYuvPacket(data) ? createYuvExifJpeg(request, data, bitmap) : data;
                         if( picFile != null ) {
-                            ExifHandler.setExifFromData(request, data, picFile);
+                            ExifHandler.setExifFromData(request, exif_data, picFile);
                         }
                         else {
                             ParcelFileDescriptor parcelFileDescriptor = main_activity.getContentResolver().openFileDescriptor(saveUri, "rw");
                             try {
                                 if( parcelFileDescriptor != null ) {
                                     FileDescriptor fileDescriptor = parcelFileDescriptor.getFileDescriptor();
-                                    ExifHandler.setExifFromData(request, data, fileDescriptor);
+                                    ExifHandler.setExifFromData(request, exif_data, fileDescriptor);
                                 }
                                 else {
                                     Log.e(TAG, "failed to create ParcelFileDescriptor for saveUri: " + saveUri);
