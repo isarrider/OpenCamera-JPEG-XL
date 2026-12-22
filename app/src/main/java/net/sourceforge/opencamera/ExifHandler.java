@@ -44,6 +44,13 @@ public class ExifHandler extends Thread {
         String exif_model = exif.getAttribute(ExifInterface.TAG_MODEL);
         // leave orientation - since we rotate bitmaps to account for orientation, we don't want to write it to the saved image!
         String exif_white_balance = exif.getAttribute(ExifInterface.TAG_WHITE_BALANCE);
+        // JXL fork: upstream doesn't copy these two; we write them for YUV captures
+        String exif_subject_distance = exif.getAttribute(ExifInterface.TAG_SUBJECT_DISTANCE);
+        String exif_subject_distance_range = exif.getAttribute(ExifInterface.TAG_SUBJECT_DISTANCE_RANGE);
+        if( exif_subject_distance != null )
+            exif_new.setAttribute(ExifInterface.TAG_SUBJECT_DISTANCE, exif_subject_distance);
+        if( exif_subject_distance_range != null )
+            exif_new.setAttribute(ExifInterface.TAG_SUBJECT_DISTANCE_RANGE, exif_subject_distance_range);
 
         String exif_aperture_value;
         String exif_brightness_value;

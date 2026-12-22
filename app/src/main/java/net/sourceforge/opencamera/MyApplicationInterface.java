@@ -1808,9 +1808,10 @@ public class MyApplicationInterface extends BasicApplicationInterface {
         if( getPhotoMode() != PhotoMode.Standard ) {
             return false;
         }
-        // The formats whose EXIF we embed ourselves. Not PNG and WebP: their EXIF is copied from the camera's
-        // JPEG after saving (see ImageSaver.saveSingleImageNow()), which doesn't exist for YUV captures.
-        return ImageSaver.hasEmbeddedExif(getImageFormatPref());
+        // JXL, HEIC and AVIF, whose EXIF we embed ourselves, and PNG, which is only truly lossless this way.
+        // Not WebP and JPEG, which are saved from the camera's JPEG as in upstream Open Camera.
+        ImageSaver.Request.ImageFormat image_format = getImageFormatPref();
+        return ImageSaver.hasEmbeddedExif(image_format) || image_format == ImageSaver.Request.ImageFormat.PNG;
     }
 
     private ImageSaver.Request.ImageFormat getImageFormatPref() {
