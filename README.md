@@ -66,6 +66,7 @@ A fork of [OpenCamera](https://sourceforge.net/projects/opencamera/) (forked fro
    - Registered `image/jxl`, `image/avif`, and `image/heic` MIME types.
    - `.jxl` files are saved like all other photos (`DCIM/OpenCamera` by default) and indexed as images, if Android knows the `image/jxl` type. Older Android versions reject it, so there they are saved via `MediaStore.Files` as generic files under `Download/` instead. Settings → About shows which applies (*JXL saved as image (DCIM)?*). Photos saved by earlier versions stay in `Download/`.
    - Being indexed doesn't mean that every gallery can show them: Android has no JXL decoder of its own (as of December 2026), so the gallery app has to bring one, like Fossify Gallery. Google Photos doesn't.
+   - The gallery button in the app also finds JXL, HEIC and AVIF photos after a restart. Android can't read the EXIF of a JXL, so the media database has no capture date for them; the button goes by the time the file was saved, and the app decodes the JXL thumbnail itself.
 
 ---
 

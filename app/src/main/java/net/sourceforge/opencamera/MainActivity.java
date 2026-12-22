@@ -4122,6 +4122,12 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                 //noinspection SuspiciousNameCombination
                 display_size.set(display_size.y, display_size.x);
             }
+            if( bitmap_width <= 0 || bitmap_height <= 0 ) {
+                // JXL fork: Android has no JXL decoder, so use our own. Our JXL photos are already saved with
+                // the right orientation, so no rotation is needed.
+                is.close();
+                return loadJxlThumbnail(uri, display_size, sample_factor);
+            }
             if( bitmap_width < bitmap_height ) {
                 int dummy = bitmap_width;
                 //noinspection SuspiciousNameCombination
@@ -4159,6 +4165,44 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
             MyDebug.logStackTrace(TAG, "failed to load bitmap for ghost image last", e);
         }
         return thumbnail;
+    }
+
+    /** JXL fork: version of loadThumbnailFromUri() for JXL photos. Returns null if it isn't a JXL file, or
+     *  it can't be decoded.
+     *  @param display_size Size of the display in landscape orientation.
+     */
+    private Bitmap loadJxlThumbnail(Uri uri, Point display_size, int sample_factor) throws IOException {
+        java.io.ByteArrayOutputStream data = new java.io.ByteArrayOutputStream();
+        try( InputStream is = getContentResolver().openInputStream(uri) ) {
+            if( is == null )
+                return null;
+            byte [] buffer = new byte[65536];
+            int n;
+            while( (n = is.read(buffer)) > 0 ) {
+                if( data.size() == 0 && !JxlContainer.isJxl(buffer, n) )
+                    return null; // don't read other files that Android can't decode, they could be large
+                data.write(buffer, 0, n);
+            }
+        }
+        try {
+            byte [] bytes = data.toByteArray();
+            Size size = com.awxkee.jxlcoder.JxlCoder.INSTANCE.getSize(bytes);
+            if( size == null || size.getWidth() <= 0 || size.getHeight() <= 0 )
+                return null;
+            // as in loadThumbnailFromUri(), only care about the smaller side
+            int sample = 1;
+            while( Math.min(size.getWidth(), size.getHeight()) / (2*sample) >= display_size.y ) {
+                sample *= 2;
+            }
+            sample *= sample_factor;
+            return com.awxkee.jxlcoder.JxlCoder.INSTANCE.decodeSampled(bytes, Math.max(1, size.getWidth()/sample), Math.max(1, size.getHeight()/sample),
+                    com.awxkee.jxlcoder.PreferredColorConfig.RGBA_8888, com.awxkee.jxlcoder.ScaleMode.FIT, com.awxkee.jxlcoder.JxlResizeFilter.MITCHELL_NETRAVALI);
+        }
+        catch(Exception | OutOfMemoryError e) {
+            // only the thumbnail is missing then, so not worth telling the user
+            MyDebug.logStackTrace(TAG, "failed to decode JXL thumbnail", e);
+            return null;
+        }
     }
 
     /** Shows the default "blank" gallery icon, when we don't have a thumbnail available.

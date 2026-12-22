@@ -1511,6 +1511,14 @@ public class StorageUtils {
                     String doc_id = cursor.getString(column_id_c);
                     Uri this_uri = DocumentsContract.buildDocumentUriUsingTree(treeUri, doc_id);
                     String this_mime_type = cursor.getString(column_mime_c);
+                    if( this_mime_type == null )
+                        this_mime_type = "";
+                    if( "application/octet-stream".equals(this_mime_type) ) {
+                        // JXL fork: older Android versions don't know the type of JXL files
+                        String name = cursor.getString(column_name_c);
+                        if( name != null && name.toLowerCase(Locale.US).endsWith(".jxl") )
+                            this_mime_type = "image/jxl";
+                    }
 
                     // if updating this code for allowed mime types, also update corresponding code in getLatestMediaCore()
                     boolean is_allowed;
@@ -1520,6 +1528,9 @@ public class StorageUtils {
                         case "image/webp":
                         case "image/png":
                         case "image/x-adobe-dng":
+                        case "image/jxl": // JXL fork: also find the additional formats
+                        case "image/heic":
+                        case "image/avif":
                             is_allowed = true;
                             this_is_video = false;
                             break;
@@ -1678,13 +1689,69 @@ public class StorageUtils {
         return media;
     }
 
+    /** JXL fork: returns the latest JXL, HEIC or AVIF photo, or null if there is none.
+     *  getLatestMediaCore() doesn't look for these. It also couldn't find JXL photos, as it sorts by
+     *  DATE_TAKEN, which Android reads from the EXIF, and it can't read a JXL's EXIF. So here we go by the
+     *  time that the file was saved.
+     */
+    private Media getLatestNewFormatPhoto() {
+        String save_folder = getImageFolderPath();
+        String bucket_id = save_folder == null ? null : String.valueOf(save_folder.toLowerCase().hashCode());
+        Media media = getLatestNewFormatPhoto(bucket_id);
+        if( media == null && bucket_id != null )
+            media = getLatestNewFormatPhoto(null); // fall back to any folder, as getLatestMedia() does
+        return media;
+    }
+
+    private Media getLatestNewFormatPhoto(String bucket_id) {
+        Uri baseUri = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
+        String [] projection = new String[] {ImageColumns._ID, ImageColumns.DATE_MODIFIED, ImageColumns.DISPLAY_NAME};
+        String selection = "( " + ImageColumns.MIME_TYPE + "='image/jxl' OR " +
+                ImageColumns.MIME_TYPE + "='image/heic' OR " +
+                ImageColumns.MIME_TYPE + "='image/avif' )";
+        if( bucket_id != null )
+            selection += " AND " + ImageColumns.BUCKET_ID + " = " + bucket_id;
+        String order = ImageColumns.DATE_MODIFIED + " DESC," + ImageColumns._ID + " DESC";
+        Uri queryUri = baseUri.buildUpon().appendQueryParameter("limit", "1").build();
+        Cursor cursor = null;
+        try {
+            cursor = context.getContentResolver().query(queryUri, projection, selection, null, order);
+            if( cursor != null && cursor.moveToFirst() ) {
+                long id = cursor.getLong(0);
+                // DATE_MODIFIED is in whole seconds: use the end of that second, so that a photo is
+                // preferred to its own RAW file, whose date is when it was taken, in milliseconds
+                long date = cursor.getLong(1)*1000 + 999;
+                return new Media(true, id, false, ContentUris.withAppendedId(baseUri, id), date, cursor.getString(2), bucket_id);
+            }
+        }
+        catch(Exception e) {
+            MyDebug.logStackTrace(TAG, "exception trying to find latest JXL, HEIC or AVIF", e);
+        }
+        finally {
+            if( cursor != null )
+                cursor.close();
+        }
+        return null;
+    }
+
+    /** JXL fork: returns the later of two photos, either of which may be null. As in getLatestMedia(), one
+     *  in the save folder (bucket_id is set) is preferred to one from another folder.
+     */
+    private static Media getLatestOf(Media a, Media b) {
+        if( a == null || b == null )
+            return a == null ? b : a;
+        if( (a.bucket_id != null) != (b.bucket_id != null) )
+            return a.bucket_id != null ? a : b;
+        return a.date >= b.date ? a : b;
+    }
+
     Media getLatestMedia() {
         if( MainActivity.useScopedStorage() && this.isUsingSAF() ) {
             Uri treeUri = this.getTreeUriSAF();
             return getLatestMediaSAF(treeUri);
         }
 
-        Media image_media = getLatestMedia(UriType.MEDIASTORE_IMAGES);
+        Media image_media = getLatestOf(getLatestNewFormatPhoto(), getLatestMedia(UriType.MEDIASTORE_IMAGES));
         Media video_media = getLatestMedia(UriType.MEDIASTORE_VIDEOS);
         Media media = null;
         if( image_media != null && video_media == null ) {
