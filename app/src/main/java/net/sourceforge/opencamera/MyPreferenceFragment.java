@@ -559,6 +559,12 @@ public class MyPreferenceFragment extends PreferenceFragment implements OnShared
                         about_string.append(net.sourceforge.opencamera.cameracontroller.SensorResolutionInfo.getReport(getActivity()));
                         about_string.append("\n");
 
+                        // JXL fork: where JXL photos are saved depends on this, see StorageUtils.isJxlImageSupported()
+                        about_string.append("\nJXL saved as image (DCIM)?: ");
+                        about_string.append(getString(StorageUtils.isJxlImageSupported() ? R.string.about_available : R.string.about_not_available));
+                        about_string.append("\nJXL decoder in Android?: ");
+                        about_string.append(getString(android.graphics.ImageDecoder.isMimeTypeSupported("image/jxl") ? R.string.about_available : R.string.about_not_available));
+
                         about_string.append("\nRAW?: ");
                         about_string.append(getString(supports_raw ? R.string.about_available : R.string.about_not_available));
                         about_string.append("\nHDR?: ");

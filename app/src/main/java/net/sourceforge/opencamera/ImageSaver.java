@@ -93,6 +93,7 @@ public class ImageSaver extends Thread {
     private int n_real_images_to_save = 0;
     private final int queue_capacity;
     private final BlockingQueue<Request> queue;
+    private boolean jxl_image_rejected; // JXL fork: whether MediaStore refused a JXL as an image; only used on the saver thread
     private final static int queue_cost_jpeg_c = 1; // also covers WEBP
     private final static int queue_cost_dng_c = 6;
     //private final static int queue_cost_dng_c = 1;
@@ -2664,10 +2665,11 @@ public class ImageSaver extends Thread {
                 if( MyDebug.LOG )
                     Log.d(TAG, "use media store");
                 use_media_store = true;
-                // JXL fork: many devices' MediaStore.Images rejects image/jxl on insert(), so on
-                // Android 10+ JXL files are inserted via MediaStore.Files as a generic file under
-                // Download/ instead (they then don't show up in gallery apps that rely on MediaStore.Images).
-                boolean use_files_uri = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && "jxl".equals(extension);
+                // JXL fork: where Android knows image/jxl, JXL photos are saved like all other photos. Older
+                // versions reject it on insert(), so there JXL files are inserted via MediaStore.Files as a
+                // generic file under Download/ instead (and then don't show up in gallery apps).
+                boolean use_files_uri = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && "jxl".equals(extension) &&
+                        ( jxl_image_rejected || !StorageUtils.isJxlImageSupported() );
                 Uri folder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ?
                         (use_files_uri ? MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY) : MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)) :
                         MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
@@ -2677,17 +2679,7 @@ public class ImageSaver extends Thread {
                 if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ) {
                     relative_path = storageUtils.getSaveRelativeFolder();
                     if( use_files_uri ) {
-                        // MediaStore.Files only allows non-media files under Download/ (or Documents/),
-                        // so map DCIM/<folder> and Pictures/<folder> to Download/<folder>
-                        if( relative_path.startsWith("DCIM/") ) {
-                            relative_path = "Download/" + relative_path.substring(5);
-                        }
-                        else if( relative_path.startsWith("Pictures/") ) {
-                            relative_path = "Download/" + relative_path.substring(9);
-                        }
-                        else if( !relative_path.startsWith("Download/") ) {
-                            relative_path = "Download/OpenCamera";
-                        }
+                        relative_path = StorageUtils.getDownloadRelativeFolder(relative_path);
                     }
                 }
                 // JXL fork: unique name with "_001", "_002"... for several photos in the same second,
@@ -2727,7 +2719,23 @@ public class ImageSaver extends Thread {
                 catch(IllegalArgumentException e) {
                     // can happen for mediastore method if invalid ContentResolver.insert() call
                     MyDebug.logStackTrace(TAG, "IllegalArgumentException inserting to mediastore", e);
-                    throw new IOException();
+                    if( Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !"jxl".equals(extension) || use_files_uri )
+                        throw new IOException();
+                    // JXL fork: isJxlImageSupported() makes the same check as MediaStore, so this shouldn't
+                    // happen - but if a phone's MediaStore is different, still save the photo, as a generic
+                    // file, and don't try again until the app is restarted
+                    jxl_image_rejected = true;
+                    relative_path = StorageUtils.getDownloadRelativeFolder(relative_path);
+                    contentValues.put(MediaStore.MediaColumns.DISPLAY_NAME, storageUtils.createUniqueMediaStoreFilename(StorageUtils.MEDIA_TYPE_IMAGE, filename_suffix, "." + extension, request.current_date, relative_path));
+                    contentValues.put(MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream");
+                    contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, relative_path);
+                    try {
+                        saveUri = main_activity.getContentResolver().insert(MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), contentValues);
+                    }
+                    catch(IllegalArgumentException | IllegalStateException e2) {
+                        MyDebug.logStackTrace(TAG, "failed to insert JXL as generic file", e2);
+                        throw new IOException();
+                    }
                 }
                 catch(IllegalStateException e) {
                     // have received Google Play crashes from ContentResolver.insert() call for mediastore method
