@@ -1934,12 +1934,12 @@ public class ImageSaver extends Thread {
                 Log.e(TAG, "JxlCoder.encode returned null");
                 throw new IOException();
             }
-            boolean wrapped = writeJxlWithExif(outputStream, jxlBytes, exifBytes);
+            boolean wrapped = JxlContainer.write(outputStream, jxlBytes, exifBytes);
             if( !wrapped ) {
-                Log.e(TAG, "writeJxlWithExif wrote raw codestream without EXIF container");
+                Log.e(TAG, "wrote JXL without EXIF");
             }
             else if( MyDebug.LOG ) {
-                Log.d(TAG, "writeJxlWithExif successfully streamed JXL container with EXIF");
+                Log.d(TAG, "wrote JXL container with EXIF");
             }
         }
         catch(Exception e) {
@@ -2439,131 +2439,20 @@ public class ImageSaver extends Thread {
         return Math.log(value) / Math.log(2.0);
     }
 
-    /** JXL fork: returns the APP1 "Exif\0\0" segment payload of a JPEG file, or null. Bounds-checked
-     *  marker walk that skips fill bytes and standalone markers and stops at SOS/EOI.
-     */
-    private byte[] getExifBytesFromJpeg(File jpegFile) {
+    /** JXL fork: reads the EXIF of a (small) JPEG file, see JxlContainer.getExifFromJpeg(). */
+    private static byte[] getExifBytesFromJpeg(File jpegFile) throws IOException {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
         try( java.io.FileInputStream fis = new java.io.FileInputStream(jpegFile) ) {
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
             byte[] buf = new byte[4096];
             int n;
             while( (n = fis.read(buf)) > 0 ) {
                 baos.write(buf, 0, n);
             }
-            byte[] jpegData = baos.toByteArray();
-            if( MyDebug.LOG )
-                Log.d(TAG, "getExifBytesFromJpeg: read " + jpegData.length + " bytes from jpeg");
-
-            int i = 0;
-            if( jpegData.length >= 2 && (jpegData[i] & 0xFF) == 0xFF && (jpegData[i+1] & 0xFF) == 0xD8 ) {
-                i += 2;
-                while( i + 1 < jpegData.length ) {
-                    if( (jpegData[i] & 0xFF) != 0xFF ) {
-                        if( MyDebug.LOG )
-                            Log.d(TAG, "getExifBytesFromJpeg: expected FF but got " + Integer.toHexString(jpegData[i] & 0xFF));
-                        break;
-                    }
-                    // Skip any 0xFF fill bytes
-                    while( i < jpegData.length && (jpegData[i] & 0xFF) == 0xFF ) {
-                        i++;
-                    }
-                    if( i >= jpegData.length ) {
-                        break;
-                    }
-                    int marker = jpegData[i] & 0xFF;
-                    i++;
-                    // Stop at SOS (0xDA) or EOI (0xD9)
-                    if( marker == 0xDA || marker == 0xD9 ) {
-                        break;
-                    }
-                    // Standalone markers without length field (TEM 0x01, RST0..7 0xD0..0xD7, SOI 0xD8)
-                    if( marker == 0x01 || (marker >= 0xD0 && marker <= 0xD8) ) {
-                        continue;
-                    }
-                    if( i + 1 >= jpegData.length ) {
-                        break;
-                    }
-                    int len = ((jpegData[i] & 0xFF) << 8) | (jpegData[i + 1] & 0xFF);
-                    if( len < 2 || i + len > jpegData.length ) {
-                        if( MyDebug.LOG )
-                            Log.d(TAG, "getExifBytesFromJpeg: invalid segment length " + len + " for marker " + Integer.toHexString(marker));
-                        break;
-                    }
-                    if( marker == 0xE1 && len >= 8 ) {
-                        int payloadStart = i + 2;
-                        if( jpegData[payloadStart] == 'E' && jpegData[payloadStart + 1] == 'x'
-                                && jpegData[payloadStart + 2] == 'i' && jpegData[payloadStart + 3] == 'f'
-                                && jpegData[payloadStart + 4] == 0 && jpegData[payloadStart + 5] == 0 ) {
-                            int payloadLen = len - 2;
-                            byte[] exifBytes = new byte[payloadLen];
-                            System.arraycopy(jpegData, payloadStart, exifBytes, 0, payloadLen);
-                            if( MyDebug.LOG )
-                                Log.d(TAG, "getExifBytesFromJpeg: successfully extracted " + exifBytes.length + " bytes");
-                            return exifBytes;
-                        }
-                    }
-                    i += len;
-                }
-            }
-            else if( MyDebug.LOG ) {
-                Log.d(TAG, "getExifBytesFromJpeg: not a valid JPEG header");
-            }
         }
-        catch(Exception e) {
-            MyDebug.logStackTrace(TAG, "getExifBytesFromJpeg failed", e);
-        }
-        Log.e(TAG, "getExifBytesFromJpeg: failed to find EXIF data");
-        return null;
-    }
-
-    /** JXL fork: streams a JXL codestream wrapped in an ISO BMFF container with an Exif box directly to
-     *  outputStream, avoiding allocating a duplicate copy of jxlCodestream on the Java heap.
-     *  Returns true if wrapped with EXIF, or false if the raw codestream was written directly.
-     */
-    private boolean writeJxlWithExif(OutputStream outputStream, byte[] jxlCodestream, byte[] exifFromJpeg) throws IOException {
-        if( jxlCodestream == null ) {
-            return false;
-        }
-        if( exifFromJpeg == null || exifFromJpeg.length <= 6 || jxlCodestream.length < 4 ) {
-            outputStream.write(jxlCodestream);
-            return false;
-        }
-        if( jxlCodestream[0] == 0x00 && jxlCodestream[1] == 0x00 && jxlCodestream[2] == 0x00 && jxlCodestream[3] == 0x0C ) {
-            // Already wrapped in an ISO BMFF JXL container
-            outputStream.write(jxlCodestream);
-            return false;
-        }
-        // exifFromJpeg starts with the 6 byte "Exif\0\0" APP1 identifier, which the Exif box doesn't use
-        int tiffLength = exifFromJpeg.length - 6;
-        int exifBoxSize = 8 + 4 + tiffLength;
-        int jxlcBoxSize = 8 + jxlCodestream.length;
-
-        // 1. JXL signature box (12 bytes) + ftyp box (20 bytes) + Exif box header (12 bytes)
-        byte[] headerBoxes = new byte[] {
-            // JXL signature box (12 bytes)
-            0x00, 0x00, 0x00, 0x0C, 0x4A, 0x58, 0x4C, 0x20, 0x0D, 0x0A, (byte)0x87, 0x0A,
-            // ftyp box (20 bytes)
-            0x00, 0x00, 0x00, 0x14,
-            'f', 't', 'y', 'p',
-            'j', 'x', 'l', ' ',
-            0x00, 0x00, 0x00, 0x00,
-            'j', 'x', 'l', ' ',
-            // Exif box header (8 bytes) + 4-byte TIFF header offset (0)
-            (byte)((exifBoxSize >> 24) & 0xFF), (byte)((exifBoxSize >> 16) & 0xFF), (byte)((exifBoxSize >> 8) & 0xFF), (byte)(exifBoxSize & 0xFF),
-            'E', 'x', 'i', 'f',
-            0x00, 0x00, 0x00, 0x00
-        };
-        outputStream.write(headerBoxes);
-        outputStream.write(exifFromJpeg, 6, tiffLength);
-
-        // 2. jxlc box header (8 bytes) + raw codestream written directly without copying
-        byte[] jxlcHeader = new byte[] {
-            (byte)((jxlcBoxSize >> 24) & 0xFF), (byte)((jxlcBoxSize >> 16) & 0xFF), (byte)((jxlcBoxSize >> 8) & 0xFF), (byte)(jxlcBoxSize & 0xFF),
-            'j', 'x', 'l', 'c'
-        };
-        outputStream.write(jxlcHeader);
-        outputStream.write(jxlCodestream);
-        return true;
+        byte[] exif = JxlContainer.getExifFromJpeg(baos.toByteArray());
+        if( exif == null )
+            Log.e(TAG, "getExifBytesFromJpeg: failed to find EXIF data");
+        return exif;
     }
 
     /** Converts from Request.ImageFormat to Bitmap.CompressFormat.
