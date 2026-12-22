@@ -1896,7 +1896,7 @@ public class ImageSaver extends Thread {
     /** JXL fork: whether the format's EXIF is embedded by its encoder in saveSingleImageNow(), so
      *  the generic post-save ExifInterface step must be skipped (ExifInterface can't write these).
      */
-    private static boolean hasEmbeddedExif(Request.ImageFormat image_format) {
+    static boolean hasEmbeddedExif(Request.ImageFormat image_format) {
         switch( image_format ) {
             case JXL_FAST:
             case JXL_HIGH_COMPRESSION:
