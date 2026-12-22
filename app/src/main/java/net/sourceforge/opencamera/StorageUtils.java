@@ -762,6 +762,30 @@ public class StorageUtils {
         }
     }
 
+    /** JXL fork: whether Android's MediaStore accepts JXL files as images, so they can be saved in DCIM
+     *  and show up in gallery apps (if those can decode JXL; Android itself has no JXL decoder).
+     *  MediaStore (MediaProvider.ensureFileColumns()) rejects image MIME types that MimeTypeMap has no
+     *  file extension for, and when it scans the finished file, it goes by the MIME type that MimeTypeMap
+     *  has for the extension. So if both are known, JXL is accepted and stays an image.
+     */
+    static boolean isJxlImageSupported() {
+        android.webkit.MimeTypeMap map = android.webkit.MimeTypeMap.getSingleton();
+        return "jxl".equals(map.getExtensionFromMimeType("image/jxl")) && "image/jxl".equals(map.getMimeTypeFromExtension("jxl"));
+    }
+
+    /** JXL fork: maps a RELATIVE_PATH like "DCIM/OpenCamera" to "Download/OpenCamera", as MediaStore.Files
+     *  only allows non-media files under Download/ (or Documents/). Used if isJxlImageSupported() is false.
+     */
+    static String getDownloadRelativeFolder(String relative_path) {
+        if( relative_path.startsWith("Download/") )
+            return relative_path;
+        for(String base : new String[]{"DCIM/", "Pictures/"}) {
+            if( relative_path.startsWith(base) )
+                return "Download/" + relative_path.substring(base.length());
+        }
+        return "Download/OpenCamera";
+    }
+
     /** JXL fork: creates a filename for saving via MediaStore (scoped storage) that doesn't exist yet
      *  in the given folder, adding "_001", "_002", ... if several photos are taken within the same
      *  second (the same scheme createOutputMediaFile() uses for direct file access).
