@@ -72,6 +72,11 @@ public class YuvImageData {
         }
     }
 
+    /** Size in bytes of the packet pack() creates for an image of this size. */
+    public static long getPacketSize(int width, int height) {
+        return HEADER_SIZE + (long)width * height + 2L * ((width + 1) / 2) * ((height + 1) / 2);
+    }
+
     public static boolean isYuvPacket(byte[] data) {
         if( data == null || data.length < HEADER_SIZE ) {
             return false;

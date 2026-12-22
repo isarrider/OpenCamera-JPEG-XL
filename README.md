@@ -34,6 +34,8 @@ A fork of [OpenCamera](https://sourceforge.net/projects/opencamera/) (forked fro
 > | :--- | :--- |
 > | Pixel 8 Pro (API 37) | 🔴 Not possible for third-party apps. The sensors report a 50.1 MP (main), 48.0 MP (ultrawide) and 48.8 MP (tele) max-res pixel array, but `ULTRA_HIGH_RESOLUTION_SENSOR` is **no** on every logical and physical camera, and the max-res stream map contains no JPEG or RAW sizes and YUV only up to 1920x1080. Full resolution is only available to Google's own Pixel Camera app. Photos stay at 12.5 MP (main) |
 
+> **Memory limit:** a raw YUV frame (18.8 MB at 12.5 MP) is several times larger than the ~5 MB JPEG upstream's save queue is designed for, so it takes 4 queue slots instead of 1. A continuous burst (holding the shutter button) in JXL therefore slows down to the saving speed once about 8 photos are waiting, instead of running out of memory. Single photos keep upstream's limit of 5 waiting at once.
+
 > **Background saving:** queued photos only live in RAM, so the app must not be killed before they are saved. While at least one photo is pending, `ImageSavingService` runs as a **foreground service** with a "Saving n photos…" notification (Settings → Photo settings → *Keep saving in background*, on by default):
 >
 > | Situation | Behaviour |

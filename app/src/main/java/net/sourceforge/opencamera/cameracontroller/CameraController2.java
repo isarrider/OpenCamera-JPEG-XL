@@ -251,6 +251,7 @@ public class CameraController2 extends CameraController {
 
     private boolean want_jpeg_r;
     private boolean want_yuv;
+    private volatile long yuv_capture_bytes; // JXL fork: see getYuvCaptureBytes(); volatile as read from other threads
     private boolean want_raw;
     //private boolean want_raw = true;
     private int max_raw_images;
@@ -3912,6 +3913,11 @@ public class CameraController2 extends CameraController {
         this.want_yuv = want_yuv;
     }
 
+    @Override
+    public long getYuvCaptureBytes() {
+        return yuv_capture_bytes;
+    }
+
     private boolean isYuvSizeSupported(int width, int height) {
         if( characteristics == null ) {
             return false;
@@ -4251,6 +4257,7 @@ public class CameraController2 extends CameraController {
             Log.d(TAG, "createPictureImageReader: " + picture_width + "x" + picture_height + " format=" + imageFormat + " (want_yuv=" + want_yuv + ", use_yuv=" + use_yuv + ")");
         }
         imageReader = ImageReader.newInstance(picture_width, picture_height, imageFormat, 2);
+        yuv_capture_bytes = use_yuv ? YuvImageData.getPacketSize(picture_width, picture_height) : 0;
         if( MyDebug.LOG ) {
             Log.d(TAG, "created new imageReader: " + imageReader);
             Log.d(TAG, "imageReader surface: " + imageReader.getSurface().toString());

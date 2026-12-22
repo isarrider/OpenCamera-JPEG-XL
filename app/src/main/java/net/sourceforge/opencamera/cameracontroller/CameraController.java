@@ -541,6 +541,13 @@ public abstract class CameraController {
      */
     public abstract void setYuvCapture(boolean want_yuv);
 
+    /** JXL fork: size in bytes of the YUV frames the next photos will be delivered as (see YuvImageData),
+     *  or 0 if photos are delivered as JPEG. Used to limit how many photos can wait in memory.
+     */
+    public long getYuvCaptureBytes() {
+        return 0;
+    }
+
     /**
      * @param want_raw       Whether to enable taking photos in RAW (DNG) format.
      * @param max_raw_images The maximum number of unclosed DNG images that may be held in memory at any one

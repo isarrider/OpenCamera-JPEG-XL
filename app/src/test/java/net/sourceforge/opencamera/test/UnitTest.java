@@ -563,6 +563,15 @@ public class UnitTest {
         assertTrue( ImageSaver.computeRequestCost(true, 1) > ImageSaver.computeRequestCost(false, 1));
         assertEquals( ImageSaver.computeRequestCost(false, 3), 3*ImageSaver.computeRequestCost(false, 1));
 
+        // JXL fork: YUV frames are counted by their size, and a full queue of them (plus the one being
+        // processed) must leave at least 160MB of a 512MB heap free for processing
+        assertEquals( ImageSaver.computeRequestCost(false, 1), ImageSaver.computeYuvImageCost(0));
+        assertEquals( 1, ImageSaver.computeYuvImageCost(1000));
+        long yuv_bytes = net.sourceforge.opencamera.cameracontroller.YuvImageData.getPacketSize(4080, 3072);
+        int yuv_cost = ImageSaver.computeYuvImageCost(yuv_bytes);
+        assertEquals( 4, yuv_cost);
+        assertTrue( ((ImageSaver.computeQueueSize(512)+1)/yuv_cost + 1) * yuv_bytes <= (512-160)*1024L*1024L );
+
     }
 
     private static class float4 {
