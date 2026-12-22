@@ -33,6 +33,19 @@ public class JxlContainerTest {
     private static final byte[] SOI = new byte[] { (byte)0xFF, (byte)0xD8 };
 
     @Test
+    public void testIsJxl() throws Exception {
+        byte[] codestream = {(byte)0xff, 0x0a, 1, 2, 3};
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        JxlContainer.write(out, codestream, new byte[]{'E', 'x', 'i', 'f', 0, 0, 'I', 'I', 42, 0});
+        byte[] container = out.toByteArray();
+        org.junit.Assert.assertTrue(JxlContainer.isJxl(codestream, codestream.length));
+        org.junit.Assert.assertTrue(JxlContainer.isJxl(container, container.length));
+        org.junit.Assert.assertFalse(JxlContainer.isJxl(container, 11)); // too short to tell
+        org.junit.Assert.assertFalse(JxlContainer.isJxl(new byte[]{(byte)0xff, (byte)0xd8, (byte)0xff, (byte)0xe1}, 4)); // JPEG
+        org.junit.Assert.assertFalse(JxlContainer.isJxl(new byte[0], 0));
+    }
+
+    @Test
     public void findsExifAfterOtherSegments() throws IOException {
         byte[] jfif = segment(0xE0, "JFIF\0".getBytes(StandardCharsets.ISO_8859_1));
         byte[] xmp = segment(0xE1, "http://ns.adobe.com/xap/1.0/\0<x/>".getBytes(StandardCharsets.ISO_8859_1));

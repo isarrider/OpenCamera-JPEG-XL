@@ -21,6 +21,22 @@ class JxlContainer {
     private JxlContainer() {
     }
 
+    /** Whether a file starting with this data is a JXL file: either a container or a bare codestream.
+     *  @param length Number of valid bytes in data.
+     */
+    static boolean isJxl(byte[] data, int length) {
+        if( length >= 2 && (data[0] & 0xff) == 0xff && data[1] == 0x0a )
+            return true; // codestream
+        final byte[] signature = {0, 0, 0, 0x0c, 'J', 'X', 'L', ' ', 0x0d, 0x0a, (byte)0x87, 0x0a};
+        if( length < signature.length )
+            return false;
+        for(int i=0;i<signature.length;i++) {
+            if( data[i] != signature[i] )
+                return false;
+        }
+        return true;
+    }
+
     /** Returns the content of a JPEG's EXIF (APP1) segment including the "Exif\0\0" identifier, as also
      *  expected by HeifWriter/AvifWriter.addExifData(), or null if there is none or the data is damaged.
      */
