@@ -2361,7 +2361,8 @@ public class ImageSaver extends Thread {
         }
         if( meta.focusDistanceDiopters > 0.0f ) {
             // diopters -> metres (0 diopters = infinity is left out)
-            exif.setAttribute(ExifInterface.TAG_SUBJECT_DISTANCE, Math.round(1000.0f / meta.focusDistanceDiopters) + "/1000");
+            // must be a decimal: ExifInterface converts this tag itself, and older versions drop fractions
+            exif.setAttribute(ExifInterface.TAG_SUBJECT_DISTANCE, String.format(Locale.US, "%.3f", 1.0f / meta.focusDistanceDiopters));
         }
         if( meta.focusDistanceDiopters >= 0.0f ) {
             // 1 macro (< 0.5 m), 2 close view (< 3 m), 3 distant view (incl. infinity)
