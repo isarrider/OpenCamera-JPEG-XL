@@ -19,8 +19,9 @@ A fork of [OpenCamera](https://sourceforge.net/projects/opencamera/) (forked fro
 ### Key Features & Modifications
 
 1. **Direct Camera2 `YUV_420_888` Capture for JXL, HEIC, AVIF and PNG (`CameraController2.java`, `YuvImageData.java`):**
-   - Captures uncompressed `YUV_420_888` frames directly from the Camera2 ISP when saving JXL (Fast, High Compression, or Lossless), HEIC, AVIF or PNG, avoiding the additional lossy JPEG step. Only in *Standard* photo mode and without RAW; WebP is still converted from a quality 100 JPEG.
+   - Captures uncompressed `YUV_420_888` frames directly from the Camera2 ISP when saving JXL (Fast, High Compression, or Lossless), HEIC, AVIF or PNG, avoiding the additional lossy JPEG step. Only in *Standard* photo mode; WebP is still converted from a quality 100 JPEG.
    - Automatically falls back to JPEG capture when `YUV_420_888` is unavailable (e.g., video snapshots, Camera Extensions, or JPEG-only high-res sensor modes).
+   - Also works together with RAW (*Standard and DNG (RAW)*), if the camera can deliver YUV and RAW at the same time. Camera2 guarantees that only for hardware level `LEVEL_3`, so the app asks the camera (`isSessionConfigurationSupported()`), and otherwise captures JPEG + RAW as before. Phones with a short save queue (little memory) and *DNG (RAW) only* also keep using JPEG.
    - The YUV→RGB conversion (full-range BT.601, bilinear chroma upsampling) runs on all CPU cores, in parallel bands of 64 rows.
 
 > **Saving status:** while photos are still being processed in the background, a line `⏳ <photos left> · RAM <app RAM>` is shown below the free storage display (Settings → On screen GUI → *Show saving status*, on by default). RAM is the used Java heap plus the allocated native heap, so it includes queued photos, the bitmap being encoded and the encoders' buffers. Free storage is the existing Open Camera *Show free memory* display. See *Background saving* below for what happens when the screen is locked or the app is closed.
