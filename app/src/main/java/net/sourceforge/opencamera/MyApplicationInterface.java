@@ -364,7 +364,10 @@ public class MyApplicationInterface extends BasicApplicationInterface {
                 MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY) :
                 MediaStore.Video.Media.EXTERNAL_CONTENT_URI;
         ContentValues contentValues = new ContentValues();
-        String filename = storageUtils.createMediaFilename(is_preshot ? StorageUtils.MEDIA_TYPE_PRESHOT : StorageUtils.MEDIA_TYPE_VIDEO, "", 0, "." + extension, date);
+        // JXL fork: "_001" instead of MediaStore's own " (1)" if the name already exists, as for photos
+        // (on Android 9 and older there is no RELATIVE_PATH, then the plain name is used)
+        String filename = storageUtils.createUniqueMediaStoreFilename(is_preshot ? StorageUtils.MEDIA_TYPE_PRESHOT : StorageUtils.MEDIA_TYPE_VIDEO, "", "." + extension, date,
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ? storageUtils.getSaveRelativeFolder() : null);
         if( MyDebug.LOG )
             Log.d(TAG, "filename: " + filename);
         contentValues.put(MediaStore.Video.Media.DISPLAY_NAME, filename);
