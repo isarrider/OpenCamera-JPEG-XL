@@ -988,8 +988,42 @@ public class StorageUtils {
                 throw new RuntimeException();
         }
         // note that DocumentsContract.createDocument will automatically append to the filename if it already exists
+        // JXL fork: so we look for a free name ourselves first, to get "_001" instead of " (1)"
         String mediaFilename = createMediaFilename(type, suffix, 0, "." + extension, current_date);
+        for(int count=1;count<1000 && existsInSAFFolder(mediaFilename);count++) {
+            mediaFilename = createMediaFilename(type, suffix, count, "." + extension, current_date);
+        }
         return createOutputFileSAF(mediaFilename, mimeType);
+    }
+
+    /** JXL fork: whether a file with this name already exists in the SAF save folder.
+     *  This only works for folders on the device's own storage or an SD card, as there a document's ID
+     *  is simply its path. For other providers (e.g. cloud storage) we'd have to list the whole folder
+     *  for every photo, which can be very slow, so there (and on any error) this returns false, and
+     *  createDocument() resolves the clash with its own " (1)" as in upstream Open Camera.
+     */
+    private boolean existsInSAFFolder(String filename) {
+        Cursor cursor = null;
+        try {
+            Uri treeUri = getTreeUriSAF();
+            if( !"com.android.externalstorage.documents".equals(treeUri.getAuthority()) )
+                return false;
+            String folder_id = DocumentsContract.getTreeDocumentId(treeUri); // e.g. "primary:DCIM/Camera", or "primary:" for the root
+            String file_id = folder_id + (folder_id.endsWith(":") ? "" : "/") + filename;
+            Uri fileUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, file_id);
+            cursor = context.getContentResolver().query(fileUri, new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID}, null, null, null);
+            return cursor != null && cursor.getCount() > 0;
+        }
+        catch(Exception e) {
+            // this is the normal case for a free name: the provider reports a missing file as an exception
+            if( MyDebug.LOG )
+                Log.d(TAG, "not found in SAF folder: " + filename + ": " + e);
+            return false;
+        }
+        finally {
+            if( cursor != null )
+                cursor.close();
+        }
     }
 
     static class Media {
