@@ -1951,7 +1951,7 @@ public class ImageSaver extends Thread {
 
     /** JXL fork: saves the bitmap as AVIF. First tries the AndroidX AvifWriter (hardware AV1
      *  encoder, Android 14+, keeps EXIF); if that is unavailable or fails, falls back to the
-     *  avif-coder software encoder, which currently does not embed EXIF.
+     *  avif-coder software encoder, which embeds the EXIF as well.
      */
     private void saveAvif(Request request, byte [] data, Bitmap bitmap, File picFile, Uri saveUri) throws IOException {
         boolean saved_with_hw = false;
@@ -1973,7 +1973,10 @@ public class ImageSaver extends Thread {
                 if( outputStream == null ) {
                     throw new IOException("failed to open output stream for AVIF saveUri: " + saveUri);
                 }
-                byte[] avifBytes = new Coder().encodeAvif(bitmap, null, new AvifEncodingOptions(request.image_quality));
+                // avif-coder expects the EXIF (TIFF) data without the 6 byte "Exif\0\0" identifier of JPEG files
+                byte[] exifBytes = extractExifBytesForBitmap(request, data, bitmap);
+                java.nio.ByteBuffer exifBuffer = exifBytes != null && exifBytes.length > 6 ? java.nio.ByteBuffer.wrap(exifBytes, 6, exifBytes.length - 6) : null;
+                byte[] avifBytes = new Coder().encodeAvif(bitmap, exifBuffer, new AvifEncodingOptions(request.image_quality));
                 if( avifBytes == null ) {
                     Log.e(TAG, "Coder.encodeAvif returned null");
                     throw new IOException();
