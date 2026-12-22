@@ -22,7 +22,7 @@ public class YuvImageData {
     // + 4 (awbMode) + 4 (flashState) + 4 (aeMode) + 4 (exposureBiasEv) + 4 (zoomRatio)
     // + 4 (focusDistanceDiopters) + 4 (focalLength35mm) + 4 (lensFacing)
     // + 4 (sceneMode) + 4 (minFocalLength) + 4 (maxFocalLength) + 4 (minAperture) + 4 (maxAperture) = 94 bytes
-    private static final int HEADER_SIZE = 94;
+    static final int HEADER_SIZE = 94;
 
     /** Capture metadata stored in the packet header, used to build EXIF for YUV captures (which,
      *  unlike JPEG captures, come without any EXIF from the camera). Unknown values: -1 for the
@@ -54,21 +54,12 @@ public class YuvImageData {
         public final int height;
         public final int rotation;
         public final Metadata meta;
-        // shortcuts kept for existing callers
-        public final int iso;
-        public final long exposureTimeNs;
-        public final float aperture;
-        public final float focalLength;
 
         Header(int width, int height, int rotation, Metadata meta) {
             this.width = width;
             this.height = height;
             this.rotation = rotation;
             this.meta = meta;
-            this.iso = meta.iso;
-            this.exposureTimeNs = meta.exposureTimeNs;
-            this.aperture = meta.aperture;
-            this.focalLength = meta.focalLength;
         }
     }
 
@@ -131,7 +122,17 @@ public class YuvImageData {
         int uvHeight = (height + 1) / 2;
         int uvSize = uvWidth * uvHeight;
 
-        byte[] out = new byte[HEADER_SIZE + ySize + uvSize + uvSize];
+        byte[] out = createPacket(width, height, rotation, meta);
+        Image.Plane[] planes = image.getPlanes();
+        copyPlane(planes[0], width, height, out, HEADER_SIZE);
+        copyPlane(planes[1], uvWidth, uvHeight, out, HEADER_SIZE + ySize);
+        copyPlane(planes[2], uvWidth, uvHeight, out, HEADER_SIZE + ySize + uvSize);
+        return out;
+    }
+
+    /** Creates a packet with the header filled in and space for the three planes. */
+    static byte[] createPacket(int width, int height, int rotation, Metadata meta) {
+        byte[] out = new byte[(int)getPacketSize(width, height)];
         System.arraycopy(MAGIC, 0, out, 0, MAGIC.length);
         // field order must match parseHeader()
         ByteBuffer headerBuf = ByteBuffer.wrap(out, MAGIC.length, HEADER_SIZE - MAGIC.length);
@@ -155,20 +156,17 @@ public class YuvImageData {
         headerBuf.putFloat(meta.maxFocalLength);
         headerBuf.putFloat(meta.minAperture);
         headerBuf.putFloat(meta.maxAperture);
-
-        Image.Plane[] planes = image.getPlanes();
-        copyPlane(planes[0], width, height, out, HEADER_SIZE);
-        copyPlane(planes[1], uvWidth, uvHeight, out, HEADER_SIZE + ySize);
-        copyPlane(planes[2], uvWidth, uvHeight, out, HEADER_SIZE + ySize + uvSize);
         return out;
     }
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private static void copyPlane(Image.Plane plane, int planeWidth, int planeHeight, byte[] dst, int dstOffset) {
-        ByteBuffer src = plane.getBuffer();
+        copyPlane(plane.getBuffer(), plane.getRowStride(), plane.getPixelStride(), planeWidth, planeHeight, dst, dstOffset);
+    }
+
+    /** Copies a plane, removing row padding and the gaps of interleaved chroma (pixelStride 2). */
+    static void copyPlane(ByteBuffer src, int rowStride, int pixelStride, int planeWidth, int planeHeight, byte[] dst, int dstOffset) {
         src.rewind();
-        int rowStride = plane.getRowStride();
-        int pixelStride = plane.getPixelStride();
         int limit = src.limit();
 
         if( pixelStride == 1 && rowStride == planeWidth && limit >= planeWidth * planeHeight ) {
@@ -266,7 +264,7 @@ public class YuvImageData {
      *  out[outOffset .. outOffset+outW-1]. Pure function of its inputs, so it is safe to call
      *  from several threads at once for different rows.
      */
-    private static void convertRow(byte[] data, int width, int uvWidth, int uvHeight, int ySize, int uvSize,
+    static void convertRow(byte[] data, int width, int uvWidth, int uvHeight, int ySize, int uvSize,
                                    int step, int outW, int oy, int[] out, int outOffset) {
         final int yBase = HEADER_SIZE;
         final int uBase = HEADER_SIZE + ySize;
