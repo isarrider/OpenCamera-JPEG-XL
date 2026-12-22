@@ -1805,10 +1805,9 @@ public class MyApplicationInterface extends BasicApplicationInterface {
         if( getPhotoMode() != PhotoMode.Standard ) {
             return false;
         }
-        ImageSaver.Request.ImageFormat format = getImageFormatPref();
-        return format == ImageSaver.Request.ImageFormat.JXL_FAST
-                || format == ImageSaver.Request.ImageFormat.JXL_HIGH_COMPRESSION
-                || format == ImageSaver.Request.ImageFormat.JXL_LOSSLESS;
+        // The formats whose EXIF we embed ourselves. Not PNG and WebP: their EXIF is copied from the camera's
+        // JPEG after saving (see ImageSaver.saveSingleImageNow()), which doesn't exist for YUV captures.
+        return ImageSaver.hasEmbeddedExif(getImageFormatPref());
     }
 
     private ImageSaver.Request.ImageFormat getImageFormatPref() {
