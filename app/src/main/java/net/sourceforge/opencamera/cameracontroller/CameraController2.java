@@ -253,6 +253,8 @@ public class CameraController2 extends CameraController {
 
     private boolean want_jpeg_r;
     private boolean want_yuv;
+    private String yuv_with_raw_key; // JXL fork: camera and sizes that yuv_with_raw_supported is for, see isYuvWithRawSupported()
+    private boolean yuv_with_raw_supported;
     private volatile long yuv_capture_bytes; // JXL fork: see getYuvCaptureBytes(); volatile as read from other threads
     private boolean want_raw;
     //private boolean want_raw = true;
@@ -4044,6 +4046,70 @@ public class CameraController2 extends CameraController {
         return false;
     }
 
+    /** JXL fork: whether the camera can deliver preview, full size YUV and RAW at the same time.
+     *  Unlike JPEG with RAW, Camera2 only guarantees this combination for hardware level LEVEL_3, so we ask
+     *  the camera. If it isn't supported, photos are captured as JPEG with RAW, as in upstream Open Camera.
+     *  Asking can take a moment, so the last answer is kept.
+     */
+    private boolean isYuvWithRawSupported() {
+        if( preview_width == 0 || preview_height == 0 )
+            return false;
+        String key = cameraIdS + "/" + cameraIdSPhysical + " " + preview_width + "x" + preview_height + " " + picture_width + "x" + picture_height;
+        if( key.equals(yuv_with_raw_key) )
+            return yuv_with_raw_supported;
+
+        boolean supported = false;
+        // the readers are only needed to describe the outputs, nothing is captured with them
+        ImageReader yuv_reader = null;
+        ImageReader raw_reader = null;
+        try {
+            yuv_reader = ImageReader.newInstance(picture_width, picture_height, ImageFormat.YUV_420_888, 2);
+            raw_reader = ImageReader.newInstance(raw_size.getWidth(), raw_size.getHeight(), ImageFormat.RAW_SENSOR, 2);
+            List<OutputConfiguration> outputs = new ArrayList<>();
+            // the preview's surface doesn't exist yet, but its size and type are enough for the check
+            outputs.add(new OutputConfiguration(new android.util.Size(preview_width, preview_height), SurfaceTexture.class));
+            outputs.add(new OutputConfiguration(yuv_reader.getSurface()));
+            outputs.add(new OutputConfiguration(raw_reader.getSurface()));
+            if( cameraIdSPhysical != null ) {
+                for(OutputConfiguration output : outputs)
+                    output.setPhysicalCameraId(cameraIdSPhysical);
+            }
+            SessionConfiguration config = new SessionConfiguration(SessionConfiguration.SESSION_REGULAR, outputs, Runnable::run, new CameraCaptureSession.StateCallback() {
+                @Override
+                public void onConfigured(@NonNull CameraCaptureSession session) {
+                    // never called, as no session is created
+                }
+
+                @Override
+                public void onConfigureFailed(@NonNull CameraCaptureSession session) {
+                    // never called, as no session is created
+                }
+            });
+            supported = camera.isSessionConfigurationSupported(config);
+        }
+        catch(UnsupportedOperationException e) {
+            // the camera can't answer the question, so only rely on what is guaranteed
+            Integer level = characteristics.get(CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL);
+            supported = level != null && level == CameraMetadata.INFO_SUPPORTED_HARDWARE_LEVEL_3;
+        }
+        catch(CameraAccessException | RuntimeException e) {
+            // e.g. the camera was closed in the meantime
+            MyDebug.logStackTrace(TAG, "failed to check for YUV with RAW", e);
+            return false; // don't remember this answer
+        }
+        finally {
+            if( yuv_reader != null )
+                yuv_reader.close();
+            if( raw_reader != null )
+                raw_reader.close();
+        }
+        if( MyDebug.LOG )
+            Log.d(TAG, "YUV with RAW supported: " + supported + " for " + key);
+        yuv_with_raw_key = key;
+        yuv_with_raw_supported = supported;
+        return supported;
+    }
+
     @Override
     public void setRaw(boolean want_raw, int max_raw_images) {
         if( MyDebug.LOG ) {
@@ -4339,7 +4405,10 @@ public class CameraController2 extends CameraController {
             throw new RuntimeException(); // throw as RuntimeException, as this is a programming error
         }
         // maxImages only needs to be 2, as we always read the image data and close the image straight away in the imageReader
-        boolean use_yuv = want_yuv && !want_jpeg_r && !want_raw && !previewIsVideoMode && !isCameraExtension() && isYuvSizeSupported(picture_width, picture_height);
+        boolean use_yuv = want_yuv && !want_jpeg_r && !previewIsVideoMode && !isCameraExtension() && isYuvSizeSupported(picture_width, picture_height);
+        if( use_yuv && want_raw && raw_size != null ) {
+            use_yuv = isYuvWithRawSupported();
+        }
         int imageFormat;
         if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && want_jpeg_r ) {
             imageFormat = ImageFormat.JPEG_R;

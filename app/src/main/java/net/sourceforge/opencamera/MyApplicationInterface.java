@@ -1805,7 +1805,17 @@ public class MyApplicationInterface extends BasicApplicationInterface {
         if( main_activity.getPreview().isVideo() || isImageCaptureIntent() ) {
             return false;
         }
-        if( getPhotoMode() != PhotoMode.Standard ) {
+        PhotoMode photo_mode = getPhotoMode();
+        if( photo_mode != PhotoMode.Standard ) {
+            return false;
+        }
+        if( isRawOnly(photo_mode) ) {
+            return false; // the photo is only used for the thumbnail then, so a small JPEG is better
+        }
+        if( getRawPref() == RawPref.RAWPREF_JPEG_DNG && imageSaver.getMaxDNG() < 3 ) {
+            // The save queue of phones with little memory is too short for a raw YUV frame plus a RAW file,
+            // so the app would freeze until the photo is saved. With 3, the queue has at least 11 slots,
+            // and the two need 10 at 12.5 MP.
             return false;
         }
         // JXL, HEIC and AVIF, whose EXIF we embed ourselves, and PNG, which is only truly lossless this way.
